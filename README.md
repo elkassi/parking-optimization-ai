@@ -30,4 +30,14 @@ La variante D conserve les 24 places de A et réduit le trajet moyen de 4,13 m. 
 
 La V2 constitue le point de départ du dépôt. Ce prototype a été développé avec l’aide de Codex. La base de données, DVC pour les jeux de données et MLflow pour le suivi des essais sont prévus en V3.
 
-La [feuille de route](ROADMAP.md) propose cinq tâches avec leurs critères de recette. Le [guide de contribution](CONTRIBUTING.md) explique comment tester une modification et la proposer depuis son propre compte GitHub.
+| Branche | Travail prévu | Tâches GitHub |
+| --- | --- | --- |
+| [`backend`](https://github.com/elkassi/parking-optimization-ai/tree/backend) | FastAPI, base SQLite commune et jeux de plans suivis avec DVC | [#1](https://github.com/elkassi/parking-optimization-ai/issues/1) et [#2](https://github.com/elkassi/parking-optimization-ai/issues/2) |
+| [`opencv`](https://github.com/elkassi/parking-optimization-ai/tree/opencv) | Détection des obstacles et mesure des erreurs | [#3](https://github.com/elkassi/parking-optimization-ai/issues/3) |
+| [`ortools`](https://github.com/elkassi/parking-optimization-ai/tree/ortools) | Calcul et comparaison des implantations | [#4](https://github.com/elkassi/parking-optimization-ai/issues/4) |
+| [`mlflow`](https://github.com/elkassi/parking-optimization-ai/tree/mlflow) | Suivi des essais OpenCV et OR-Tools | [#6](https://github.com/elkassi/parking-optimization-ai/issues/6) |
+| [`frontend`](https://github.com/elkassi/parking-optimization-ai/tree/frontend) | Streamlit, assistant et exports DXF et PDF | [#5](https://github.com/elkassi/parking-optimization-ai/issues/5) |
+
+Choisissez une branche et indiquez dans la tâche GitHub ce que vous prenez en charge. Chaque membre utilise son propre compte pour publier ses commits et ouvre une demande de fusion vers `main`.
+
+[Consulter les critères de recette](ROADMAP.md) · [Rejoindre une branche et publier son travail](CONTRIBUTING.md)

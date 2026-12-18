@@ -7,17 +7,22 @@ git clone https://github.com/elkassi/parking-optimization-ai.git
 cd parking-optimization-ai
 ```
 
-## Choisir une tâche
+## Rejoindre une branche existante
 
-1. Consultez la [feuille de route V3](ROADMAP.md). Ouvrez ou choisissez une issue et indiquez ce que vous prenez en charge.
-2. Vérifiez votre identité avec `git config user.name` et `git config user.email`. Utilisez une adresse associée à votre compte GitHub ou votre adresse privée GitHub disponible dans [Emails](https://github.com/settings/emails).
-3. Depuis une copie propre de `main`, créez une branche courte et descriptive. Cet exemple concerne la première tâche.
+La [feuille de route V3](ROADMAP.md) associe chaque tâche à l’une des cinq branches déjà créées sur GitHub — `backend`, `opencv`, `mlflow`, `ortools` et `frontend`. Indiquez dans l’issue ce que vous prenez en charge. Si vous partagez une branche, répartissez les fichiers à modifier avant de commencer.
+
+Vérifiez votre identité avec `git config user.name` et `git config user.email`. Pour que GitHub associe vos commits à votre profil, utilisez une adresse liée à votre compte ou votre adresse privée GitHub disponible dans [Emails](https://github.com/settings/emails).
+
+Depuis la racine du dépôt, remplacez `backend` par le nom de votre branche. Si `git status` indique des modifications en cours, sauvegardez-les sur la bonne branche avant de changer de tâche.
 
 ```powershell
-git switch main
+git status
+git fetch origin
+git switch backend
 git pull --ff-only
-git switch -c feature/historique-analyses
 ```
+
+Au premier passage, `git switch backend` configure automatiquement le suivi de `origin/backend`. Répétez ces commandes avant chaque séance pour récupérer le travail de vos collègues.
 
 ## Vérifier le changement
 
@@ -35,15 +40,17 @@ Le test de conversion DWG peut être ignoré si LibreDWG est absent. Précisez l
 
 ## Publier son travail
 
-Vérifiez les fichiers avec `git status`. Ajoutez uniquement les fichiers que vous avez modifiés pour la tâche. Adaptez les chemins et le message à votre travail réel.
+Chaque membre publie ses propres commits. Vérifiez la branche et les fichiers avec `git status`. Dans cet exemple pour le backend, adaptez les chemins et le message à votre travail réel. Contrôlez les changements affichés par `git diff --cached` avant de valider.
 
 ```powershell
 git add -- "Projet 13 - Application/parking_api.py" "Projet 13 - Application/tests/test_historique.py"
 git diff --cached
 git commit -m "Enregistrer les analyses et tester leur relecture"
-git push -u origin HEAD
+git push
 ```
 
-Sur GitHub, ouvrez une pull request vers `main` et reliez-la à l’issue. Ajoutez le résultat des tests et une capture si l’interface change. Si vous travaillez seul, vous pouvez fusionner votre demande après vérification.
+Si Git refuse l’envoi parce qu’un collègue a publié entre-temps, coordonnez-vous pour intégrer ses changements. Ne forcez jamais l’envoi sur une branche partagée.
+
+Sur GitHub, ouvrez une **pull request** de votre branche vers `main` ou complétez celle déjà ouverte pour cette branche. Indiquez le numéro de l’issue, par exemple [#1](https://github.com/elkassi/parking-optimization-ai/issues/1) pour le backend, le résultat des tests et une capture si l’interface change. Après vérification, choisissez **Create a merge commit** pour conserver les commits de chaque auteur dans l’historique de `main`.
 
 Gardez les clés, fichiers de configuration privés, bases locales, archives et dessins confidentiels hors du dépôt. Lorsqu’un nouveau plan est nécessaire pour un test, privilégiez un exemple synthétique.
