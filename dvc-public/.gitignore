@@ -1,0 +1,4 @@
+# Seul l'objet de démonstration vérifié est publié.
+files/**/*
+!files/**/
+!files/md5/02/df61300f17b002c6130bfae8b8a7cd

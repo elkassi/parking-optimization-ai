@@ -8,3 +8,4 @@
 *.pdf binary
 *.docx binary
 *.png binary
+dvc-public/files/** binary
