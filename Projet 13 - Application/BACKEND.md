@@ -51,50 +51,55 @@ LEFT JOIN variantes AS v ON a.analyse_id = v.analyse_id
 ORDER BY a.cree_le DESC, v.position;
 ```
 
-## Reproduire le jeu de test · tâche #2
+## Récupérer les données avec DVC · tâche #2
 
-Le garage synthétique existe en mètres, centimètres et millimètres. Le générateur lit les trois DXF, vérifie une emprise de 34 × 22 m à 1 mm près et écrit les géométries en mètres. Les dessins de l’enseignant sont exclus du jeu. Le DWG déclare des pouces et son échelle reste à confirmer.
+**DVC signifie Data Version Control.** L’équipe peut récupérer la même version du garage de démonstration. Les trois DXF décrivent le même garage en mètres, centimètres et millimètres. Une fois toutes les coordonnées converties en mètres, chaque plan mesure 34 × 22 m à 1 mm près. Les dessins de l’enseignant sont exclus du jeu. Le DWG déclare des pouces et son échelle reste à confirmer.
 
-### Première installation ou nouveau clone
+### Pour chaque membre de l’équipe
 
-```powershell
-.\.venv\Scripts\python.exe -m ensurepip --upgrade
-.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
-.\.venv\Scripts\python.exe gerer_donnees.py
-.\.venv\Scripts\python.exe -m pytest -q
-```
-
-Le script régénère `donnees/garage.json` s’il manque, vérifie la taille et l’empreinte MD5 du [pointeur DVC](donnees/garage.json.dvc), compare les sources puis référence la version dans SQLite. Aucune connexion à un stockage distant n’est nécessaire pour cette étape.
-
-Les nouvelles études retrouvent la dernière version indexée contenant l’empreinte du dessin. La valeur reste `null` pour un fichier inconnu ou avant le premier import. Un changement de version laisse les études précédentes intactes.
-
-### Vérifier un transfert DVC entre deux copies
-
-Le dépôt DVC de démonstration est un dossier local distinct du cache. Son chemin reste dans `.dvc/config.local`. Les autres membres peuvent régénérer le jeu sur leur poste avec la section précédente. Pour partager un stockage réseau, l’équipe devra disposer d’un emplacement accessible à tous.
-
-Pour cet essai, ouvrez PowerShell dans **Projet 13 - Application**. Installez DVC dans un environnement séparé avec Python 3.13. Si `.tools\dvc` existe déjà, passez les deux premières commandes.
+Si vous travaillez sur une autre branche, gardez votre dossier de travail intact. Ouvrez PowerShell dans un dossier parent, puis récupérez une copie séparée de `backend` pour la démonstration. Git et Python 3.13 sont recommandés sous Windows.
 
 ```powershell
-py -3.13 -m venv .tools\dvc
-.\.tools\dvc\Scripts\python.exe -m pip install dvc==3.67.1
-$dvc = (Resolve-Path .\.tools\dvc\Scripts\dvc.exe).Path
-$stockage = Join-Path $PWD '.runtime\dvc-depot'
-& $dvc remote add --local -d local $stockage
-& $dvc commit donnees/garage.json.dvc
-& $dvc push donnees/garage.json.dvc
+git clone --single-branch --branch backend https://github.com/elkassi/parking-optimization-ai.git parking-demo
+cd "parking-demo\Projet 13 - Application"
+& '.\Synchroniser DVC.bat'
 ```
 
-Si la commande `dvc remote list` indique déjà le dépôt `local`, conservez le chemin existant et sautez `remote add`. Dans la même fenêtre, faites une nouvelle copie avec son propre cache.
+Dans l’Explorateur Windows, un double-clic sur **Synchroniser DVC.bat** fait la même synchronisation. Le premier lancement installe DVC dans `.tools\dvc`. Le script télécharge le fichier de test avec `dvc pull`, contrôle sa version et inscrit les trois fichiers dans votre base SQLite locale. La première installation demande Internet. Aucun compte DVC n’est nécessaire.
+
+Lancez ensuite **Demarrer.bat**, enregistrez une étude du garage annoté et ouvrez **Historique local → Références et paramètres**. La première version publiée commence par `md5:02df6130`. L’identifiant d’analyse est propre à chaque enregistrement.
+
+Pour actualiser cette copie plus tard, utilisez `git pull --ff-only` dans la copie de démonstration puis relancez **Synchroniser DVC.bat**. Gardez votre branche habituelle pour développer et publier vos changements.
+
+### Ce qui est partagé
+
+| Outil | Fonction dans le projet |
+| --- | --- |
+| Git et GitHub | Distribuent le code, les exemples, le [pointeur DVC](donnees/garage.json.dvc) et la [configuration de téléchargement](../.dvc/config). |
+| DVC | Retrouve la version demandée du jeu de test et place le fichier vérifié dans `donnees/garage.json`. |
+| SQLite | Garde l’historique de chaque poste. La sauvegarde relie l’empreinte du dessin à sa version DVC si elle a été indexée. |
+| MLflow | Suivi des paramètres et des mesures d’expériences prévu dans la tâche #6. |
+
+Le stockage HTTP `equipe` est public et en lecture seule. Pour ce petit exemple de 51 456 octets, [une copie du fichier de démonstration](../dvc-public/README.md) est conservée dans Git et servie par GitHub à partir d’un commit précis. Le fichier de travail, le cache DVC et les bases SQLite restent locaux. Les téléchargements se font par [`dvc pull`](https://doc.dvc.org/command-reference/pull). L’envoi direct par `dvc push` vers cette adresse HTTP est indisponible.
+
+### Vérification manuelle
+
+Avec DVC installé, lancez ces commandes dans **Projet 13 - Application**. Elles ne nécessitent aucun accès aux dossiers d’un autre membre.
 
 ```powershell
-$copie = Join-Path $env:TEMP ("parking-" + [guid]::NewGuid())
-git clone --branch backend https://github.com/elkassi/parking-optimization-ai.git $copie
-Push-Location (Join-Path $copie 'Projet 13 - Application')
-& $dvc remote add --local -d local $stockage
-& $dvc pull donnees/garage.json.dvc
-Get-FileHash donnees/garage.json -Algorithm SHA256
-Pop-Location
-Get-FileHash donnees/garage.json -Algorithm SHA256
+dvc remote list
+dvc pull -r equipe donnees/garage.json.dvc
+dvc status -c -r equipe
 ```
 
-Les deux empreintes doivent être identiques. Pour publier une nouvelle version après une modification volontaire des sources, exécutez successivement `gerer_donnees.py generer` avec le Python de l’application, `dvc add donnees/garage.json`, `gerer_donnees.py indexer` puis `dvc push`. Vérifiez le pointeur avant de l’ajouter au commit. Gardez les données générées, le stockage, le cache et les bases locales hors de Git.
+Si vous utilisez le lanceur Windows, remplacez `dvc` par `.\.tools\dvc\Scripts\dvc.exe`. La commande `.\.tools\dvc\Scripts\python.exe gerer_donnees.py indexer` vérifie et indexe uniquement un fichier déjà présent. Une étude enregistrée avant cette indexation garde sa version initiale, éventuellement vide.
+
+### Mettre à jour le jeu synthétique
+
+Pour une nouvelle version, le responsable du backend régénère le JSON avec `gerer_donnees.py generer`, vérifie son contenu et exécute `dvc add donnees/garage.json`. Après contrôle, il ajoute uniquement l’objet synthétique correspondant à la nouvelle empreinte sous `dvc-public/files/md5` et autorise ce chemin exact dans le fichier d’exclusion. Les anciennes versions doivent rester disponibles. Il publie la copie vérifiée, puis référence ce commit dans la configuration DVC avec le nouveau pointeur. Il vérifie le téléchargement depuis un clone vierge avant de proposer une fusion.
+
+Le dépôt public de démonstration ne convient pas aux données confidentielles. Si le volume ou le nombre de contributeurs augmente, privilégiez un [stockage DVC partagé avec droits d’écriture](https://doc.dvc.org/user-guide/data-management/remote-storage) et conservez les identifiants hors de Git.
+
+### Régénérer le jeu sans accès au stockage HTTP
+
+Si les dépendances de développement sont installées, la commande `.\.venv\Scripts\python.exe gerer_donnees.py` peut reconstruire le fichier manquant à partir des DXF synthétiques. Elle en vérifie la taille, l’empreinte du pointeur DVC et la concordance avec les sources avant l’indexation.

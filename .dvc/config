@@ -1,0 +1,5 @@
+[core]
+    remote = equipe
+['remote "equipe"']
+    url = https://raw.githubusercontent.com/elkassi/parking-optimization-ai/85594e71b9f45a7fc25c94485aab583def58224d/dvc-public
+    verify = true

@@ -2,6 +2,8 @@
 
 **V3 en cours.** L’historique SQLite et le suivi DVC du garage de test sont disponibles dans le [backend](Projet%2013%20-%20Application/BACKEND.md). MLflow reste à intégrer. Le rapport et le cahier des charges ci-dessous décrivent la V2.
 
+**Essayer le même jeu de plans que l’équipe.** Dans une copie de `backend`, ouvrez **Projet 13 - Application** et lancez **Synchroniser DVC.bat**, puis **Demarrer.bat**. La synchronisation récupère le garage synthétique et l’indexe dans votre propre base. [Guide pour les membres sur une autre branche](Projet%2013%20-%20Application/BACKEND.md#pour-chaque-membre-de-léquipe)
+
 [Voir la démo en PDF](Projet%2013%20-%20Recette%20v2/Resultats%20V2/Resultat%20attendu%20-%20Projet%2013.pdf) · [Cahier des charges V2](Projet%2013%20-%20Recette%20v2/Cahier%20des%20charges%20-%20Projet%2013%20-%20v2.0.pdf) · [Tâches GitHub](https://github.com/elkassi/parking-optimization-ai/issues) · [Critères de recette](ROADMAP.md)
 
 ## Ce qui fonctionne déjà
