@@ -1,16 +1,18 @@
 # Projet 13 · Feuille de route V3
 
-Les cinq branches partent de la V2. Les six tâches ci-dessous restent à réaliser. La branche `backend` regroupe les deux tâches liées aux données. SQLite conserve les informations sur les plans et les analyses. DVC suit les versions des fichiers de plans.
+La [répartition dans le README](README.md#répartition-de-la-v3) indique qui travaille sur chaque branche. Les six tâches sont à réaliser. Les chemins ci-dessous partent du dossier `Projet 13 - Application`.
 
-| Branche | Travail prévu | Tâches GitHub |
+## Par où commencer
+
+| Branche | Premier essai | Résultat à partager |
 | --- | --- | --- |
-| [`backend`](https://github.com/elkassi/parking-optimization-ai/tree/backend) | FastAPI, base SQLite commune et jeux de plans suivis avec DVC | [#1](https://github.com/elkassi/parking-optimization-ai/issues/1) et [#2](https://github.com/elkassi/parking-optimization-ai/issues/2) |
-| [`opencv`](https://github.com/elkassi/parking-optimization-ai/tree/opencv) | Détection des obstacles et mesure des erreurs | [#3](https://github.com/elkassi/parking-optimization-ai/issues/3) |
-| [`ortools`](https://github.com/elkassi/parking-optimization-ai/tree/ortools) | Calcul et comparaison des implantations | [#4](https://github.com/elkassi/parking-optimization-ai/issues/4) |
-| [`mlflow`](https://github.com/elkassi/parking-optimization-ai/tree/mlflow) | Suivi des essais OpenCV et OR-Tools | [#6](https://github.com/elkassi/parking-optimization-ai/issues/6) |
-| [`frontend`](https://github.com/elkassi/parking-optimization-ai/tree/frontend) | Streamlit, assistant et exports DXF et PDF | [#5](https://github.com/elkassi/parking-optimization-ai/issues/5) |
+| `backend` | Sauvegarder l’analyse du garage puis redémarrer l’API. | Retrouver les mêmes indicateurs par identifiant. Passer ensuite au suivi des versions avec DVC. |
+| `opencv` | Annoter les objets du plan `exemples/plan_vision.dxf` et tester la détection. | Un tableau par classe des détections correctes, erronées et manquées. |
+| `ortools` | Tester les trois angles sur le même garage avec deux places PMR minimum. | Un tableau par angle des capacités, trajets PMR et temps de calcul. |
+| `mlflow` | Commencer avec les [résultats V2](Projet%2013%20-%20Recette%20v2/Resultats%20V2/indicateurs.json). | Une commande reproductible pour enregistrer et comparer les essais dans MLflow. |
+| `frontend` | Utiliser la commande « Comparer les trois meilleures implantations ». | Un export des variantes affichées avec les mêmes identifiants et le même ordre. |
 
-Choisissez votre tâche dans GitHub et suivez le [guide de contribution](CONTRIBUTING.md). Pour commencer seul, écrivez le test de sauvegarde et de relecture de la tâche #1. Les chemins ci-dessous partent de `Projet 13 - Application`.
+Les personnes qui travaillent sur `opencv`, `ortools` et `mlflow` peuvent convenir des noms de colonnes dès le premier essai. Pour chaque tâche, joindre le résultat des tests à la [demande de fusion](CONTRIBUTING.md#5-proposer-la-fusion-dans-main).
 
 ## [#1](https://github.com/elkassi/parking-optimization-ai/issues/1) · Backend · Enregistrer les plans et les analyses avec FastAPI et SQLite
 

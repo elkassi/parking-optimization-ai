@@ -1,32 +1,41 @@
 # Contribuer au projet 13
 
-Chaque membre utilise son propre compte GitHub. Après avoir accepté l’invitation, clonez le dépôt une seule fois. Si vous êtes déjà dans le dossier de travail connecté à GitHub, passez directement au choix de la tâche.
+Retrouvez votre branche dans le [README](README.md) et les critères de votre tâche dans la [feuille de route V3](ROADMAP.md). L’exemple suit la branche `opencv` et la [tâche #3](https://github.com/elkassi/parking-optimization-ai/issues/3). Adaptez la branche, les fichiers et le numéro à votre travail.
+
+## 1. Préparer son poste une seule fois
+
+Acceptez l’invitation GitHub avec votre propre compte pour pouvoir publier vos changements. Sous Windows, ouvrez PowerShell. Si le dépôt est déjà cloné, ouvrez son dossier et passez directement au réglage de votre identité.
 
 ```powershell
 git clone https://github.com/elkassi/parking-optimization-ai.git
 cd parking-optimization-ai
 ```
 
-## Rejoindre une branche existante
-
-La [feuille de route V3](ROADMAP.md) associe chaque tâche à l’une des cinq branches déjà créées sur GitHub — `backend`, `opencv`, `mlflow`, `ortools` et `frontend`. Indiquez dans l’issue ce que vous prenez en charge. Si vous partagez une branche, répartissez les fichiers à modifier avant de commencer.
-
-Vérifiez votre identité avec `git config user.name` et `git config user.email`. Pour que GitHub associe vos commits à votre profil, utilisez une adresse liée à votre compte ou votre adresse privée GitHub disponible dans [Emails](https://github.com/settings/emails).
-
-Depuis la racine du dépôt, remplacez `backend` par le nom de votre branche. Si `git status` indique des modifications en cours, sauvegardez-les sur la bonne branche avant de changer de tâche.
+Dans [GitHub → Settings → Emails](https://github.com/settings/emails), copiez votre adresse privée se terminant par `@users.noreply.github.com`. Les commandes suivantes vous demandent votre identifiant et cette adresse pour associer vos commits à votre compte. Elles s’appliquent uniquement à ce dépôt.
 
 ```powershell
-git status
-git fetch origin
-git switch backend
-git pull --ff-only
+git config --local user.name (Read-Host "Votre identifiant GitHub")
+git config --local user.email (Read-Host "Votre adresse GitHub noreply")
+git config user.name
+git config user.email
 ```
 
-Au premier passage, `git switch backend` configure automatiquement le suivi de `origin/backend`. Répétez ces commandes avant chaque séance pour récupérer le travail de vos collègues.
+## 2. Rejoindre sa branche avant chaque séance
 
-## Vérifier le changement
+À la racine du dépôt, lancez `git status`. S’il reste des modifications, sauvegardez-les sur la bonne branche avant de continuer.
 
-Sous Windows, lancez une première fois `Demarrer.bat` depuis le dossier de l’application pour préparer Python. Puis, dans PowerShell à la racine du dépôt, exécutez les tests.
+```powershell
+git fetch origin
+git switch opencv
+git pull --ff-only
+git status -sb
+```
+
+La branche existe déjà sur GitHub. Au premier passage, Git configure le suivi de `origin/opencv`. Vérifiez que la dernière commande affiche `opencv...origin/opencv` avant de modifier les fichiers.
+
+## 3. Tester son travail
+
+Lancez une première fois `Demarrer.bat` dans le dossier de l’application pour préparer Python. Puis, depuis la racine du dépôt, exécutez les tests. Les commandes `ensurepip` et `pip install` servent uniquement au premier lancement.
 
 ```powershell
 cd "Projet 13 - Application"
@@ -36,21 +45,26 @@ cd "Projet 13 - Application"
 cd ..
 ```
 
-Le test de conversion DWG peut être ignoré si LibreDWG est absent. Précisez les tests ignorés dans la demande de fusion. Pour un changement de calcul, indiquez le plan, les paramètres et les mesures avant et après.
+Conservez le bilan des tests pour la demande de fusion. Le test DWG peut être ignoré si LibreDWG est absent.
 
-## Publier son travail
+## 4. Publier une modification
 
-Chaque membre publie ses propres commits. Vérifiez la branche et les fichiers avec `git status`. Dans cet exemple pour le backend, adaptez les chemins et le message à votre travail réel. Contrôlez les changements affichés par `git diff --cached` avant de valider.
+Faites un petit commit par changement cohérent. Dans cet exemple, on ajoute un test de détection et on vérifie son contenu avant de l’enregistrer.
 
 ```powershell
-git add -- "Projet 13 - Application/parking_api.py" "Projet 13 - Application/tests/test_historique.py"
+git status -sb
+git add -- "Projet 13 - Application/tests/test_vision.py"
 git diff --cached
-git commit -m "Enregistrer les analyses et tester leur relecture"
+git commit -m "Tester le comptage des détections en double"
 git push
 ```
 
-Si Git refuse l’envoi parce qu’un collègue a publié entre-temps, coordonnez-vous pour intégrer ses changements. Ne forcez jamais l’envoi sur une branche partagée.
+Si GitHub demande une connexion, utilisez votre propre compte. Si un collègue a publié entre-temps et que Git refuse l’envoi, coordonnez-vous pour intégrer ses changements sans forcer le push.
 
-Sur GitHub, ouvrez une **pull request** de votre branche vers `main` ou complétez celle déjà ouverte pour cette branche. Indiquez le numéro de l’issue, par exemple [#1](https://github.com/elkassi/parking-optimization-ai/issues/1) pour le backend, le résultat des tests et une capture si l’interface change. Après vérification, choisissez **Create a merge commit** pour conserver les commits de chaque auteur dans l’historique de `main`.
+## 5. Proposer la fusion dans `main`
 
-Gardez les clés, fichiers de configuration privés, bases locales, archives et dessins confidentiels hors du dépôt. Lorsqu’un nouveau plan est nécessaire pour un test, privilégiez un exemple synthétique.
+1. Sur GitHub, ouvrez **Pull requests → New pull request**. Sélectionnez `main` dans **base** et `opencv` dans **compare**. Les prochains push sur la même branche mettront à jour la demande ouverte.
+2. Décrivez le changement, le plan testé et le résultat des tests. Écrivez `Refs #3` si la tâche avance ou `Closes #3` si tous ses critères sont remplis.
+3. Après vérification, utilisez **Create a merge commit** pour conserver les commits de chacun. **Gardez la branche après la fusion** pour la prochaine séance.
+
+Le dépôt est public. Gardez les clés, bases locales, archives et dessins confidentiels hors du dépôt.
