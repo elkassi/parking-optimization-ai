@@ -1,24 +1,32 @@
 from pathlib import Path
 from typing import Literal
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.responses import Response
+from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile
+from fastapi.responses import JSONResponse, Response
 from pydantic import ValidationError
 
 from parking.cad import MAX_FILE_BYTES, load_plan
 from parking.exports import dxf_export, pdf_export, result_data, results_zip
+from parking.history import HistoryError, get_analysis, list_analyses, save_analysis
 from parking.models import PlanError, Settings
 from parking.optimize import analyse
 
 
-app = FastAPI(title="Projet 13 - Implantation de parking", version="2.0.0")
+app = FastAPI(title="Projet 13 - Implantation de parking", version="3.0.0-dev")
 DEMO = Path(__file__).resolve().parent / "exemples" / "01_plan_test_m.dxf"
+
+
+@app.exception_handler(HistoryError)
+async def history_error(request: Request, error: HistoryError):
+    return JSONResponse(status_code=503, content={"detail": str(error)})
 
 
 def evaluate(file: UploadFile, parameters: str):
     try:
         settings = Settings.model_validate_json(parameters)
-        return analyse(load_plan(file.filename or "", file.file.read(MAX_FILE_BYTES + 1), settings), settings)
+        contents = file.file.read(MAX_FILE_BYTES + 1)
+        plan = load_plan(file.filename or "", contents, settings)
+        return analyse(plan, settings), contents
     except (PlanError, ValidationError) as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
 
@@ -36,7 +44,24 @@ def demonstration():
 
 @app.post("/analyser")
 def analyse_upload(fichier: UploadFile = File(...), parametres: str = Form("{}")):
-    return result_data(evaluate(fichier, parametres))
+    """Calculer les variantes et enregistrer l'étude dans l'historique local."""
+    result, contents = evaluate(fichier, parametres)
+    return save_analysis(result, contents)
+
+
+@app.get("/analyses")
+def history(limite: int = Query(20, ge=1, le=100), decalage: int = Query(0, ge=0, le=2**63 - 1)):
+    """Lister les études, de la plus récente à la plus ancienne."""
+    return list_analyses(limite, decalage)
+
+
+@app.get("/analyses/{analyse_id}")
+def saved_analysis(analyse_id: str):
+    """Relire une étude enregistrée, sans recalcul."""
+    data = get_analysis(analyse_id)
+    if data is None:
+        raise HTTPException(status_code=404, detail="Analyse introuvable.")
+    return data
 
 
 @app.post("/exporter/{format}")
@@ -46,7 +71,7 @@ def export_upload(
     parametres: str = Form("{}"),
     variante: int = Form(1, ge=1, le=4),
 ):
-    result = evaluate(fichier, parametres)
+    result, _ = evaluate(fichier, parametres)
     if not result.layouts:
         raise HTTPException(status_code=422, detail="Aucune variante valide à exporter.")
     if format == "dxf":

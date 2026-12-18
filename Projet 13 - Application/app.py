@@ -8,6 +8,8 @@ import streamlit as st
 from parking.assistant import parse_request
 from parking.cad import CLASSES, classify, inspect_layers, load_plan
 from parking.exports import VALIDATION, results_zip
+from parking.history import HistoryError, save_analysis
+from parking.history_ui import show_history
 from parking.models import PlanError, Settings
 from parking.optimize import analyse
 from parking.view import plot
@@ -129,8 +131,12 @@ if "sync_pmr" in state:
     state["pmr"] = state.pop("sync_pmr")
 state.setdefault("pmr", 2)
 
+st.sidebar.header("Projet 13")
+if st.sidebar.button("Historique local", key="open_history", width="stretch"):
+    state.history_page = 0
+    show_history()
+
 with st.sidebar:
-    st.header("Projet 13")
     source = st.selectbox("Plan à analyser", [*SAMPLES, "Importer mon plan"])
     if source == "Importer mon plan":
         uploaded = st.file_uploader("Choisir un DXF ou DWG", type=["dxf", "dwg"])
@@ -184,6 +190,7 @@ with st.sidebar:
                        pmr_width=pmr_width, transfer_width=transfer, pedestrian_width=pedestrian)
     token = (filename, digest, options.model_dump_json())
     run = st.button("Générer les variantes", type="primary", width="stretch")
+    save_slot = st.container()
     st.caption("Étude préliminaire sur un niveau 2D. " + VALIDATION)
 
 with st.container(horizontal=True, horizontal_alignment="distribute", vertical_alignment="center"):
@@ -191,6 +198,7 @@ with st.container(horizontal=True, horizontal_alignment="distribute", vertical_a
     assistant_slot = st.empty()
 ready = state.get("last_inputs") == token and "result" in state
 if run or (source in (DEMO, VISION) and state.get("last_demo") != (source, digest)):
+    state.pop("saved_inputs", None)
     state.pop("result", None)
     state.pop("pending_command", None)
     state.update(chat_history=[], compare_count=None, profile="A", section="Implantations")
@@ -209,6 +217,19 @@ if not ready:
 
 analysis = state.result
 plan = analysis.plan
+with save_slot:
+    was_saved = state.get("saved_inputs") == token
+    if st.button("Enregistrer l’étude", disabled=was_saved, key="save_study", width="stretch"):
+        try:
+            saved = save_analysis(analysis, contents)
+        except HistoryError as error:
+            st.error(str(error))
+        else:
+            state.update(saved_inputs=token, saved_id=saved["analyse_id"])
+            st.rerun()
+    if was_saved:
+        st.caption(f"Étude {state.saved_id[:8]} enregistrée dans l’historique local.")
+
 st.caption(f"{plan.name}   ·   {number(plan.boundary.area)} m² au sol   ·   "
            f"{number(analysis.usable.area)} m² disponibles avant implantation   ·   "
            f"{len(analysis.layouts)} variantes")
