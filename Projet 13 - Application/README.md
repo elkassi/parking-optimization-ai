@@ -1,4 +1,4 @@
-# Projet 13 | Étude de parking · version 2
+# Projet 13 | Étude de parking
 
 Cette application aide à choisir une implantation de parking sur un niveau 2D. Elle lit un dessin d’architecture, recherche les surfaces disponibles, propose des places et compare plusieurs solutions. Les calculs restent sur le poste de travail.
 
@@ -64,6 +64,12 @@ Le moteur accepte aussi `dwg2dxf` installé dans le PATH. [Distribution LibreDWG
 
 Les trajectoires de braquage, le trafic, les pentes et les liaisons entre étages restent à étudier. Toute exploitation réelle exige de vérifier les hypothèses, les dimensions, les accès et la conformité avec un professionnel.
 
+## Historique local
+
+Cliquez sur **Enregistrer l’étude** après un calcul. Ouvrez **Historique local** pour consulter les indicateurs et télécharger le résultat complet en JSON, même après redémarrage. Le choix d’une étude dans l’historique laisse le dessin en cours intact.
+
+Le [guide du backend](BACKEND.md) détaille SQLite, les routes FastAPI et le jeu d’essai DVC.
+
 ## Développement
 
 Les interfaces Streamlit et FastAPI utilisent le même calcul. Depuis le dossier de l’application, après le premier lancement, les commandes suivantes permettent de démarrer chaque service séparément.
@@ -73,6 +79,7 @@ Les interfaces Streamlit et FastAPI utilisent le même calcul. Depuis le dossier
 
 La [documentation de l’API](http://127.0.0.1:8514/docs) est disponible quand FastAPI fonctionne. Les paramètres incluent `angle` (valeur `"auto"`, 90, 60, 45 ou 0), `min_pmr`, `vision` et `variants` (1 à 4).
 
-    .venv\Scripts\python.exe -m pip install pytest pypdf
+    .venv\Scripts\python.exe -m ensurepip --upgrade
+    .venv\Scripts\python.exe -m pip install -r requirements-dev.txt
     .venv\Scripts\python.exe -m pytest -q
     .venv\Scripts\python.exe produire_demo.py

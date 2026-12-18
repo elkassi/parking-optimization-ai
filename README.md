@@ -1,6 +1,6 @@
 # Projet 13 · Analyse de plans et optimisation de parkings
 
-**La V2 fonctionne.** En V3, nous ajouterons SQLite, DVC et MLflow. Repérez votre pseudo dans le tableau et ouvrez votre tâche.
+**V3 en cours.** L’historique SQLite et le suivi DVC du garage de test sont disponibles dans le [backend](Projet%2013%20-%20Application/BACKEND.md). MLflow reste à intégrer. Le rapport et le cahier des charges ci-dessous décrivent la V2.
 
 [Voir la démo en PDF](Projet%2013%20-%20Recette%20v2/Resultats%20V2/Resultat%20attendu%20-%20Projet%2013.pdf) · [Cahier des charges V2](Projet%2013%20-%20Recette%20v2/Cahier%20des%20charges%20-%20Projet%2013%20-%20v2.0.pdf) · [Tâches GitHub](https://github.com/elkassi/parking-optimization-ai/issues) · [Critères de recette](ROADMAP.md)
 
@@ -9,6 +9,7 @@
 - La V2 lit un DXF ou un DWG converti avec LibreDWG. Elle repère les obstacles et les zones disponibles sur un niveau. Les [exemples](Projet%2013%20-%20Application/exemples) incluent deux plans de l’enseignant.
 - Sur un même plan, elle teste trois angles et propose jusqu’à quatre variantes selon la capacité, la circulation, l’accès des personnes à mobilité réduite (PMR) et le compromis global.
 - Sur le garage de démonstration, on obtient 22 à 24 places, dont deux PMR. On peut comparer les variantes avec l’assistant en français, puis exporter les plans DXF et le rapport PDF.
+- Pour garder un résultat sur ce poste, cliquez sur **Enregistrer l’étude**. Après un redémarrage, ouvrez **Historique local** pour retrouver les indicateurs et télécharger le JSON.
 
 La V2 a été développée avec l’aide de Codex. Les résultats dépendent du plan. Les dimensions et la conformité restent à valider par un professionnel. [Guide de démonstration](Projet%2013%20-%20Application/README.md)
 
