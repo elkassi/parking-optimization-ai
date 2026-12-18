@@ -1,0 +1,39 @@
+# Archives de diffusion et anciennes versions locales
+/*.zip
+/Projet 13 - Recette/
+/Projet 13 - Application/resultats/
+
+# Les entrées de recette communes sont suivies dans l'application.
+/Projet 13 - Recette v2/Plans de recette/*
+!/Projet 13 - Recette v2/Plans de recette/04_implantation_reference.dxf
+!/Projet 13 - Recette v2/Plans de recette/apercu.png
+
+# Environnement de développement et données locales
+.venv/
+.tools/
+.runtime/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+*.pem
+*.key
+*.sqlite*
+*.db
+*.db-*
+mlruns/
+mlartifacts/
+.dvc/cache/
+.dvc/tmp/
+.dvc/config.local
+uploads/
+*.log
+.DS_Store
+Thumbs.db

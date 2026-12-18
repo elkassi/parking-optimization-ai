@@ -1,0 +1,508 @@
+{
+  "projet": "Projet 13",
+  "cas": "Parking synthétique à un niveau",
+  "objet": "Tester l’import, la classification et la faisabilité géométrique sur un profil d’essai.",
+  "fichiers_entree": {
+    "01_plan_test_m.dxf": {
+      "insunits": 6,
+      "metres_par_unite": 1.0
+    },
+    "02_plan_test_cm.dxf": {
+      "insunits": 5,
+      "metres_par_unite": 0.01
+    },
+    "03_plan_test_mm.dxf": {
+      "insunits": 4,
+      "metres_par_unite": 0.001
+    }
+  },
+  "calques_a_ignorer_pour_la_classification": [
+    "A_DETAIL",
+    "A_TEXTE"
+  ],
+  "format_boites": [
+    "xmin",
+    "ymin",
+    "xmax",
+    "ymax"
+  ],
+  "emprise_m": [
+    0,
+    0,
+    34,
+    22
+  ],
+  "surface_brute_m2": 748,
+  "tolerance_geometrique_m": 0.001,
+  "nombres_attendus_par_calque": {
+    "A_EMPRISE": 1,
+    "A_MUR": 7,
+    "A_POTEAU": 3,
+    "A_PORTE": 2,
+    "A_ESCALIER": 1,
+    "A_ACCES_VEHICULE": 2,
+    "A_ACCES_PIETON": 1
+  },
+  "elements_attendus": [
+    {
+      "id": "EM01",
+      "calque": "A_EMPRISE",
+      "boite_m": [
+        0.0,
+        0.0,
+        34.0,
+        22.0
+      ]
+    },
+    {
+      "id": "M01",
+      "calque": "A_MUR",
+      "boite_m": [
+        0.0,
+        0.0,
+        34.0,
+        0.25
+      ]
+    },
+    {
+      "id": "M02",
+      "calque": "A_MUR",
+      "boite_m": [
+        0.0,
+        21.75,
+        27.5,
+        22.0
+      ]
+    },
+    {
+      "id": "M03",
+      "calque": "A_MUR",
+      "boite_m": [
+        29.0,
+        21.75,
+        34.0,
+        22.0
+      ]
+    },
+    {
+      "id": "M04",
+      "calque": "A_MUR",
+      "boite_m": [
+        0.0,
+        0.25,
+        0.25,
+        8.0
+      ]
+    },
+    {
+      "id": "M05",
+      "calque": "A_MUR",
+      "boite_m": [
+        0.0,
+        14.0,
+        0.25,
+        21.75
+      ]
+    },
+    {
+      "id": "M06",
+      "calque": "A_MUR",
+      "boite_m": [
+        33.75,
+        0.25,
+        34.0,
+        8.0
+      ]
+    },
+    {
+      "id": "M07",
+      "calque": "A_MUR",
+      "boite_m": [
+        33.75,
+        14.0,
+        34.0,
+        21.75
+      ]
+    },
+    {
+      "id": "P01",
+      "calque": "A_POTEAU",
+      "boite_m": [
+        14.45,
+        5.2,
+        15.05,
+        5.8
+      ]
+    },
+    {
+      "id": "P03",
+      "calque": "A_POTEAU",
+      "boite_m": [
+        31.75,
+        20.45,
+        32.25,
+        20.95
+      ]
+    },
+    {
+      "id": "P02",
+      "calque": "A_POTEAU",
+      "boite_m": [
+        15.7,
+        16.4,
+        16.3,
+        17.0
+      ]
+    },
+    {
+      "id": "ESC01",
+      "calque": "A_ESCALIER",
+      "boite_m": [
+        2.0,
+        20.6,
+        6.5,
+        21.75
+      ]
+    },
+    {
+      "id": "D01",
+      "calque": "A_PORTE",
+      "boite_m": [
+        6.5,
+        20.7,
+        6.5,
+        21.6
+      ],
+      "description": "Porte d’escalier, bloc PORTE_ESCALIER tourné à 90°"
+    },
+    {
+      "id": "D02",
+      "calque": "A_PORTE",
+      "boite_m": [
+        27.5,
+        21.85,
+        29.0,
+        21.85
+      ],
+      "description": "Porte de l’accès piéton"
+    },
+    {
+      "id": "V1",
+      "calque": "A_ACCES_VEHICULE",
+      "boite_m": [
+        0.0,
+        8.0,
+        0.0,
+        14.0
+      ],
+      "description": "Entrée véhicule côté ouest"
+    },
+    {
+      "id": "V2",
+      "calque": "A_ACCES_VEHICULE",
+      "boite_m": [
+        34.0,
+        8.0,
+        34.0,
+        14.0
+      ],
+      "description": "Sortie véhicule côté est"
+    },
+    {
+      "id": "A1",
+      "calque": "A_ACCES_PIETON",
+      "boite_m": [
+        27.5,
+        22.0,
+        29.0,
+        22.0
+      ],
+      "description": "Accès piéton côté nord"
+    }
+  ],
+  "profil_essai": {
+    "positionnement": "90°",
+    "largeur_profondeur_standard_m": [
+      2.5,
+      5
+    ],
+    "largeur_profondeur_pmr_m": [
+      3.3,
+      5
+    ],
+    "largeur_bande_transfert_m": 0.8,
+    "minimum_pmr": 2,
+    "degagement_place_obstacle_m": 0.2,
+    "largeur_allee_m": 6,
+    "allee_reference_m": [
+      0,
+      8,
+      34,
+      14
+    ],
+    "sens_vehicules": [
+      "V1",
+      "V2"
+    ],
+    "cheminement_pieton_reference_m": [
+      [
+        23.8,
+        19,
+        31.4,
+        20.5
+      ],
+      [
+        27.5,
+        20.5,
+        29,
+        22
+      ]
+    ]
+  },
+  "implantation_reference": {
+    "fichier": "04_implantation_reference.dxf",
+    "origine": "Implantation manuelle de référence pour comparaison à paramètres identiques",
+    "total": 22,
+    "standard": 20,
+    "pmr": 2,
+    "surface_brute_par_place_m2": 34.0,
+    "longueur_voie_m": 34,
+    "places": [
+      {
+        "id": "S01",
+        "calque": "R_PLACE_STD",
+        "boite_m": [
+          1.5,
+          3.0,
+          4.0,
+          8.0
+        ]
+      },
+      {
+        "id": "S02",
+        "calque": "R_PLACE_STD",
+        "boite_m": [
+          4.0,
+          3.0,
+          6.5,
+          8.0
+        ]
+      },
+      {
+        "id": "S03",
+        "calque": "R_PLACE_STD",
+        "boite_m": [
+          6.5,
+          3.0,
+          9.0,
+          8.0
+        ]
+      },
+      {
+        "id": "S04",
+        "calque": "R_PLACE_STD",
+        "boite_m": [
+          9.0,
+          3.0,
+          11.5,
+          8.0
+        ]
+      },
+      {
+        "id": "S05",
+        "calque": "R_PLACE_STD",
+        "boite_m": [
+          11.5,
+          3.0,
+          14.0,
+          8.0
+        ]
+      },
+      {
+        "id": "S06",
+        "calque": "R_PLACE_STD",
+        "boite_m": [
+          15.5,
+          3.0,
+          18.0,
+          8.0
+        ]
+      },
+      {
+        "id": "S07",
+        "calque": "R_PLACE_STD",
+        "boite_m": [
+          18.0,
+          3.0,
+          20.5,
+          8.0
+        ]
+      },
+      {
+        "id": "S08",
+        "calque": "R_PLACE_STD",
+        "boite_m": [
+          20.5,
+          3.0,
+          23.0,
+          8.0
+        ]
+      },
+      {
+        "id": "S09",
+        "calque": "R_PLACE_STD",
+        "boite_m": [
+          23.0,
+          3.0,
+          25.5,
+          8.0
+        ]
+      },
+      {
+        "id": "S10",
+        "calque": "R_PLACE_STD",
+        "boite_m": [
+          25.5,
+          3.0,
+          28.0,
+          8.0
+        ]
+      },
+      {
+        "id": "S11",
+        "calque": "R_PLACE_STD",
+        "boite_m": [
+          28.0,
+          3.0,
+          30.5,
+          8.0
+        ]
+      },
+      {
+        "id": "S12",
+        "calque": "R_PLACE_STD",
+        "boite_m": [
+          30.5,
+          3.0,
+          33.0,
+          8.0
+        ]
+      },
+      {
+        "id": "S13",
+        "calque": "R_PLACE_STD",
+        "boite_m": [
+          1.5,
+          14.0,
+          4.0,
+          19.0
+        ]
+      },
+      {
+        "id": "S14",
+        "calque": "R_PLACE_STD",
+        "boite_m": [
+          4.0,
+          14.0,
+          6.5,
+          19.0
+        ]
+      },
+      {
+        "id": "S15",
+        "calque": "R_PLACE_STD",
+        "boite_m": [
+          6.5,
+          14.0,
+          9.0,
+          19.0
+        ]
+      },
+      {
+        "id": "S16",
+        "calque": "R_PLACE_STD",
+        "boite_m": [
+          9.0,
+          14.0,
+          11.5,
+          19.0
+        ]
+      },
+      {
+        "id": "S17",
+        "calque": "R_PLACE_STD",
+        "boite_m": [
+          11.5,
+          14.0,
+          14.0,
+          19.0
+        ]
+      },
+      {
+        "id": "S18",
+        "calque": "R_PLACE_STD",
+        "boite_m": [
+          17.0,
+          14.0,
+          19.5,
+          19.0
+        ]
+      },
+      {
+        "id": "S19",
+        "calque": "R_PLACE_STD",
+        "boite_m": [
+          19.5,
+          14.0,
+          22.0,
+          19.0
+        ]
+      },
+      {
+        "id": "S20",
+        "calque": "R_PLACE_STD",
+        "boite_m": [
+          22.0,
+          14.0,
+          24.5,
+          19.0
+        ]
+      },
+      {
+        "id": "PMR01",
+        "calque": "R_PLACE_PMR",
+        "boite_m": [
+          24.5,
+          14.0,
+          27.8,
+          19.0
+        ]
+      },
+      {
+        "id": "PMR02",
+        "calque": "R_PLACE_PMR",
+        "boite_m": [
+          27.8,
+          14.0,
+          31.1,
+          19.0
+        ]
+      }
+    ],
+    "bandes_transfert_m": [
+      [
+        27.0,
+        14,
+        27.8,
+        19
+      ],
+      [
+        30.3,
+        14,
+        31.1,
+        19
+      ]
+    ]
+  },
+  "validation": "Dimensions et conformité à faire valider par un professionnel."
+}

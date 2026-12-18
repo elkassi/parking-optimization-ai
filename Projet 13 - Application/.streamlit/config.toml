@@ -1,0 +1,15 @@
+[theme]
+primaryColor = "#226759"
+backgroundColor = "#F5F8F4"
+secondaryBackgroundColor = "#EAF1EB"
+textColor = "#193932"
+font = "sans serif"
+
+[browser]
+gatherUsageStats = false
+
+[server]
+address = "127.0.0.1"
+port = 8515
+maxUploadSize = 100
+fileWatcherType = "none"

@@ -1,0 +1,78 @@
+# Projet 13 | Étude de parking · version 2
+
+Cette application aide à choisir une implantation de parking sur un niveau 2D. Elle lit un dessin d’architecture, recherche les surfaces disponibles, propose des places et compare plusieurs solutions. Les calculs restent sur le poste de travail.
+
+## Lancer la démonstration
+
+1. Ouvrez le dossier de l’application dans le dépôt ou extrayez tout le ZIP dans un nouveau dossier. Sous Windows, installez Python 3.11 ou plus récent si nécessaire.
+2. Double-cliquez sur **Demarrer.bat**. Le premier lancement télécharge les bibliothèques Python. Le navigateur ouvre [l’application locale](http://127.0.0.1:8515). Gardez la fenêtre du lanceur ouverte.
+3. Le garage annoté se calcule automatiquement. Le bouton **Assistant** se trouve à droite du titre. Dans une fenêtre étroite, ouvrez le panneau des réglages avec les chevrons en haut à gauche.
+4. Pour voir les résultats sans installation, ouvrez le [rapport de référence](../Projet%2013%20-%20Recette%20v2/Resultats%20V2/Resultat%20attendu%20-%20Projet%2013.pdf) du dépôt ou le PDF du dossier **resultats** dans le ZIP. Il contient la comparaison et un plan par variante.
+
+## Démonstration de trois minutes
+
+**1. Comprendre un plan.** Dans **Lecture du plan**, montrez les 7 murs, 3 poteaux, 2 portes, 1 escalier et les accès du garage de 34 × 22 m. Le DXF est un format d’échange de dessins techniques. Le DWG est un format de dessin AutoCAD que l’application convertit localement en DXF. Une place PMR est destinée aux personnes à mobilité réduite. Le calcul lui associe une bande de transfert et un cheminement vers un accès piéton.
+
+**2. Choisir une implantation.** Dans **Comparaison**, montrez les essais automatiques à 90°, 60° et 45°. Sur ce garage, ils ont donné respectivement 24, 17 et 14 places au mieux. Les quatre variantes finales conservent au moins 90 % de la meilleure capacité trouvée. C’est pourquoi elles sont ici toutes à 90°. Pour visualiser une implantation oblique, choisissez 45° ou 60° dans le panneau des réglages et cliquez sur **Générer les variantes**.
+
+| Variante | Total | Dont PMR | Trajet PMR moyen | Recul en bout de rangée | Score global |
+|---|---:|---:|---:|---:|---:|
+| A · Capacité | 24 | 2 | 8,04 m | 0,50 m | 72,88 / 100 |
+| B · Circulation | 22 | 2 | 13,65 m | 1,50 m | 70,07 / 100 |
+| C · Accès PMR | 23 | 2 | 3,90 m | 0,50 m | 75,17 / 100 |
+| D · Compromis | 24 | 2 | 3,91 m | 0,50 m | 77,00 / 100 |
+
+Les résultats du tableau correspondent aux [fichiers de référence](../Projet%2013%20-%20Recette%20v2/Resultats%20V2). Avec D, on garde les 24 places de A tout en réduisant le trajet PMR moyen de 4,13 m. Par rapport à A, la variante B laisse un mètre de recul supplémentaire en bout de rangée. En contrepartie, elle perd deux places et allonge le trajet PMR moyen de 5,61 m.
+
+**3. Piloter la recherche.** Ouvrez **Assistant** et essayez une commande française à la fois. Les boutons de **Commandes en français** envoient les mêmes demandes.
+
+| Demande | Effet à vérifier |
+|---|---|
+| « Maximiser le nombre de places » | Affiche A. |
+| « Améliorer la circulation des véhicules » | Affiche B. |
+| « Comparer les trois meilleures implantations » | Classe les résultats selon le score global et ouvre la comparaison. |
+| « Ajouter 3 places réservées aux PMR » | Part du nombre affiché et recalcule toutes les variantes. Avec 2 PMR au départ, le nouveau minimum est 5. |
+| « Prévoir 2 places PMR » | Rétablit le minimum de deux. |
+| « Aide » | Présente les demandes prises en charge. |
+
+L’assistant local reconnaît des intentions et des quantités avec des règles de langue. Il fonctionne sans clé API. Une demande impossible conserve le dernier calcul valide. Un minimum PMR de zéro désactive les places réservées et la variante C.
+
+**4. Démontrer la vision par ordinateur.** Sélectionnez **Démo OpenCV · 38 × 26 m**. Le fichier de test contient des formes sur des calques anonymes. Dans **Lecture du plan**, vérifiez les 12 hypothèses d’OpenCV, dont 7 murs, 3 poteaux, 1 escalier et 1 porte. La rampe et les accès sont identifiés par leurs calques. Désactivez le bouton de détection puis relancez le calcul pour observer la différence. Avant de retenir un résultat, réactivez la détection et vérifiez les hypothèses.
+
+**5. Exporter.** **Plan DXF** produit le dessin de la variante sélectionnée. **Rapport PDF** regroupe la comparaison et les plans. **Dossier complet ZIP** réunit ces fichiers et les géométries, paramètres et indicateurs dans `indicateurs.json`. Le calque `R_RESIDUEL` matérialise la surface disponible restante. Les fichiers exportés portent la mention de validation professionnelle.
+
+## Utiliser un autre dessin
+
+Choisissez **Importer mon plan** puis un DXF ou DWG d’un seul niveau. Dans **Unités et calques**, contrôlez l’échelle en comparant une longueur connue et affectez les calques non reconnus. Un contour fermé, des obstacles bien identifiés et des accès explicites améliorent la fiabilité. Réglez les gabarits et la largeur de voie avant de lancer le calcul.
+
+**DWG sous Windows.** Pour ouvrir un DWG sur un autre poste, installez le convertisseur LibreDWG avec le script fourni. Le téléchargement est contrôlé par une empreinte SHA-256. La démonstration DXF fonctionne sans cet outil.
+
+    powershell -NoProfile -ExecutionPolicy Bypass -File ".\Installer DWG.ps1"
+
+Le moteur accepte aussi `dwg2dxf` installé dans le PATH. [Distribution LibreDWG 0.15](https://github.com/LibreDWG/libredwg/releases/tag/0.15)
+
+**Origine des exemples.** Le contour DXF et le terrain DWG proviennent du dossier enseignant. Leur géométrie seule ne permet pas de valider une détection complète de sous-sol. Les accès inférés sont signalés. Le fichier **terrain-01.dwg** déclare des pouces. Le choix de mètres dans cet exemple est une hypothèse d’essai à confirmer. Le garage annoté et la démo OpenCV sont deux jeux d’essai synthétiques créés pour le projet. Les 22 places de référence du fichier **exemples/resultats_attendus.json** correspondent à une implantation manuelle du garage annoté.
+
+## Méthode et limites
+
+- **Lecture.** ezdxf extrait les entités et développe les blocs. OpenCV, en option, examine les contours et les symboles géométriques des calques inconnus. Les seuils de forme servent à émettre des hypothèses. Aucun modèle YOLO n’a été entraîné. L’entrée est un dessin vectoriel, sans import de photo ou de plan scanné.
+- **Géométrie.** Shapely soustrait les obstacles et les marges, évalue jusqu’à cinq voies candidates et dispose des places en bord de voie. Une solution retient une voie, éventuellement coudée. Les places PMR restent à 90°. L’angle de 0° permet de tester le stationnement parallèle en mode manuel.
+- **Sélection.** OR-Tools CP-SAT écarte les conflits entre places et avec les cheminements PMR. Il traite des positions discrètes avec une durée limitée. Le résultat peut varier selon les paramètres, la machine et le délai. Si deux objectifs aboutissent à la même disposition, le logiciel cherche une alternative distincte et signale un éventuel compromis. Il peut afficher moins de quatre plans si les contraintes sont fortes.
+- **Surface libre.** Le calcul enlève de la surface disponible l’union des places, de la voie et des cheminements. Le diagnostic repère les surfaces trop petites, trop étroites ou insuffisamment en contact avec la voie. Les zones restantes demandent une étude supplémentaire.
+- **Circulation.** Le recul minimal des places aux extrémités ou aux virages rapporte jusqu’à 50 points dès une demi-largeur de voie. La distance entre le cœur de la voie et les obstacles ou limites rapporte jusqu’à 25 points dès 1 m. La rectitude rapporte 25 points divisés par un plus le nombre de virages.
+- **Compromis.** Parmi les propositions étudiées, le score pondère la capacité relative au meilleur total (40 %), la circulation (25 %), la proximité des PMR (25 %, calculée par 10 / (10 + trajet moyen en mètres)) et la proportion de surface disponible affectée aux places (10 %). Sans PMR, les autres poids sont renormalisés. Ces choix servent à la démonstration. Les règles et les gabarits ne constituent pas une norme réglementaire.
+
+Les trajectoires de braquage, le trafic, les pentes et les liaisons entre étages restent à étudier. Toute exploitation réelle exige de vérifier les hypothèses, les dimensions, les accès et la conformité avec un professionnel.
+
+## Développement
+
+Les interfaces Streamlit et FastAPI utilisent le même calcul. Depuis le dossier de l’application, après le premier lancement, les commandes suivantes permettent de démarrer chaque service séparément.
+
+    .venv\Scripts\python.exe -m streamlit run app.py
+    .venv\Scripts\python.exe -m uvicorn parking_api:app --host 127.0.0.1 --port 8514
+
+La [documentation de l’API](http://127.0.0.1:8514/docs) est disponible quand FastAPI fonctionne. Les paramètres incluent `angle` (valeur `"auto"`, 90, 60, 45 ou 0), `min_pmr`, `vision` et `variants` (1 à 4).
+
+    .venv\Scripts\python.exe -m pip install pytest pypdf
+    .venv\Scripts\python.exe -m pytest -q
+    .venv\Scripts\python.exe produire_demo.py
