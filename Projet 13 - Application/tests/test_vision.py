@@ -11,6 +11,14 @@ from parking.models import Settings
 from parking.optimize import analyse
 
 
+from shapely.geometry import box
+from evaluer_vision import (
+    ObjetAnnote,
+    comparer_avec_et_sans_detection,
+    evaluer_detections,
+)
+
+
 EXAMPLE = Path(__file__).resolve().parents[1] / "exemples" / "plan_vision.dxf"
 
 
@@ -71,3 +79,35 @@ def test_suggested_obstacles_are_respected_in_every_variant():
         assert layout.pmr >= 2
         assert layout.road.area.intersection(obstacles).area <= 1e-6
         assert all(space.shape.distance(obstacles) >= settings.clearance - 0.001 for space in layout.spaces)
+
+
+
+def test_evaluation_plan_vision_ground_truth():
+    rapport = comparer_avec_et_sans_detection()
+    assert rapport["comparaison_modes"]["sans_detection"]["objets_inferes"] == 0
+    assert rapport["comparaison_modes"]["avec_detection"]["objets_inferes"] == 12
+    eval_res = rapport["evaluation"]
+    assert eval_res["total"]["correctes"] == 12
+    assert eval_res["total"]["erronees"] == 0
+    assert eval_res["total"]["manquees"] == 0
+    assert eval_res["par_classe"]["mur"]["correctes"] == 7
+    assert eval_res["par_classe"]["poteau"]["correctes"] == 3
+    assert eval_res["par_classe"]["escalier"]["correctes"] == 1
+    assert eval_res["par_classe"]["porte"]["correctes"] == 1
+
+
+def test_evaluation_doublon_et_omission():
+    verite = [
+        ObjetAnnote(id="GT_P1", classe="poteau", geometry=box(0.0, 0.0, 0.6, 0.6)),
+        ObjetAnnote(id="GT_P2", classe="poteau", geometry=box(5.0, 5.0, 5.6, 5.6)),
+    ]
+    # Deux prédictions superposées sur GT_P1 (doublon) et aucune sur GT_P2 (omission)
+    predictions = [
+        ObjetAnnote(id="PRED_1", classe="poteau", geometry=box(0.0, 0.0, 0.6, 0.6)),
+        ObjetAnnote(id="PRED_2", classe="poteau", geometry=box(0.05, 0.05, 0.65, 0.65)),
+    ]
+    res = evaluer_detections(predictions, verite, seuil_iou=0.50, classes=("poteau",))
+    stats = res["par_classe"]["poteau"]
+    assert stats["correctes"] == 1
+    assert stats["erronees"] == 1
+    assert stats["manquees"] == 1
