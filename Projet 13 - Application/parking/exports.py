@@ -147,9 +147,12 @@ def dxf_export(analysis: Analysis, layout: Layout) -> bytes:
     return output.getvalue().encode("utf-8")
 
 
-def result_data(analysis: Analysis) -> dict:
+def result_data(analysis: Analysis, selected_layouts=None) -> dict:
+    layouts = analysis.layouts if selected_layouts is None else tuple(selected_layouts)
     plan = analysis.plan
-    counts = {key: len(plan.of_kind(key)) for key in set(item.kind for item in plan.features)}
+    from collections import Counter
+    counts = Counter(feature.kind for feature in plan.features)
+
     return {
         "plan": {"fichier": plan.name, "unite_source": plan.source_units, "surface_m2": round(plan.boundary.area, 2),
                  "emprise": mapping(plan.boundary), "detections": dict(sorted(counts.items())),
@@ -183,7 +186,7 @@ def result_data(analysis: Analysis) -> dict:
                   "transfert": mapping(item.strip) if item.accessible else None}
                  for item in layout.spaces
              ]}
-            for layout in analysis.layouts
+            for layout in layouts
         ],
         "temps_secondes": round(analysis.elapsed, 2),
         "observations": list(analysis.notes),
@@ -249,7 +252,8 @@ def _draw_map(pdf, analysis: Analysis, layout: Layout, panel):
     pdf.restoreState()
 
 
-def pdf_export(analysis: Analysis) -> bytes:
+def pdf_export(analysis: Analysis, selected_layouts=None) -> bytes:
+    layouts = analysis.layouts if selected_layouts is None else tuple(selected_layouts)
     output = io.BytesIO()
     width, height = landscape(A4)
     pdf = canvas.Canvas(output, pagesize=(width, height))
@@ -263,7 +267,7 @@ def pdf_export(analysis: Analysis) -> bytes:
     left, right = 38, width - 38
     span = right - left
     settings = analysis.settings
-    total_pages = len(analysis.layouts) + 1
+    total_pages = len(layouts) + 1
 
     def label(x, y, text, size=10, color=ink, bold=False, align="left", limit=None):
         font = "Helvetica-Bold" if bold else "Helvetica"
@@ -345,8 +349,8 @@ def pdf_export(analysis: Analysis) -> bytes:
     pdf.rect(left, 374, span, 30, stroke=0, fill=1)
     for i, (x, title) in enumerate(columns):
         label(x, 386, title, 9.5, colors.white, True, "center" if i else "left")
-    row_height = min(32, 128 / max(1, len(analysis.layouts)))
-    for index, layout in enumerate(analysis.layouts):
+    row_height = min(32, 128 / max(1, len(layouts)))
+    for index, layout in enumerate(layouts):
         y = 374 - (index + 1) * row_height
         m = analysis.indicators(layout)
         values = (layout.title, _angle(m), m["total"], m["standard"], m["pmr"], m["marche_pmr_m"],
@@ -379,7 +383,7 @@ def pdf_export(analysis: Analysis) -> bytes:
         label(left, 96, "Les variantes comparent les solutions étudiées sur un seul niveau. Les manœuvres et les pentes restent à vérifier sur le terrain.", 10, muted)
     pdf.showPage()
 
-    for number, layout in enumerate(analysis.layouts, 2):
+    for number, layout in enumerate(layouts, 2):
         m = analysis.indicators(layout)
         standard = f"{m['standard']} standard à {_angle(m)}" if m["standard"] else "Aucune place standard"
         frame(
@@ -421,11 +425,22 @@ def pdf_export(analysis: Analysis) -> bytes:
     return output.getvalue()
 
 
-def results_zip(analysis: Analysis) -> bytes:
+def results_zip(analysis: Analysis, selected_layouts=None) -> bytes:
+    layouts = analysis.layouts if selected_layouts is None else tuple(selected_layouts)
+
     output = io.BytesIO()
     with ZipFile(output, "w", compression=ZIP_DEFLATED) as archive:
-        archive.writestr("Resultat attendu - Projet 13.pdf", pdf_export(analysis))
-        archive.writestr("indicateurs.json", json.dumps(result_data(analysis), ensure_ascii=False, indent=2))
-        for layout in analysis.layouts:
-            archive.writestr(f"{layout.id}.dxf", dxf_export(analysis, layout))
+        archive.writestr(
+            "Resultat attendu - Projet 13.pdf",
+            pdf_export(analysis, layouts)
+        )
+        archive.writestr(
+            "indicateurs.json",
+            json.dumps(result_data(analysis, layouts), ensure_ascii=False, indent=2)
+        )
+        for layout in layouts:
+            archive.writestr(
+                f"{layout.id}.dxf",
+                dxf_export(analysis, layout)
+            )
     return output.getvalue()
