@@ -1,6 +1,10 @@
 # Projet 13 · Analyse de plans et optimisation de parkings
 
-**V3 en cours.** Dans la barre latérale, **Données et versions** affiche les plans, l’état du jeu DVC et les études SQLite. Le backend prend en charge le raccordement au module facultatif de suivi MLflow. [Démonstration et vérifications](Projet%2013%20-%20Application/BACKEND.md). Le rapport et le cahier des charges ci-dessous décrivent la V2.
+**Cahier des charges V3.0 du 23 décembre 2026** — [Lire le PDF](Projet%2013%20-%20Recette%20v3/Cahier%20des%20charges%20-%20Projet%2013%20-%20v3.0.pdf) ou [ouvrir la version Word modifiable](Projet%2013%20-%20Recette%20v3/Cahier%20des%20charges%20-%20Projet%2013%20-%20v3.0.docx). Le périmètre figure page 2, les critères de recette pages 13 à 18 et la répartition des cinq branches page 20.
+
+**V3 en cours.** Dans la barre latérale, **Données et versions** affiche les plans, l’état du jeu DVC et les études SQLite. Le backend prend en charge le raccordement au module facultatif de suivi MLflow. [Démonstration et vérifications](Projet%2013%20-%20Application/BACKEND.md).
+
+Depuis la revue du § 11.7, la branche `frontend` a ajouté les [exports PDF et ZIP de la sélection dans Comparaison](https://github.com/elkassi/parking-optimization-ai/commit/3fd7aaff857d2fd0d7275efcd92c942651416140). Ce parcours reste à vérifier avec les autres branches avant la fusion.
 
 **Essayer le même jeu de plans que l’équipe.** Dans une copie de `backend`, ouvrez **Projet 13 - Application** et lancez **Synchroniser DVC.bat**, puis **Demarrer.bat**. La synchronisation récupère le garage synthétique et l’indexe dans votre propre base. [Guide pour les membres sur une autre branche](Projet%2013%20-%20Application/BACKEND.md#pour-chaque-membre-de-léquipe)
 
