@@ -17,6 +17,8 @@ from .models import Analysis, Layout, Plan, PlanError, Road, Settings, Space
 
 LENGTH_EPS = 0.001
 AREA_EPS = 0.000_001
+V2_GRID_STEP = 0.50
+DEFAULT_GRID_STEP = 0.25
 TITLES = {"A": "A · Capacité", "B": "B · Circulation", "C": "C · Accès PMR", "D": "D · Compromis"}
 
 
@@ -183,7 +185,8 @@ def _footway(
 
 
 def _candidates(plan: Plan, settings: Settings, road: Road, obstacles: BaseGeometry,
-                usable: BaseGeometry, angle_std: int, include_pmr: bool) -> list[Space]:
+                usable: BaseGeometry, angle_std: int, include_pmr: bool,
+                grid_step: float = DEFAULT_GRID_STEP) -> list[Space]:
     portals = [_portal(plan, feature.geometry, snap=False) for feature in plan.of_kind("acces_pieton")]
     if settings.min_pmr and not portals:
         portals = _proposed_pedestrians(plan, settings.pedestrian_width)
@@ -231,7 +234,7 @@ def _candidates(plan: Plan, settings: Settings, road: Road, obstacles: BaseGeome
                 depth = settings.depth * math.sin(radians) if angle else width
                 extra = width * math.cos(radians) if 0 < angle < 90 else 0
                 inset = extra / math.tan(radians) if extra else 0
-                step = max(span / max(1, round(span / 0.5)), length / 240) if extra else max(0.5, length / 240)
+                step = max(span / max(1, round(span / grid_step)), length / 240) if extra else max(grid_step, length / 240)
                 positions = [index * step for index in range(max(0, int((length - span) / step) + 1))]
                 if length > span > 0:
                     positions.append(length - span)
@@ -424,7 +427,7 @@ def _assign(pool, settings, notes):
     return tuple(output)
 
 
-def analyse(plan: Plan, settings: Settings) -> Analysis:
+def analyse(plan: Plan, settings: Settings, *, grid_step: float = DEFAULT_GRID_STEP) -> Analysis:
     if settings.min_pmr and settings.transfer_width >= settings.pmr_width:
         raise PlanError("La bande de transfert doit être moins large que la place PMR.")
     started = perf_counter()
@@ -442,7 +445,8 @@ def analyse(plan: Plan, settings: Settings) -> Analysis:
         for index, angle in enumerate(angles):
             trial = trials[angle]
             trial["voies_testees"] += 1
-            candidates = _candidates(plan, settings, road, obstacles, usable, angle, index == 0)
+            candidates = _candidates(plan, settings, road, obstacles, usable, angle, index == 0,
+                                     grid_step=grid_step)
             if index == 0:
                 reserved = [s for s in candidates if s.accessible]
             else:
