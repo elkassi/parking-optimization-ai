@@ -44,14 +44,19 @@ def demonstration():
 
 @app.post("/analyser")
 def analyse_upload(fichier: UploadFile = File(...), parametres: str = Form("{}")):
-    """Calculer les variantes et enregistrer l'étude dans l'historique local."""
+    """Calculer puis enregistrer une étude. Le suivi MLflow reste facultatif.
+
+    Conserver analyse_id pour la relecture. generation_id identifie le calcul.
+    version_dvc et run_id peuvent être nuls. suivi_mlflow décrit l'état de la liaison.
+    Une panne de suivi après la sauvegarde ne nécessite pas de renvoyer le dessin.
+    """
     result, contents = evaluate(fichier, parametres)
     return save_analysis(result, contents)
 
 
 @app.get("/analyses")
 def history(limite: int = Query(20, ge=1, le=100), decalage: int = Query(0, ge=0, le=2**63 - 1)):
-    """Lister les études, de la plus récente à la plus ancienne."""
+    """Lister les études avec leurs références DVC et MLflow, de la plus récente à la plus ancienne."""
     return list_analyses(limite, decalage)
 
 

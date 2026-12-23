@@ -46,5 +46,13 @@ CREATE TABLE IF NOT EXISTS variantes (
     PRIMARY KEY (analyse_id, position)
 );
 
+-- Extension additive du schéma 1. Les études antérieures restent sans ligne de suivi.
+CREATE TABLE IF NOT EXISTS suivi_analyses (
+    analyse_id TEXT PRIMARY KEY NOT NULL REFERENCES analyses(analyse_id) ON DELETE CASCADE,
+    generation_id TEXT UNIQUE NOT NULL,
+    run_id TEXT,
+    suivi_mlflow TEXT NOT NULL
+);
+
 PRAGMA user_version = 1;
 COMMIT;

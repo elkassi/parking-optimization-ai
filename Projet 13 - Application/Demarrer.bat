@@ -13,7 +13,7 @@ python -m venv ".venv"
 :created
 if errorlevel 1 goto failed
 :dependencies
-"%PARKING_PY%" -c "import ezdxf, shapely, ortools, streamlit, plotly, reportlab, fastapi, uvicorn, multipart, cv2; assert tuple(map(int,streamlit.__version__.split('.')[:2])) >= (1,68)" >nul 2>nul
+"%PARKING_PY%" -c "import ezdxf, shapely, ortools, streamlit, plotly, reportlab, fastapi, uvicorn, multipart, cv2, yaml; assert tuple(map(int,streamlit.__version__.split('.')[:2])) >= (1,68)" >nul 2>nul
 if not errorlevel 1 goto run
 "%PARKING_PY%" -m ensurepip --upgrade
 if errorlevel 1 goto failed

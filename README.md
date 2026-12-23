@@ -1,6 +1,6 @@
 # Projet 13 · Analyse de plans et optimisation de parkings
 
-**V3 en cours.** L’historique SQLite et le suivi DVC du garage de test sont disponibles dans le [backend](Projet%2013%20-%20Application/BACKEND.md). MLflow reste à intégrer. Le rapport et le cahier des charges ci-dessous décrivent la V2.
+**V3 en cours.** Dans la barre latérale, **Données et versions** affiche les plans, l’état du jeu DVC et les études SQLite. Le backend prend en charge le raccordement au module facultatif de suivi MLflow. [Démonstration et vérifications](Projet%2013%20-%20Application/BACKEND.md). Le rapport et le cahier des charges ci-dessous décrivent la V2.
 
 **Essayer le même jeu de plans que l’équipe.** Dans une copie de `backend`, ouvrez **Projet 13 - Application** et lancez **Synchroniser DVC.bat**, puis **Demarrer.bat**. La synchronisation récupère le garage synthétique et l’indexe dans votre propre base. [Guide pour les membres sur une autre branche](Projet%2013%20-%20Application/BACKEND.md#pour-chaque-membre-de-léquipe)
 
@@ -25,7 +25,7 @@ Sur GitHub, `main` contient la version commune, les tests, les plans et les docu
 | **saraak13** | [`opencv`](https://github.com/elkassi/parking-optimization-ai/tree/opencv) | Annoter les 12 objets du plan de test. Compter les détections correctes, erronées et manquées avec et sans OpenCV. | [#3](https://github.com/elkassi/parking-optimization-ai/issues/3) |
 | **haitham200444** | [`ortools`](https://github.com/elkassi/parking-optimization-ai/tree/ortools) | Comparer les essais à 45°, 60° et 90° sur le même garage. Vérifier les places, les accès PMR et le temps de calcul. | [#4](https://github.com/elkassi/parking-optimization-ai/issues/4) |
 | **maissae403** | [`mlflow`](https://github.com/elkassi/parking-optimization-ai/tree/mlflow) | Enregistrer et comparer les essais dans MLflow. Commencer avec les résultats V2, puis intégrer les mesures OpenCV et OR-Tools. | [#6](https://github.com/elkassi/parking-optimization-ai/issues/6) |
-| **5ᵉ membre à confirmer** | [`frontend`](https://github.com/elkassi/parking-optimization-ai/tree/frontend) | Permettre d’exporter uniquement les variantes sélectionnées dans Streamlit. Vérifier que le PDF et les DXF correspondent à l’écran. | [#5](https://github.com/elkassi/parking-optimization-ai/issues/5) |
+| **ayadkiouak** | [`frontend`](https://github.com/elkassi/parking-optimization-ai/tree/frontend) | Permettre d’exporter uniquement les variantes sélectionnées dans Streamlit. Vérifier que le PDF et les DXF correspondent à l’écran. | [#5](https://github.com/elkassi/parking-optimization-ai/issues/5) |
 
 ## Comment travailler et publier sur GitHub
 

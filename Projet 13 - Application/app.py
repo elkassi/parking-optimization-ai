@@ -8,8 +8,8 @@ import streamlit as st
 from parking.assistant import parse_request
 from parking.cad import CLASSES, classify, inspect_layers, load_plan
 from parking.exports import VALIDATION, results_zip
-from parking.history import HistoryError, save_analysis
-from parking.history_ui import show_history
+from parking.history import HistoryError, save_analysis, start_generation
+from parking.history_ui import show_admin, show_history
 from parking.models import PlanError, Settings
 from parking.optimize import analyse
 from parking.view import plot
@@ -95,6 +95,14 @@ def ranking(result):
     return sorted(result.layouts, key=lambda item: (-item.score, -item.count, item.profile))
 
 
+def accept_result(result, parameters):
+    """Accepter un nouveau calcul, même si le solveur a réutilisé le cache."""
+    state.update(result=result, last_inputs=(filename, digest, parameters.model_dump_json()),
+                 generation=start_generation(result, contents))
+    for key in ("saved_id", "saved_tracking", "export_token"):
+        state.pop(key, None)
+
+
 def answer(text, current):
     shown = next((x for x in current.layouts if x.profile == state.get("profile")), current.layouts[0])
     req = parse_request(text, shown.pmr)
@@ -109,8 +117,8 @@ def answer(text, current):
             return (f"Aucun plan trouvé avec un minimum de {req.minimum} places PMR. "
                     f"Le plan affiché et ses {shown.pmr} places PMR sont conservés.")
         choice = next((x for x in revised.layouts if x.profile == "C"), revised.layouts[0])
-        state.update(result=revised, last_inputs=(filename, digest, changed.model_dump_json()),
-                     sync_pmr=req.minimum, profile=choice.profile, compare_count=None, section="Implantations")
+        accept_result(revised, changed)
+        state.update(sync_pmr=req.minimum, profile=choice.profile, compare_count=None, section="Implantations")
         return req.message + " " + summary(choice)
     if req.kind == "select":
         match = next((x for x in current.layouts if x.profile == req.profile), None)
@@ -133,8 +141,9 @@ state.setdefault("pmr", 2)
 
 st.sidebar.header("Projet 13")
 if st.sidebar.button("Historique local", key="open_history", width="stretch"):
-    state.history_page = 0
     show_history()
+if st.sidebar.button("Données et versions", key="open_admin", width="stretch"):
+    show_admin()
 
 with st.sidebar:
     source = st.selectbox("Plan à analyser", [*SAMPLES, "Importer mon plan"])
@@ -198,17 +207,16 @@ with st.container(horizontal=True, horizontal_alignment="distribute", vertical_a
     assistant_slot = st.empty()
 ready = state.get("last_inputs") == token and "result" in state
 if run or (source in (DEMO, VISION) and state.get("last_demo") != (source, digest)):
-    state.pop("saved_inputs", None)
     state.pop("result", None)
     state.pop("pending_command", None)
     state.update(chat_history=[], compare_count=None, profile="A", section="Implantations")
     try:
         with st.spinner("Lecture du plan et recherche de configurations…"):
-            state["result"] = calculate(filename, contents, options.model_dump())
+            accept_result(calculate(filename, contents, options.model_dump()), options)
     except PlanError as error:
         st.error(str(error))
         st.stop()
-    state.update(last_inputs=token, last_demo=(source, digest))
+    state.last_demo = (source, digest)
     ready = True
 
 if not ready:
@@ -218,17 +226,21 @@ if not ready:
 analysis = state.result
 plan = analysis.plan
 with save_slot:
-    was_saved = state.get("saved_inputs") == token
+    was_saved = "saved_id" in state
     if st.button("Enregistrer l’étude", disabled=was_saved, key="save_study", width="stretch"):
         try:
-            saved = save_analysis(analysis, contents)
+            saved = save_analysis(analysis, contents, generation=state.generation)
         except HistoryError as error:
             st.error(str(error))
         else:
-            state.update(saved_inputs=token, saved_id=saved["analyse_id"])
+            state.update(saved_id=saved["analyse_id"], saved_tracking=saved["suivi_mlflow"])
             st.rerun()
     if was_saved:
         st.caption(f"Étude {state.saved_id[:8]} enregistrée dans l’historique local.")
+        if state.saved_tracking in ("erreur", "liaison_incomplete", "en_attente"):
+            st.warning("Liaison MLflow non confirmée. L’étude est sauvegardée dans SQLite.")
+    elif state.generation.suivi_mlflow == "erreur":
+        st.caption("Suivi MLflow indisponible. L’enregistrement local reste possible.")
 
 st.caption(f"{plan.name}   ·   {number(plan.boundary.area)} m² au sol   ·   "
            f"{number(analysis.usable.area)} m² disponibles avant implantation   ·   "
