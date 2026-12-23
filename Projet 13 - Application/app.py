@@ -7,7 +7,7 @@ import streamlit as st
 
 from parking.assistant import parse_request
 from parking.cad import CLASSES, classify, inspect_layers, load_plan
-from parking.exports import VALIDATION, results_zip
+from parking.exports import VALIDATION, pdf_export, results_zip
 from parking.models import PlanError, Settings
 from parking.optimize import analyse
 from parking.view import plot
@@ -292,6 +292,25 @@ with compare:
             "Dégagement min. (m)": row["degagement_min_m"], "Virages": row["virages"],
         })
     st.dataframe(comparison, hide_index=True, width="stretch")
+    if limit:
+        selected = ranked[:limit]
+        count = len(selected)
+        plural = "s" if count > 1 else ""
+        if len(ranked) < 3:
+            st.info(f"Seulement {count} variante{plural} disponible{plural} avec ces paramètres.")
+        selection_token = (token, tuple(item.id for item in selected))
+        if state.get("selection_token") != selection_token:
+            state.update(selection_bundle=results_zip(analysis, selected),
+                         selection_pdf=pdf_export(analysis, selected),
+                         selection_token=selection_token)
+        exports = st.columns(2)
+        exports[0].download_button(f"PDF de la sélection ({count} variante{plural})", state.selection_pdf,
+                                   "Selection - Projet 13.pdf", mime="application/pdf",
+                                   width="stretch", on_click="ignore")
+        exports[1].download_button(f"ZIP de la sélection ({count} variante{plural})", state.selection_bundle,
+                                   "Selection - Projet 13.zip", mime="application/zip",
+                                   width="stretch", on_click="ignore")
+        st.caption("L’export complet reste disponible dans l’onglet « Implantations ».")
     st.subheader("Angles évalués")
     st.dataframe([{"Angle standard": f"{t['angle_deg']}°", "Voies testées": t["voies_testees"],
                    "Meilleure capacité trouvée": t["meilleure_capacite"], "État": t["statut"]}
