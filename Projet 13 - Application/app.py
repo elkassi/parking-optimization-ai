@@ -29,7 +29,7 @@ st.set_page_config(page_title="Projet 13 | Étude de parking", layout="wide", in
 st.html("""
 <style>
     [data-testid="stAppDeployButton"] { display: none; }
-    .stMainBlockContainer { max-width: 1480px; padding-top: 3.2rem; padding-bottom: 3rem; }
+    .stMainBlockContainer { max-width: 1480px; padding-top: 4rem; padding-bottom: 3rem; }
     .stMain h1 { font-size: clamp(1.8rem, 3vw, 2.65rem); letter-spacing: -.045em; line-height: 1.1; }
     .stMain h2, .stMain h3 { font-size: 1.23rem; letter-spacing: -.025em; }
     .stMain [data-testid="stMetric"] { background: white; border: 1px solid #dbe6e1;
@@ -45,7 +45,21 @@ st.html("""
         display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap: .55rem;
     }
     .st-key-kpis [data-testid="stColumn"] { width: 100% !important; min-width: 0 !important; }
+    .st-key-entete { background: linear-gradient(120deg, #17493F, #2B7A69); border-radius: 1rem;
+        padding: 1rem 1.3rem; }
+    .st-key-entete h1, .st-key-entete p { color: #FFFFFF; }
+    .st-key-entete [data-testid="stPopover"] button { background: #FFFFFF; border-color: #FFFFFF; }
+    .st-key-entete [data-testid="stPopover"] button * { color: #17493F; }
+    .stMain h3 { border-left: 4px solid #2B7A69; padding-left: .6rem; }
+    .stMain [data-testid="stMetric"] { border-top: 3px solid #2B7A69; box-shadow: 0 2px 8px rgba(25,57,50,.07); }
+    .stMain [data-baseweb="tab-list"] { gap: 1.6rem; }
+    .stMain [data-baseweb="tab"] p { font-size: 1.02rem; font-weight: 600; }
+    .st-key-plan_info [data-testid="stHorizontalBlock"] {
+        display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap: .55rem;
+    }
+    .st-key-plan_info [data-testid="stColumn"] { width: 100% !important; min-width: 0 !important; }
     @media (max-width: 760px) {
+        .st-key-entete { padding: .7rem .8rem; }
         .stMainBlockContainer { padding-top: 3.35rem; }
         .stMain h1 { font-size: 1.65rem; }
         .stMain [data-testid="stMetric"] { padding:.45rem .55rem; }
@@ -192,7 +206,7 @@ with st.sidebar:
     run = st.button("Générer les variantes", type="primary", width="stretch")
     st.caption("Étude préliminaire sur un niveau 2D. " + VALIDATION)
 
-with st.container(horizontal=True, horizontal_alignment="distribute", vertical_alignment="center"):
+with st.container(key="entete", horizontal=True, horizontal_alignment="distribute", vertical_alignment="center"):
     st.title("Étude de parking", width="content", anchor=False)
     assistant_slot = st.empty()
 ready = state.get("last_inputs") == token and "result" in state
@@ -216,9 +230,13 @@ if not ready:
 
 analysis = state.result
 plan = analysis.plan
-st.caption(f"{plan.name}   ·   {number(plan.boundary.area)} m² au sol   ·   "
-           f"{number(analysis.usable.area)} m² disponibles avant implantation   ·   "
-           f"{len(analysis.layouts)} variantes")
+st.caption(f"Plan étudié : **{plan.name}**")
+with st.container(key="plan_info"):
+    info = st.columns(3, gap="small")
+    info[0].metric("Surface au sol", f"{number(plan.boundary.area)} m²")
+    info[1].metric("Surface utile", f"{number(analysis.usable.area)} m²",
+                   help="Surface disponible avant implantation")
+    info[2].metric("Variantes", len(analysis.layouts))
 if analysis.notes:
     with st.expander("Points à vérifier", expanded=True):
         for note in analysis.notes:
@@ -300,7 +318,9 @@ with compare:
             "Standard": row["standard"], "m²/place": row["m2_par_place"], "Voie (m)": row["voie_m"],
             "Dégagement min. (m)": row["degagement_min_m"], "Virages": row["virages"],
         })
-    st.dataframe(comparison, hide_index=True, width="stretch")
+    details = st.toggle("Afficher tous les indicateurs", key="details")
+    essential = ["Variante", "Score /100", "Total", "PMR", "Trajet PMR (m)", "Circulation /100"]
+    st.dataframe(comparison, hide_index=True, width="stretch", column_order=None if details else essential)
     if limit:
         selected = ranked[:limit]
         count = len(selected)

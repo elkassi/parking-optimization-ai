@@ -60,12 +60,13 @@ def plot(analysis, layout=None):
             textfont=dict(size=9, color="#23443C"), showlegend=False, hoverinfo="skip",
         ))
     figure.update_layout(
-        height=490, dragmode="pan", hovermode=False,
+        height=560, dragmode="pan", hovermode=False,
         margin=dict(l=32, r=12, t=18, b=32),
         font=dict(family="Inter, Segoe UI, sans-serif", color="#23443C", size=12),
         paper_bgcolor="#FFFFFF", plot_bgcolor="#F9FBF9",
-        legend=dict(orientation="h", x=0, y=-0.14, xanchor="left", yanchor="top", groupclick="togglegroup"),
-        xaxis=dict(title="m", zeroline=False, gridcolor="#E7ECE7"),
-        yaxis=dict(title="m", scaleanchor="x", scaleratio=1, zeroline=False, gridcolor="#E7ECE7"),
+        legend=dict(orientation="h", x=0, y=1.02, xanchor="left", yanchor="bottom",
+                    font=dict(size=10), groupclick="togglegroup"),
+        xaxis=dict(ticksuffix=" m", zeroline=False, gridcolor="#E7ECE7"),
+        yaxis=dict(ticksuffix=" m", scaleanchor="x", scaleratio=1, zeroline=False, gridcolor="#E7ECE7"),
     )
     return figure
