@@ -35,6 +35,7 @@ CSV_COLUMNS = (
     "temps_calcul_s",
     "min_pmr",
     "solve_seconds",
+    "grid_step",
     "variante_id",
     "profil",
     "capacite",
@@ -304,6 +305,7 @@ def export_report(report: dict, output_dir: Path = DEFAULT_OUTPUT_DIR) -> tuple[
                 "temps_calcul_s": trial["temps_calcul_s"],
                 "min_pmr": trial["parametres"]["min_pmr"],
                 "solve_seconds": trial["parametres"]["solve_seconds"],
+                "grid_step": trial.get("grid_step_m", report.get("grid_step_m", "")),
             }
             if not trial["variantes"]:
                 writer.writerow({**common, "variante_id": "", "profil": "", "capacite": 0, "pmr": 0,

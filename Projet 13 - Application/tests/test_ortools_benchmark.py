@@ -218,3 +218,4 @@ def test_export_report_writes_json_and_csv(benchmark, tmp_path):
         rows = list(reader)
     expected_rows = sum(len(t["variantes"]) or 1 for t in benchmark["essais"])
     assert len(rows) == expected_rows
+    assert all(float(row["grid_step"]) == DEFAULT_GRID_STEP for row in rows)
