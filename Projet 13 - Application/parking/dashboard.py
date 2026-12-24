@@ -57,10 +57,17 @@ def render(analysis, token):
                            mime="application/zip", type="primary", key="dashboard_zip", on_click="ignore")
 
     st.subheader("Angles testés")
-    angles = [f"{trial['angle_deg']}°" for trial in analysis.trials]
-    show(bar_chart("Meilleure capacité trouvée par angle (places)", angles,
-                   [trial["meilleure_capacite"] for trial in analysis.trials], LIGHT), "chart-angles")
-    for trial in analysis.trials:
+    by_angle = {f"{trial['angle_deg']}°": trial for trial in analysis.trials}
+    picked = st.multiselect("Angles à comparer", list(by_angle), default=list(by_angle),
+                            key=f"angles-{hash(token)}", placeholder="Choisissez un angle")
+    trials = [trial for label, trial in by_angle.items() if label in picked]
+    if trials:
+        show(bar_chart("Meilleure capacité trouvée par angle (places)",
+                       [f"{trial['angle_deg']}°" for trial in trials],
+                       [trial["meilleure_capacite"] for trial in trials], LIGHT), "chart-angles")
+    else:
+        st.info("Sélectionnez au moins un angle pour afficher le graphique.")
+    for trial in trials:
         if not trial["meilleure_capacite"]:
             st.warning(f"{trial['angle_deg']}° : aucune solution réalisable trouvée.")
     st.metric("Durée du calcul", f"{analysis.elapsed:.1f} s".replace(".", ","))

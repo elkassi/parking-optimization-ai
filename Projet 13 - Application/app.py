@@ -8,9 +8,11 @@ import streamlit as st
 from parking.assistant import parse_request
 from parking.cad import CLASSES, classify, inspect_layers, load_plan
 from parking.dashboard import render as render_dashboard
+from parking.detection_view import render as render_detection
 from parking.exports import VALIDATION, pdf_export, results_zip
 from parking.models import PlanError, Settings
 from parking.optimize import analyse
+from parking.team_modules import render as render_modules
 from parking.view import plot
 
 
@@ -387,6 +389,7 @@ with compare:
 with detection:
     st.caption(f"Unité du dessin · {plan.source_units}   /   Géométrie de travail en mètres")
     st.plotly_chart(plot(analysis), width="stretch", key=f"entites-{digest}", config={"displaylogo": False})
+    render_detection(analysis, filename, contents)
     features = []
     for kind in CLASSES:
         items = plan.of_kind(kind)
@@ -437,3 +440,4 @@ with downloads_tab:
 
 with dashboard:
     render_dashboard(analysis, token)
+    render_modules()
