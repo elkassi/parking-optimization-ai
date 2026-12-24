@@ -93,6 +93,11 @@ def ranking(result):
     return sorted(result.layouts, key=lambda item: (-item.score, -item.count, item.profile))
 
 
+def forget_exports():
+    for key in ("export_token", "bundle", "selection_token", "selection_bundle", "selection_pdf"):
+        state.pop(key, None)
+
+
 def answer(text, current):
     shown = next((x for x in current.layouts if x.profile == state.get("profile")), current.layouts[0])
     req = parse_request(text, shown.pmr)
@@ -107,6 +112,7 @@ def answer(text, current):
             return (f"Aucun plan trouvé avec un minimum de {req.minimum} places PMR. "
                     f"Le plan affiché et ses {shown.pmr} places PMR sont conservés.")
         choice = next((x for x in revised.layouts if x.profile == "C"), revised.layouts[0])
+        forget_exports()
         state.update(result=revised, last_inputs=(filename, digest, changed.model_dump_json()),
                      sync_pmr=req.minimum, profile=choice.profile, compare_count=None, section="Implantations")
         return req.message + " " + summary(choice)
@@ -192,6 +198,7 @@ with st.container(horizontal=True, horizontal_alignment="distribute", vertical_a
 ready = state.get("last_inputs") == token and "result" in state
 if run or (source in (DEMO, VISION) and state.get("last_demo") != (source, digest)):
     state.pop("result", None)
+    forget_exports()
     state.pop("pending_command", None)
     state.update(chat_history=[], compare_count=None, profile="A", section="Implantations")
     try:
@@ -218,6 +225,8 @@ if analysis.notes:
             st.write(f"• {note}")
 
 if not analysis.layouts:
+    st.warning("Aucune variante réalisable avec ces paramètres : aucun export n’est proposé. "
+               "Réduisez le minimum PMR ou ajustez les dimensions, puis relancez le calcul.")
     st.plotly_chart(plot(analysis), width="stretch")
     st.stop()
 
@@ -304,13 +313,14 @@ with compare:
                          selection_pdf=pdf_export(analysis, selected),
                          selection_token=selection_token)
         exports = st.columns(2)
-        exports[0].download_button(f"PDF de la sélection ({count} variante{plural})", state.selection_pdf,
+        exports[0].download_button(f"Exporter la sélection ({count})", state.selection_bundle,
+                                   "Selection - Projet 13.zip", mime="application/zip", type="primary",
+                                   width="stretch", on_click="ignore")
+        exports[1].download_button(f"PDF de la sélection ({count})", state.selection_pdf,
                                    "Selection - Projet 13.pdf", mime="application/pdf",
                                    width="stretch", on_click="ignore")
-        exports[1].download_button(f"ZIP de la sélection ({count} variante{plural})", state.selection_bundle,
-                                   "Selection - Projet 13.zip", mime="application/zip",
-                                   width="stretch", on_click="ignore")
-        st.caption("L’export complet reste disponible dans l’onglet « Implantations ».")
+    st.download_button("Dossier complet ZIP", state.bundle, "Resultats - Projet 13.zip",
+                       mime="application/zip", key="full_from_compare", on_click="ignore")
     st.subheader("Angles évalués")
     st.dataframe([{"Angle standard": f"{t['angle_deg']}°", "Voies testées": t["voies_testees"],
                    "Meilleure capacité trouvée": t["meilleure_capacite"], "État": t["statut"]}
