@@ -247,6 +247,19 @@ def _resume_layouts(res) -> dict:
     }
 
 
+def predictions_opencv(plan) -> list[ObjetAnnote]:
+    return [
+        ObjetAnnote(
+            id=f"PRED_{i + 1:02d}",
+            classe=feat.kind,
+            geometry=feat.geometry,
+            calque=feat.layer,
+        )
+        for i, feat in enumerate(plan.features)
+        if getattr(feat, "inferred", False)
+    ]
+
+
 def _executer_mode(
     plan_name: str,
     raw: bytes,
@@ -262,16 +275,7 @@ def _executer_mode(
     res = analyse(plan, settings)
     temps_calcul_s = round(time.perf_counter() - t0, 6)
 
-    predictions = [
-        ObjetAnnote(
-            id=f"PRED_{i + 1:02d}",
-            classe=feat.kind,
-            geometry=feat.geometry,
-            calque=feat.layer,
-        )
-        for i, feat in enumerate(plan.features)
-        if getattr(feat, "inferred", False)
-    ]
+    predictions = predictions_opencv(plan)
     evaluation = evaluer_detections(predictions, verite_terrain, seuil_iou=seuil_iou)
     resume = _resume_layouts(res)
 

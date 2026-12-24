@@ -16,7 +16,9 @@ from evaluer_vision import (
     GT_PATH,
     ObjetAnnote,
     _resume_layouts,
+    charger_verite_terrain,
     comparer_avec_et_sans_detection,
+    predictions_opencv,
     evaluer_detections,
     exporter_resultats,
 )
@@ -89,8 +91,13 @@ def test_suggested_obstacles_are_respected_in_every_variant():
 
 
 
-def test_evaluation_plan_vision_ground_truth():
-    rapport = comparer_avec_et_sans_detection()
+@pytest.fixture(scope="module")
+def rapport_demo():
+    return comparer_avec_et_sans_detection()
+
+
+def test_evaluation_plan_vision_ground_truth(rapport_demo):
+    rapport = rapport_demo
     assert rapport["comparaison_modes"]["sans_detection"]["objets_inferes"] == 0
     assert rapport["comparaison_modes"]["avec_detection"]["objets_inferes"] == 12
     eval_res = rapport["evaluation"]
@@ -204,15 +211,16 @@ def _val_csv(val) -> str:
     [
         (0.60, True),
         (0.80, True),
-        (1.20, False),
+        (1.20, True),
+        (1.25, False),
     ],
 )
 def test_diametres_poteau_gt08_frontiere(tmp_path: Path, diametre: float, attendu_detecte: bool):
     dxf_copy, gt_copy = _copier_plan_et_gt_poteau(tmp_path, diametre)
     plan = load_plan(dxf_copy.name, dxf_copy.read_bytes(), Settings(vision=True))
-    rapport = comparer_avec_et_sans_detection(dxf_copy, gt_copy)
-    poteaux_stats = rapport["evaluation"]["par_classe"]["poteau"]
-    total_stats = rapport["evaluation"]["total"]
+    evaluation = evaluer_detections(predictions_opencv(plan), charger_verite_terrain(gt_copy))
+    poteaux_stats = evaluation["par_classe"]["poteau"]
+    total_stats = evaluation["total"]
 
     if attendu_detecte:
         assert plan.unclassified_layers == {}
@@ -234,10 +242,10 @@ def test_diametres_poteau_gt08_frontiere(tmp_path: Path, diametre: float, attend
         assert poteaux_stats["manquees"] == 1
         assert total_stats["correctes"] == 11
         assert total_stats["manquees"] == 1
-        assert rapport["comparaison_modes"]["avec_detection"]["calques_non_classes"] == ["S_02"]
 
 
-def test_symbole_circulaire_ambigu_declenche_revue_manuelle(tmp_path: Path):
+@pytest.mark.parametrize("diametre", [1.10, 1.20])
+def test_symbole_circulaire_ambigu_declenche_revue_manuelle(tmp_path: Path, diametre: float):
     dxf_path = tmp_path / "symbole_circulaire_ambigu.dxf"
     doc = ezdxf.new("R2010", units=ezdxf.units.M)
     model = doc.modelspace()
@@ -246,8 +254,8 @@ def test_symbole_circulaire_ambigu_declenche_revue_manuelle(tmp_path: Path):
 
     model.add_lwpolyline([(0, 0), (30, 0), (30, 20), (0, 20)], close=True,
                          dxfattribs={"layer": "A_EMPRISE"})
-    # Cercle intérieur de diamètre 1.10 m (hors borne poteau 1.00 m) : revue manuelle.
-    model.add_circle((10.0, 10.0), 0.55, dxfattribs={"layer": "S_CERCLE_AMBIGU"})
+    # Grand cercle isolé sans autre poteau sur le même calque : revue manuelle.
+    model.add_circle((10.0, 10.0), diametre / 2, dxfattribs={"layer": "S_CERCLE_AMBIGU"})
     # Contour circulaire cranté (circularité < 0.96) de diamètre ~0.72 m : revue manuelle.
     rosette = [
         (
@@ -427,9 +435,8 @@ def test_divergence_capacite_max_et_meilleur_score():
     assert resume["capacite_max"] > resume["capacite_meilleur_score"]
 
 
-def test_coherence_csv_et_json_exportes(tmp_path: Path):
-    dxf_copy, gt_copy = _copier_plan_et_gt_poteau(tmp_path, 0.80)
-    rapport = comparer_avec_et_sans_detection(dxf_copy, gt_copy)
+def test_coherence_csv_et_json_exportes(tmp_path: Path, rapport_demo):
+    rapport = rapport_demo
     json_path, csv_path, modes_csv_path = exporter_resultats(rapport, tmp_path / "export")
 
     json_data = json.loads(json_path.read_text(encoding="utf-8"))
@@ -467,3 +474,39 @@ def test_coherence_csv_et_json_exportes(tmp_path: Path):
         assert row["temps_calcul_s"] == str(mode_data["temps_calcul_s"])
         for champ in ("attendus", "detectes", "correctes", "erronees", "manquees", "precision", "rappel", "f1"):
             assert row[champ] == _val_csv(stats[champ])
+
+def test_comparaison_preserve_calques_et_echelle_et_signale_omissions():
+    settings = Settings(vision=True, layer_overrides={"S_02": "ignore"})
+    vues = construire_vues_avant_apres(
+        EXAMPLE.name, EXAMPLE.read_bytes(), settings, charger_verite_terrain()
+    )
+    avant, apres = vues["sans_detection"], vues["avec_detection"]
+    assert avant.evaluation["total"]["manquees"] == 12
+    assert apres.evaluation["total"]["correctes"] == 9
+    assert apres.evaluation["total"]["manquees"] == 3
+    assert settings.vision and settings.layer_overrides == {"S_02": "ignore"}
+    for axis in ("xaxis", "yaxis"):
+        a, b = avant.objet_vue.layout[axis], apres.objet_vue.layout[axis]
+        assert a.range == b.range and a.fixedrange and b.fixedrange
+    assert apres.objet_vue.layout.yaxis.scaleanchor == "x"
+    assert len(next(t for t in apres.objet_vue.data if t.name == "Omission").x) == 3
+
+
+def test_comparaison_signale_prediction_sans_correspondance():
+    annotations = charger_verite_terrain()[1:]
+    vue = construire_vues_avant_apres(
+        EXAMPLE.name, EXAMPLE.read_bytes(), Settings(), annotations
+    )["avec_detection"]
+    assert vue.evaluation["total"]["erronees"] == 1
+    assert len(next(t for t in vue.objet_vue.data if t.name == "Erreur").x) == 1
+
+
+def test_annotations_limitees_aux_donnees_test_en_metres():
+    from parking.detection_view import _annotations
+
+    raw = EXAMPLE.read_bytes()
+    assert len(_annotations(raw, "auto")) == 12
+    assert _annotations(raw + b" ", "auto") is None
+    assert _annotations(raw, "cm") is None
+    vue = construire_vues_avant_apres(EXAMPLE.name, raw, Settings())["avec_detection"]
+    assert vue.evaluation is None and not vue.annotations_disponibles

@@ -1,3 +1,4 @@
+from dataclasses import replace
 from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
@@ -202,7 +203,7 @@ with st.sidebar:
     else:
         filename = SAMPLES[source]
         contents = (ROOT / "exemples" / filename).read_bytes()
-    digest = sha256(contents).hexdigest()[:12]
+    digest = sha256(contents).hexdigest()
     vision = st.toggle("Détection des formes · OpenCV", value=source == VISION, key=f"vision-{digest}",
                        help="Propose des murs, poteaux, portes et escaliers sur les calques non identifiés.")
     angle = st.selectbox("Angle des places standard", ["auto", 90, 60, 45, 0],
@@ -281,7 +282,9 @@ with save_slot:
         except HistoryError as error:
             st.error(str(error))
         else:
-            state.update(saved_id=saved["analyse_id"], saved_tracking=saved["suivi_mlflow"])
+            state.update(saved_id=saved["analyse_id"], saved_tracking=saved["suivi_mlflow"],
+                         generation=replace(state.generation, run_id=saved["run_id"],
+                                            suivi_mlflow=saved["suivi_mlflow"], version_dvc=saved["version_dvc"]))
             st.rerun()
     if was_saved:
         st.caption(f"Étude {state.saved_id[:8]} enregistrée dans l’historique local.")
@@ -472,5 +475,5 @@ with downloads_tab:
     st.caption(VALIDATION)
 
 with dashboard:
-    render_dashboard(analysis, token)
-    render_modules()
+    render_dashboard(analysis, token, plan_sha256=state.generation.plan_sha256)
+    render_modules(state.generation, state.get("saved_id"))

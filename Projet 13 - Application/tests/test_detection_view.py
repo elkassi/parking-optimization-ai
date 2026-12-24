@@ -24,6 +24,10 @@ def test_angle_filter_can_be_emptied():
     assert any("au moins un angle" in item.value for item in app.info)
 
 
-def test_missing_modules_are_announced():
+def test_offline_tracking_keeps_dashboard_usable(monkeypatch):
+    monkeypatch.setenv("P13_MLFLOW_DISABLED", "1")
     app = start()
+    assert not app.exception
     assert any("Suivi MLflow" in item.value for item in app.markdown)
+    assert any("Suivi désactivé" in item.value for item in app.caption)
+    assert not app.button(key="save_study").disabled

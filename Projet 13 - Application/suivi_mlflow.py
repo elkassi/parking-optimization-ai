@@ -127,23 +127,37 @@ def _verify_json_hash(json_path: Path, plan_hash: object) -> bool:
     except (OSError, json.JSONDecodeError) as error:
         print(f"[!] JSON illisible : {json_path} ({error})")
         return False
-    if data.get("plan_sha256") != plan_hash:
+    if not isinstance(data, dict) or data.get("plan_sha256") != plan_hash:
         print(f"[!] JSON ignoré : empreinte différente ({json_path})")
         return False
     return True
 
 
 def _verify_ortools_json(json_path: Path, rows: list[dict[str, str]]) -> bool:
-    if not _verify_json_hash(json_path, rows[0].get("plan_sha256")):
+    if not json_path.is_file():
         return False
-    data = json.loads(json_path.read_text(encoding="utf-8"))
+    try:
+        return _matches_csv(json.loads(json_path.read_text(encoding="utf-8")), rows)
+    except (OSError, ValueError, TypeError, KeyError, AttributeError):
+        return False
+
+
+def _matches_csv(data: dict, rows: list[dict[str, str]]) -> bool:
+    if not rows[0]["plan_sha256"] or data.get("plan_sha256") != rows[0]["plan_sha256"]:
+        return False
     trials = {str(t["angle_deg"]): t for t in data.get("essais", [])}
     grouped: dict[str, list[dict[str, str]]] = {}
     for row in rows:
         grouped.setdefault(row["angle_deg"], []).append(row)
+    if set(trials) != set(grouped) or len(trials) != len(data["essais"]):
+        return False
     for angle, angle_rows in grouped.items():
         trial = trials.get(angle)
-        if trial is None:
+        if trial.get("plan_sha256") != data["plan_sha256"] or trial.get("fichier") != rows[0]["fichier"]:
+            return False
+        if angle_rows[0].get("grid_step") and (
+            _number(trial.get("grid_step_m")) != _number(angle_rows[0]["grid_step"])
+        ):
             return False
         if _number(trial.get("temps_calcul_s")) != _number(angle_rows[0].get("temps_calcul_s")):
             return False
@@ -157,6 +171,8 @@ def _verify_ortools_json(json_path: Path, rows: list[dict[str, str]]) -> bool:
         if _number(params.get("solve_seconds")) != _number(angle_rows[0].get("solve_seconds")):
             return False
         json_variants = {v["id"]: v for v in trial.get("variantes", [])}
+        if set(json_variants) != {r["variante_id"] for r in angle_rows if r["variante_id"]}:
+            return False
         for row in angle_rows:
             if not _bool(row.get("faisable")):
                 continue
@@ -167,6 +183,65 @@ def _verify_ortools_json(json_path: Path, rows: list[dict[str, str]]) -> bool:
                 if _number(variant.get(field)) != _number(row.get(field)):
                     return False
     return True
+
+
+def _measured_reference(path: Path, rows: list[dict[str, str]]) -> tuple[str, dict]:
+    """Relier la référence uniquement aux essais qui ont produit ce CSV."""
+    if not path.is_file():
+        return "absente", {}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        improved, baseline = data["ameliore"], data["v2"]
+        for report in (data, improved, baseline):
+            if report["plan_sha256"] != rows[0]["plan_sha256"] or report["fichier"] != rows[0]["fichier"]:
+                raise ValueError("plan différent")
+        if not _matches_csv(improved, rows):
+            raise ValueError("CSV et essais améliorés différents")
+        current = {str(t["angle_deg"]): t for t in improved["essais"]}
+        previous = {str(t["angle_deg"]): t for t in baseline["essais"]}
+        if set(previous) != set(current) or len(previous) != len(baseline["essais"]):
+            raise ValueError("angles différents")
+        for angle, old in previous.items():
+            new = current[angle]
+            if (
+                old["plan_sha256"] != data["plan_sha256"] or old["fichier"] != data["fichier"]
+                or old["parametres"] != new["parametres"]
+                or not 0 < new["grid_step_m"] == improved["grid_step_m"] < old["grid_step_m"]
+                or old["grid_step_m"] != baseline["grid_step_m"]
+                or not isinstance(old["faisable"], bool)
+                or old["faisable"] != bool(old["variantes"])
+                or _number(old["temps_calcul_s"]) is None
+            ):
+                raise ValueError(f"essais incompatibles à {angle}°")
+            for variant in old["variantes"]:
+                if not variant.get("profil") or _number(variant.get("capacite")) is None:
+                    raise ValueError("variante V2 incomplète")
+        return "mesuree", previous
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+        print(f"[!] Référence V2 ignorée ({path.name}) : {error}")
+        return "incompatible", {}
+
+
+def _log_reference(mlflow, trials: dict, version: str) -> None:
+    mlflow.set_experiment("p13-reference-v2")
+    for angle, trial in trials.items():
+        with mlflow.start_run(run_name=f"{trial['fichier']}_V2_{angle}deg"):
+            mlflow.set_tag("type_experience", "reference_v2")
+            mlflow.set_tag("statut", trial.get("statut", ""))
+            mlflow.log_params({
+                "code_version": version, "angle_deg": angle, "fichier": trial["fichier"],
+                "plan_sha256": trial["plan_sha256"], "grid_step": trial["grid_step_m"],
+                "min_pmr": trial["parametres"]["min_pmr"],
+                "solve_seconds": trial["parametres"]["solve_seconds"],
+                "faisable": trial["faisable"],
+            })
+            metrics = {"temps_calcul_s": float(trial["temps_calcul_s"])}
+            for variant in trial["variantes"]:
+                for key in VARIANT_FIELDS:
+                    value = _number(variant.get(key))
+                    if value is not None:
+                        metrics[f"profil_{_safe_name(variant['profil'])}_{key}"] = value
+            mlflow.log_metrics(metrics)
 
 
 def _opencv_rows(resultats: Path) -> tuple[list[dict[str, str]], str]:
@@ -343,22 +418,45 @@ def _log_ortools_run(
     for row in rows:
         grouped.setdefault(row["angle_deg"], []).append(row)
     for angle, angle_rows in grouped.items():
+        for key in ("fichier", "min_pmr", "solve_seconds", "grid_step", "statut", "faisable"):
+            if len({row.get(key) for row in angle_rows}) > 1:
+                raise ValueError(f"Valeurs contradictoires pour {key} à {angle}°.")
+    reference_path = resultats / f"comparaison_v2_vs_ameliore_{Path(plan_name).stem}.json"
+    status, reference = _measured_reference(reference_path, rows)
+    version = code_version()
+    if reference:
+        _log_reference(mlflow, reference, version)
+    elif status == "absente":
+        print("[!] Référence V2 absente. Utiliser comparer_ortools.py --compare-v2.")
+    mlflow.set_experiment("p13-optimisation-ortools")
+    for angle, angle_rows in grouped.items():
         first = angle_rows[0]
         with mlflow.start_run(run_name=f"{plan_name or 'plan'}_{angle}deg"):
             mlflow.set_tag("type_experience", "ortools")
             mlflow.set_tag("statut", first.get("statut", ""))
-            params = {"code_version": code_version(), "angle_deg": angle}
+            mlflow.set_tag("reference_v2", status)
+            params = {"code_version": version, "angle_deg": angle}
             if plan_hash:
                 params["plan_sha256"] = plan_hash
             if plan_name:
                 params["fichier"] = plan_name
-            for key in ("min_pmr", "solve_seconds"):
+            for key in ("min_pmr", "solve_seconds", "grid_step"):
                 number = _number(first.get(key))
                 if number is not None:
                     params[key] = number
             params["faisable"] = _bool(first.get("faisable"))
 
             metrics: dict[str, float] = {}
+            if reference:
+                old = reference[angle]
+                params["grid_step_v2"] = old["grid_step_m"]
+                params["faisable_v2"] = old["faisable"]
+                metrics["v2_temps_calcul_s"] = float(old["temps_calcul_s"])
+                if old["faisable"]:
+                    capacity = max(float(v["capacite"]) for v in old["variantes"])
+                    metrics["v2_capacite"] = capacity
+                    if params["faisable"]:
+                        metrics["delta_capacite"] = max(float(r["capacite"]) for r in angle_rows) - capacity
             times = {_number(row.get("temps_calcul_s")) for row in angle_rows}
             times.discard(None)
             if len(times) > 1:
@@ -384,6 +482,9 @@ def _log_ortools_run(
     csv_path = resultats / "comparaison_ortools.csv"
     json_path = resultats / "comparaison_ortools.json"
     with mlflow.start_run(run_name=f"{plan_name or 'plan'}_comparaison"):
+        mlflow.set_tag("reference_v2", status)
+        if reference:
+            mlflow.log_artifact(str(reference_path))
         mlflow.log_artifact(str(csv_path))
         if json_valid:
             mlflow.log_artifact(str(json_path))
@@ -401,7 +502,6 @@ def suivi_ortools(mlflow, resultats: Path = RESULTATS) -> int:
         raise ValueError(f"Colonnes OR-Tools manquantes : {', '.join(sorted(missing))}")
     json_path = resultats / "comparaison_ortools.json"
     json_valid = _verify_ortools_json(json_path, rows)
-    mlflow.set_experiment("p13-optimisation-ortools")
     _log_ortools_run(mlflow, rows, json_valid, resultats)
     return len(set(row["angle_deg"] for row in rows))
 

@@ -1,5 +1,6 @@
 from contextlib import contextmanager
 import csv
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -197,6 +198,8 @@ def test_ortools_uses_real_parameters_and_keeps_infeasible_status(tmp_path):
     assert suivi_ortools(fake, tmp_path) == 2
     run45 = next(run for run in fake.runs if run["name"].endswith("45deg"))
     run60 = next(run for run in fake.runs if run["name"].endswith("60deg"))
+    assert run45["tags"]["reference_v2"] == "absente"
+    assert "grid_step" not in run45["params"]
     assert run45["params"]["min_pmr"] == 3
     assert run45["params"]["solve_seconds"] == 2
     assert run45["metrics"]["profil_A_capacite"] == 10
@@ -204,7 +207,50 @@ def test_ortools_uses_real_parameters_and_keeps_infeasible_status(tmp_path):
     assert "profil_A_capacite" not in run60["metrics"]
 
 
+def test_ortools_v2_matches_real_export_and_rejects_stale_file(tmp_path):
+    from comparer_ortools import export_report
+
+    plan = {"plan_sha256": "abc", "fichier": "test.dxf"}
+
+    def report(step, capacity):
+        trial = {
+            **plan, "grid_step_m": step, "angle_deg": 45, "faisable": True,
+            "parametres": {"min_pmr": 2, "solve_seconds": 3},
+            "statut": "Réalisable", "temps_calcul_s": 0.52,
+            "variantes": [{
+                "id": "variante-01", "profil": "A", "capacite": capacity,
+                "pmr": 2, "circulation_sur_100": 72, "marche_pmr_m": 10, "score_sur_100": 75,
+            }],
+        }
+        return {**plan, "grid_step_m": step, "essais": [trial]}
+
+    data = {**plan, "v2": report(0.5, 10), "ameliore": report(0.25, 12)}
+    export_report(data["ameliore"], tmp_path)
+    path = tmp_path / "comparaison_v2_vs_ameliore_test.json"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    fake = FakeMlflow()
+    assert suivi_ortools(fake, tmp_path) == 1
+    baseline, improved, summary = fake.runs
+    assert baseline["experiment"] == "p13-reference-v2"
+    assert baseline["params"]["grid_step"] == 0.5
+    assert improved["params"]["grid_step"] == 0.25
+    assert improved["tags"]["reference_v2"] == "mesuree"
+    assert improved["metrics"]["v2_capacite"] == 10
+    assert improved["metrics"]["delta_capacite"] == 2
+    assert str(path) in summary["artifacts"]
+
+    data["ameliore"]["essais"][0]["temps_calcul_s"] += 1
+    path.write_text(json.dumps(data), encoding="utf-8")
+    stale = FakeMlflow()
+    suivi_ortools(stale, tmp_path)
+    assert len(stale.runs) == 2
+    assert stale.runs[0]["tags"]["reference_v2"] == "incompatible"
+    assert "v2_capacite" not in stale.runs[0]["metrics"]
+    assert str(path) not in stale.runs[-1]["artifacts"]
+
+
 def test_application_tracking_deduplicates_and_adds_save_context(tmp_path, monkeypatch):
+    pytest.importorskip("mlflow")
     monkeypatch.setenv("MLFLOW_TRACKING_URI", f"sqlite:///{tmp_path / 'mlflow.db'}")
     monkeypatch.delenv("P13_MLFLOW_DISABLED", raising=False)
     study = {
@@ -235,6 +281,14 @@ def test_application_tracking_deduplicates_and_adds_save_context(tmp_path, monke
 
     data = lire_metriques(run_id)
     assert data
+    assert data["status"] == "FINISHED"
+    assert suivre_etude({**study, "generation_id": "other", "run_id": run_id}) is None
+    from mlflow.tracking import MlflowClient
+
+    client = MlflowClient(tracking_uri=os.environ["MLFLOW_TRACKING_URI"])
+    runs = client.search_runs([client.get_experiment_by_name("p13-etudes").experiment_id])
+    assert len(runs) == 1 and runs[0].info.end_time is not None
+    assert len(client.get_metric_history(run_id, "profil_A_total")) == 1
     assert data["metrics"]["profil_A_total"] == 10
     assert data["metrics"]["temps_calcul_s"] == 1.25
     assert data["params"]["param_min_pmr"] == "3"
@@ -249,6 +303,7 @@ def test_application_tracking_can_be_disabled(tmp_path, monkeypatch):
 
 
 def test_cli_writes_temporary_sqlite(tmp_path):
+    pytest.importorskip("mlflow")
     rows = [
         {
             "plan": "plan.dxf",

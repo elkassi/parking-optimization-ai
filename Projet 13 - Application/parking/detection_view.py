@@ -1,28 +1,53 @@
 """Comparaison d'un plan lu sans et avec la détection OpenCV."""
-from dataclasses import replace
-
 import streamlit as st
 
-from .cad import load_plan
+from evaluer_vision import GT_PATH, PLAN_PATH, charger_verite_terrain
+
 from .models import PlanError
-from .view import plot
+from .vision_compare import construire_vues_avant_apres
+
+
+def _annotations(contents, units):
+    # Un homonyme importé ne doit jamais hériter des résultats du plan de démo.
+    if units in ("auto", "m") and PLAN_PATH.is_file() and GT_PATH.is_file():
+        if contents == PLAN_PATH.read_bytes():
+            return charger_verite_terrain()
+    return None
 
 
 def render(analysis, filename, contents):
     if not st.toggle("Comparer sans et avec détection", key="compare_detection"):
         return
-    for column, (label, vision) in zip(st.columns(2), (("Sans détection", False), ("Avec OpenCV", True))):
+    try:
+        annotations = _annotations(contents, analysis.settings.units)
+    except (OSError, ValueError, KeyError, TypeError):
+        annotations = None
+        st.warning("Annotations du plan de démonstration illisibles.")
+    try:
+        vues = construire_vues_avant_apres(filename, contents, analysis.settings, annotations)
+    except PlanError as error:
+        st.warning(f"Comparaison impossible : {error}")
+        return
+
+    if annotations:
+        st.caption("Hypothèses OpenCV uniquement, comparées aux annotations du plan test "
+                   "avec un recouvrement IoU ≥ 50 %. Cercle vert = détection, croix rouge = erreur, "
+                   "losange brun = omission.")
+    else:
+        st.caption("Cercles verts : hypothèses OpenCV à vérifier. Sans annotations de référence, "
+                   "la précision de ce plan ne peut pas être mesurée.")
+    modes = (("Sans détection", "sans_detection"), ("Avec OpenCV", "avec_detection"))
+    for column, (label, mode) in zip(st.columns(2), modes):
+        vue = vues[mode]
         with column:
             st.markdown(f"**{label}**")
-            try:
-                settings = analysis.settings.model_copy(update={"vision": vision})
-                plan = load_plan(filename, contents, settings)
-            except PlanError as error:
-                st.warning(f"Lecture impossible dans ce mode : {error}")
-                continue
-            figure = plot(replace(analysis, plan=plan, layouts=()))
-            st.plotly_chart(figure, width="stretch", key=f"detection-{vision}",
+            st.plotly_chart(vue.objet_vue, width="stretch", key=f"detection-{mode == 'avec_detection'}",
                             config={"displayModeBar": False})
-            proposed = sum(feature.inferred for feature in plan.features)
-            st.caption(f"{len(plan.features) - proposed} élément(s) lus sur les calques ou blocs · "
-                       f"{proposed} hypothèse(s) OpenCV à vérifier")
+            st.caption(f"{vue.totaux['calques_explicites']} élément(s) lus sur les calques ou blocs · "
+                       f"{vue.totaux['detections_opencv']} hypothèse(s) OpenCV à vérifier")
+            if vue.evaluation:
+                total = vue.evaluation["total"]
+                st.markdown(f"**{total['correctes']} correctes** · {total['erronees']} erronées · "
+                            f"{total['manquees']} manquées")
+            if vue.calques_a_verifier:
+                st.caption("Calques à vérifier : " + ", ".join(vue.calques_a_verifier))

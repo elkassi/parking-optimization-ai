@@ -17,14 +17,14 @@ COLOR_INFEASIBLE = "#b91c1c"
 
 
 def _trial_metric(trial: dict, key: str) -> float | None:
+    if key == "temps":
+        return float(trial["temps_calcul_s"])
     if not trial.get("faisable"):
         return None
     if key == "capacite":
         return float(trial["meilleure_capacite"])
     if key == "score":
         return float(trial["meilleur_score_sur_100"]) if trial.get("meilleur_score_sur_100") is not None else None
-    if key == "temps":
-        return float(trial["temps_calcul_s"])
     if key == "surface_libre":
         variants = trial.get("variantes") or []
         if not variants:
@@ -42,7 +42,8 @@ def _trial_metric(trial: dict, key: str) -> float | None:
 
 def _hover_label(version_label: str, trial: dict) -> str:
     if not trial.get("faisable"):
-        return f"{version_label} · {trial['angle_deg']}°<br><b>Sans solution</b>"
+        return (f"{version_label} · {trial['angle_deg']}°<br><b>Sans solution</b>"
+                f"<br>Temps : {trial['temps_calcul_s']:.2f} s")
     cap_profiles = ", ".join(trial.get("meilleure_capacite_profils") or [])
     score_profiles = ", ".join(trial.get("meilleur_score_profils") or [])
     return (
@@ -67,8 +68,8 @@ def build_comparison_figure(comparison: dict) -> go.Figure:
         subplot_titles=(
             "Capacité maximale (places)",
             "Meilleur score global (/100)",
-            "Surface libre · variante max capacité (m²)",
-            "Temps de calcul total par angle (s)",
+            "Surface libre à capacité max. (m²)",
+            "Temps par angle (s)",
         ),
         vertical_spacing=0.16,
         horizontal_spacing=0.10,
@@ -82,46 +83,19 @@ def build_comparison_figure(comparison: dict) -> go.Figure:
     )
     for row, col, key, ytitle in panels:
         show_legend = row == 1 and col == 1
-        fig.add_trace(
-            go.Bar(
-                name="V2 (pas 0,50 m)",
-                legendgroup="v2",
-                showlegend=show_legend,
-                x=angles,
-                y=[_trial_metric(t, key) for t in v2_trials],
-                marker_color=COLOR_V2,
-                hovertext=[_hover_label("V2", t) for t in v2_trials],
-                hoverinfo="text",
-                text=[
-                    "Sans sol." if not t.get("faisable")
-                    else (f"{_trial_metric(t, key):.0f}" if key == "capacite" else f"{_trial_metric(t, key):.2f}")
-                    for t in v2_trials
-                ],
-                textposition="outside",
-            ),
-            row=row,
-            col=col,
-        )
-        fig.add_trace(
-            go.Bar(
-                name="Amélioré (pas 0,25 m)",
-                legendgroup="ameliore",
-                showlegend=show_legend,
-                x=angles,
-                y=[_trial_metric(t, key) for t in new_trials],
-                marker_color=COLOR_IMPROVED,
-                hovertext=[_hover_label("Amélioré", t) for t in new_trials],
-                hoverinfo="text",
-                text=[
-                    "Sans sol." if not t.get("faisable")
-                    else (f"{_trial_metric(t, key):.0f}" if key == "capacite" else f"{_trial_metric(t, key):.2f}")
-                    for t in new_trials
-                ],
-                textposition="outside",
-            ),
-            row=row,
-            col=col,
-        )
+        for label, group, step, trials, color in (
+            ("V2", "v2", "0,50", v2_trials, COLOR_V2),
+            ("Amélioré", "ameliore", "0,25", new_trials, COLOR_IMPROVED),
+        ):
+            values = [_trial_metric(t, key) for t in trials]
+            fmt = ".0f" if key == "capacite" else ".2f"
+            fig.add_trace(go.Bar(
+                name=f"{label} (pas {step} m)", legendgroup=group, showlegend=show_legend,
+                x=angles, y=values, marker_color=color,
+                hovertext=[_hover_label(label, t) for t in trials], hoverinfo="text",
+                text=["" if v is None else format(v, fmt).replace(".", ",") for v in values],
+                textposition="outside", cliponaxis=False,
+            ), row=row, col=col)
         fig.update_yaxes(title_text=ytitle, row=row, col=col)
 
     infeasible_notes = []
