@@ -76,3 +76,10 @@ La [documentation de l’API](http://127.0.0.1:8514/docs) est disponible quand F
     .venv\Scripts\python.exe -m pip install pytest pypdf
     .venv\Scripts\python.exe -m pytest -q
     .venv\Scripts\python.exe produire_demo.py
+
+## Suivi MLflow optionnel
+
+La [fiche MLflow](MLFLOW.md) explique l’installation sous Windows, la
+comparaison des runs, la récupération d’une étude par `analyse_id` et le
+raccordement du backend. Le suivi n’est pas nécessaire au fonctionnement de
+l’application.
