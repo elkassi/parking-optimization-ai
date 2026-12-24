@@ -78,3 +78,30 @@ git push
 Dans [Pull requests](https://github.com/elkassi/parking-optimization-ai/pulls), cliquez sur **New pull request**. Choisissez **base** = `main` et **compare** = votre branche. Décrivez le changement, les tests et l’issue concernée. Écrivez `Closes #3` si la tâche 3 est terminée.
 
 Le professeur peut y consulter les commits et les fichiers modifiés. La fusion intègre ensuite le travail dans `main`. **Publiez uniquement sur votre branche.**
+
+## Suivi MLflow (Issue #6)
+
+Depuis le dossier `Projet 13 - Application` :
+
+```
+python evaluer_vision.py
+python comparer_ortools.py
+python suivi_mlflow.py
+mlflow ui --backend-store-uri sqlite:///mlflow.db
+```
+
+Puis ouvrir http://127.0.0.1:5000.
+
+Expériences enregistrées :
+- `p13-reference-v2` : résultats de référence V2 (45°, 60°, 90°)
+- `p13-detection-opencv` : évaluation OpenCV (précision, rappel, F1)
+- `p13-optimisation-ortools` : comparaison OR-Tools (capacité, PMR, temps de calcul)
+
+Test avec stockage temporaire :
+
+```
+python suivi_mlflow.py --tracking-uri sqlite:///C:/temp/mlflow_test.db
+```
+
+Le suivi est optionnel : si MLflow est absent ou indisponible, le script
+affiche un avertissement et l'application V2 fonctionne normalement.
