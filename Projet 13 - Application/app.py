@@ -7,6 +7,7 @@ import streamlit as st
 
 from parking.assistant import parse_request
 from parking.cad import CLASSES, classify, inspect_layers, load_plan
+from parking.dashboard import render as render_dashboard
 from parking.exports import VALIDATION, pdf_export, results_zip
 from parking.models import PlanError, Settings
 from parking.optimize import analyse
@@ -126,7 +127,8 @@ def show_error(error):
 
 
 def forget_exports():
-    for key in ("export_token", "bundle", "selection_token", "selection_bundle", "selection_pdf"):
+    for key in ("export_token", "bundle", "selection_token", "selection_bundle", "selection_pdf",
+                "dashboard_token", "dashboard_bundle"):
         state.pop(key, None)
 
 
@@ -285,8 +287,9 @@ by_profile = {item.profile: item for item in analysis.layouts}
 if state.get("profile") not in by_profile:
     state.profile = next(iter(by_profile))
 
-main, compare, detection, downloads_tab = st.tabs(
-    ["Implantations", "Comparaison", "Lecture du plan", "Exports"], key="section", on_change="rerun")
+main, compare, dashboard, detection, downloads_tab = st.tabs(
+    ["Implantations", "Comparaison", "Tableau de bord", "Lecture du plan", "Exports"],
+    key="section", on_change="rerun")
 with main:
     active = st.segmented_control("Objectif de la variante", list(by_profile), key="profile",
                                   format_func=lambda code: by_profile[code].title,
@@ -431,3 +434,6 @@ with downloads_tab:
     st.info("Pour exporter seulement les meilleures variantes, demandez à l’assistant de les comparer, "
             "puis utilisez les boutons de l’onglet « Comparaison ».")
     st.caption(VALIDATION)
+
+with dashboard:
+    render_dashboard(analysis, token)

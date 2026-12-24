@@ -16,7 +16,7 @@ def generate(app):
 def test_tabs_include_exports():
     app = start()
     assert not app.exception
-    assert [tab.label for tab in app.tabs] == ["Implantations", "Comparaison", "Lecture du plan", "Exports"]
+    assert [tab.label for tab in app.tabs] == ["Implantations", "Comparaison", "Tableau de bord", "Lecture du plan", "Exports"]
 
 
 def test_import_without_file_explains_the_steps():
