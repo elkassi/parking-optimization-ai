@@ -107,6 +107,24 @@ def ranking(result):
     return sorted(result.layouts, key=lambda item: (-item.score, -item.count, item.profile))
 
 
+TIPS = (
+    ("unité", "Ouvrez « Unités et calques » et choisissez la bonne unité du dessin."),
+    ("Emprise", "Ouvrez « Unités et calques », cochez « Configurer les calques » et désignez le contour."),
+    ("DWG", "Exportez le dessin en DXF depuis votre logiciel CAD, puis importez ce fichier."),
+    ("OpenCV", "Désactivez « Détection des formes · OpenCV » dans le menu de gauche."),
+    ("transfert", "Ouvrez « Dimensions et circulation » et réduisez la bande de transfert."),
+    ("100 000", "Exportez un seul niveau et simplifiez le dessin."),
+)
+
+
+def show_error(error):
+    message = str(error)
+    st.error(f"**Le plan n’a pas pu être analysé.** {message}")
+    tip = next((text for word, text in TIPS if word.lower() in message.lower()),
+               "Vérifiez que le fichier est un DXF ou DWG valide contenant un seul niveau.")
+    st.info(f"**Comment corriger :** {tip}", icon=":material/build:")
+
+
 def forget_exports():
     for key in ("export_token", "bundle", "selection_token", "selection_bundle", "selection_pdf"):
         state.pop(key, None)
@@ -155,7 +173,11 @@ with st.sidebar:
     if source == "Importer mon plan":
         uploaded = st.file_uploader("Choisir un DXF ou DWG", type=["dxf", "dwg"])
         if uploaded is None:
-            st.info("Importez le dessin d’un seul niveau.")
+            st.info("Importez le dessin d’un seul niveau avec le bouton ci-dessus.")
+            st.title("Importer un plan", anchor=False)
+            st.markdown("1. Choisissez un fichier **DXF ou DWG** dans le menu de gauche.\n"
+                        "2. Vérifiez les **unités, calques et dimensions**.\n"
+                        "3. Cliquez sur **Générer les variantes**.")
             st.stop()
         filename, contents = uploaded.name, uploaded.getvalue()
     else:
@@ -216,16 +238,17 @@ if run or (source in (DEMO, VISION) and state.get("last_demo") != (source, diges
     state.pop("pending_command", None)
     state.update(chat_history=[], compare_count=None, profile="A", section="Implantations")
     try:
-        with st.spinner("Lecture du plan et recherche de configurations…"):
+        with st.spinner("Lecture du plan et recherche de configurations…", show_time=True):
             state["result"] = calculate(filename, contents, options.model_dump())
     except PlanError as error:
-        st.error(str(error))
+        show_error(error)
         st.stop()
     state.update(last_inputs=token, last_demo=(source, digest))
     ready = True
 
 if not ready:
-    st.info("Cliquez sur « Générer les variantes » pour analyser le dessin avec les paramètres affichés.")
+    st.info("Le plan ou les paramètres ont changé. Cliquez sur « Générer les variantes » pour actualiser l’étude.",
+            icon=":material/refresh:")
     st.stop()
 
 analysis = state.result
@@ -262,8 +285,8 @@ by_profile = {item.profile: item for item in analysis.layouts}
 if state.get("profile") not in by_profile:
     state.profile = next(iter(by_profile))
 
-main, compare, detection = st.tabs(["Implantations", "Comparaison", "Lecture du plan"],
-                                   key="section", on_change="rerun")
+main, compare, detection, downloads_tab = st.tabs(
+    ["Implantations", "Comparaison", "Lecture du plan", "Exports"], key="section", on_change="rerun")
 with main:
     active = st.segmented_control("Objectif de la variante", list(by_profile), key="profile",
                                   format_func=lambda code: by_profile[code].title,
@@ -396,3 +419,15 @@ with assistant_slot.popover("Assistant", type="primary", icon=":material/chat:")
             for question, response in reversed(history[:-1]):
                 st.text(question)
                 st.write(response)
+
+with downloads_tab:
+    st.subheader("Télécharger l’étude")
+    st.write(f"Plan **{plan.name}** · {len(analysis.layouts)} variante(s) calculée(s).")
+    st.download_button("Dossier complet ZIP", state.bundle, "Resultats - Projet 13.zip",
+                       mime="application/zip", type="primary", key="full_from_exports", on_click="ignore")
+    st.caption("Le PDF, les indicateurs JSON et un DXF par variante.")
+    st.download_button(f"DXF de la variante affichée ({layout.profile})", dxf_bytes, f"{layout.id}.dxf",
+                       mime="application/dxf", key="dxf_from_exports", on_click="ignore")
+    st.info("Pour exporter seulement les meilleures variantes, demandez à l’assistant de les comparer, "
+            "puis utilisez les boutons de l’onglet « Comparaison ».")
+    st.caption(VALIDATION)
