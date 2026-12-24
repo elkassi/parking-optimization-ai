@@ -2,14 +2,26 @@
 
 Cette application aide à choisir une implantation de parking sur un niveau 2D. Elle lit un dessin d’architecture, recherche les surfaces disponibles, propose des places et compare plusieurs solutions. Les calculs restent sur le poste de travail.
 
-## Lancer la démonstration
+## Tester la V3 intégrée
+
+Dans une copie Git de `integration-v3`, double-cliquez sur **Lancer V3.bat**. Sous Windows, Git et Python 3.13 sont recommandés. Prévoyez une connexion Internet au premier démarrage et quelques minutes pour les calculs de référence. Gardez les trois fenêtres de service ouvertes pendant la démonstration. Fermez-les pour arrêter la session. L’installation de [LibreDWG](Installer%20DWG.ps1) est nécessaire pour le DWG uniquement.
+
+1. Dans [l’application](http://127.0.0.1:8515), gardez **Garage annoté** et les paramètres initiaux. Vérifiez les quatre profils A à D. Ouvrez **Tableau de bord** pour comparer les essais OR-Tools à 45°, 60° et 90°, puis les combinaisons d’angles. Les mesures préenregistrées dépendent du contenu du plan et des réglages. Un changement du minimum PMR peut donc masquer ces références.
+2. Cliquez sur **Enregistrer l’étude** une fois. Retrouvez-la dans **Historique local**, puis dans **Données et versions**. Les trois fichiers du jeu DVC représentent le même garage en mètres, centimètres et millimètres. Les autres plans peuvent être étudiés sans figurer dans cette version du jeu.
+3. Au bas du **Tableau de bord**, repérez l’identifiant MLflow et les effectifs par variante. Dans [MLflow](http://127.0.0.1:5002), choisissez **Experiments**, puis **p13-etudes**. Vérifiez que cette exécution porte le même identifiant d’étude. [FastAPI](http://127.0.0.1:8514/docs) donne aussi accès à l’historique via `GET /analyses`.
+4. Dans **Démo OpenCV**, ouvrez **Lecture du plan** et activez **Comparer sans et avec détection**. Les repères confrontent les hypothèses aux annotations de ce plan. Les résultats sur cet exemple ne garantissent pas les mêmes performances sur un dessin inédit.
+5. Utilisez le **Tableau de bord** pour exporter uniquement deux variantes. Vérifiez les deux DXF, le PDF et le JSON dans le ZIP. **Exports** permet de récupérer le dossier complet.
+
+Pour renouveler les mesures après une évolution du code, arrêtez les services et exécutez `& ".\Lancer V3.bat" --recalculer` dans PowerShell. Les rapports et les bases restent sur votre poste. Si la récupération DVC échoue, relancez **Synchroniser DVC.bat**. **Demarrer.bat** ouvre l’interface seule et permet de travailler avec les exemples disponibles hors ligne une fois les dépendances installées.
+
+## Lancer la démonstration simple
 
 1. Ouvrez le dossier de l’application dans le dépôt ou extrayez tout le ZIP dans un nouveau dossier. Sous Windows, installez Python 3.11 ou plus récent si nécessaire.
 2. Double-cliquez sur **Demarrer.bat**. Le premier lancement télécharge les bibliothèques Python. Le navigateur ouvre [l’application locale](http://127.0.0.1:8515). Gardez la fenêtre du lanceur ouverte.
 3. Le garage annoté se calcule automatiquement. Le bouton **Assistant** se trouve à droite du titre. Dans une fenêtre étroite, ouvrez le panneau des réglages avec les chevrons en haut à gauche.
 4. Pour voir les résultats sans installation, ouvrez le [rapport de référence](../Projet%2013%20-%20Recette%20v2/Resultats%20V2/Resultat%20attendu%20-%20Projet%2013.pdf) du dépôt ou le PDF du dossier **resultats** dans le ZIP. Il contient la comparaison et un plan par variante.
 
-## Démonstration de trois minutes
+## Démonstration de trois minutes avec les mesures V2
 
 **1. Comprendre un plan.** Dans **Lecture du plan**, montrez les 7 murs, 3 poteaux, 2 portes, 1 escalier et les accès du garage de 34 × 22 m. Le DXF est un format d’échange de dessins techniques. Le DWG est un format de dessin AutoCAD que l’application convertit localement en DXF. Une place PMR est destinée aux personnes à mobilité réduite. Le calcul lui associe une bande de transfert et un cheminement vers un accès piéton.
 

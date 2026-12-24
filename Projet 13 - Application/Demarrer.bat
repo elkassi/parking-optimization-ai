@@ -13,13 +13,21 @@ python -m venv ".venv"
 :created
 if errorlevel 1 goto failed
 :dependencies
+set "REQ=requirements.txt"
+if /i "%~1"=="--installer-v3" (
+    set "REQ=requirements-mlflow.txt"
+    "%PARKING_PY%" -c "from importlib.metadata import version; assert version('mlflow').split('.')[0]=='3'" >nul 2>nul
+    if errorlevel 1 goto install
+)
 "%PARKING_PY%" -c "import ezdxf, shapely, ortools, streamlit, plotly, reportlab, fastapi, uvicorn, multipart, cv2, yaml; assert tuple(map(int,streamlit.__version__.split('.')[:2])) >= (1,68)" >nul 2>nul
 if not errorlevel 1 goto run
+:install
 "%PARKING_PY%" -m ensurepip --upgrade
 if errorlevel 1 goto failed
-"%PARKING_PY%" -m pip install --disable-pip-version-check -r requirements.txt
+"%PARKING_PY%" -m pip install --disable-pip-version-check -r "%REQ%"
 if errorlevel 1 goto failed
 :run
+if /i "%~1"=="--installer-v3" exit /b 0
 curl.exe --max-time 2 --fail --silent "http://127.0.0.1:8515/_stcore/health" >nul 2>nul
 if not errorlevel 1 (
     start "" "http://127.0.0.1:8515"

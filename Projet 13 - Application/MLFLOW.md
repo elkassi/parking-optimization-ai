@@ -2,7 +2,7 @@
 
 ## Installation sous Windows
 
-Depuis `Projet 13 - Application` :
+Dans le dossier `Projet 13 - Application`, installer les dépendances du suivi.
 
 ```powershell
 .venv\Scripts\python.exe -m pip install -r requirements-mlflow.txt
@@ -14,11 +14,16 @@ utilisables.
 ## Lancer le suivi reproductible
 
 ```powershell
-.venv\Scripts\python.exe suivi_mlflow.py --tracking-uri "sqlite:///C:/temp/p13-mlflow.db" --resultats-dir ".\resultats"
-.venv\Scripts\python.exe -m mlflow ui --backend-store-uri "sqlite:///C:/temp/p13-mlflow.db" --port 5000
+.venv\Scripts\python.exe evaluer_vision.py
+.venv\Scripts\python.exe comparer_ortools.py --compare-v2
+.venv\Scripts\python.exe suivi_mlflow.py
+.venv\Scripts\python.exe -m mlflow ui --backend-store-uri "sqlite:///mlflow.db" --host 127.0.0.1 --port 5002
 ```
 
-Ouvrir ensuite `http://127.0.0.1:5000`.
+Ouvrir ensuite `http://127.0.0.1:5002`. Le script, le serveur et Streamlit
+doivent utiliser la même base. Les commandes ci-dessus utilisent la base
+par défaut dans le dossier de l’application. Si `MLFLOW_TRACKING_URI` est
+défini, employer sa valeur pour `--backend-store-uri`.
 
 Le script lit `evaluation_vision_modes.csv` en priorité. Si seul
 `evaluation_vision.csv` existe, il publie les mesures disponibles avec le
@@ -26,15 +31,31 @@ tag `format_source=ancien` et indique que seul le mode avec détection est
 connu. Les fichiers JSON ne sont joints que si leur empreinte correspond au
 CSV.
 
+## Référence V2 mesurée
+
+Le CSV `comparaison_ortools.csv` donne le pas de grille `grid_step` en
+mètres. Le suivi conserve les anciens CSV sans inventer de valeur manquante.
+Avec `--compare-v2`, le moteur produit aussi
+`comparaison_v2_vs_ameliore_<plan>.json`. Le suivi vérifie le plan, les
+angles, les paramètres et les résultats du moteur amélioré par rapport au CSV.
+
+- `reference_v2=mesuree` indique qu’un essai par angle apparaît dans
+  `p13-reference-v2`. Les essais de `p13-optimisation-ortools` indiquent le pas
+  V2 et sa durée. Quand les deux essais sont réalisables, `delta_capacite`
+  donne la meilleure capacité améliorée moins la meilleure capacité V2.
+- `reference_v2=absente` ou `incompatible` indique que cette importation
+  n’a créé aucun essai V2. Relancer `comparer_ortools.py --compare-v2` puis
+  `suivi_mlflow.py` depuis le même dossier.
+
 ## Comparer deux runs
 
-Dans l’interface MLflow :
+Ouvrir **Experiments** dans l’interface MLflow.
 
-1. ouvrir l’expérience `p13-detection-opencv` ou
-   `p13-optimisation-ortools` ;
-2. cocher deux runs compatibles ;
-3. choisir **Compare** ;
-4. vérifier les métriques, les paramètres, les tags `plan_sha256`,
+1. Ouvrir l’expérience `p13-detection-opencv` ou
+   `p13-optimisation-ortools`.
+2. Cocher deux runs compatibles.
+3. Choisir **Compare**.
+4. Vérifier les métriques, les paramètres `plan_sha256`,
    `code_version` et les artefacts.
 
 Pour une étude applicative, utiliser l’expérience `p13-etudes` et filtrer
@@ -45,13 +66,14 @@ session frontend.
 ## Démonstration de deux minutes
 
 1. Générer les CSV temporaires avec les scripts `evaluer_vision.py` et
-   `comparer_ortools.py`.
+   `comparer_ortools.py --compare-v2`.
 2. Lancer `suivi_mlflow.py` avec une base SQLite temporaire.
 3. Dans MLflow, comparer les modes `sans_detection` et `avec_detection`.
 4. Comparer les angles 45°, 60° et 90° et vérifier les chiffres avec les CSV
    sources.
-5. Arrêter MLflow ou désactiver le suivi avec `P13_MLFLOW_DISABLED=1`, puis
-   vérifier que l’application continue à fonctionner.
+5. Pour tester le mode sans suivi, définir `$env:P13_MLFLOW_DISABLED="1"`
+   avant de lancer Streamlit dans une autre console PowerShell. Arrêter
+   l’interface web MLflow laisse les écritures SQLite locales actives.
 
 Le script retourne 0 en cas de succès, 2 lorsqu’aucun suivi n’est effectué,
 et 1 pour une erreur réelle.
@@ -65,5 +87,8 @@ réutilise ce run lors de la sauvegarde pour ajouter `analyse_id` et
 `version_dvc`. Il n’envoie ni dessin privé, ni chemin personnel, ni
 géométrie brute.
 
-Le backend doit appeler la fonction après la transaction SQLite, jamais
-pendant celle-ci. Une erreur de suivi doit être signalée sans perdre l’étude.
+Après la génération, le run passe à `FINISHED`. L’enregistrement SQLite
+ajoute ensuite les identifiants au même run sans réécrire ses métriques.
+Pour le vérifier, comparer le `run_id` de l’historique avec celui de
+`p13-etudes`. Le suivi a lieu hors de la transaction SQLite et une panne
+MLflow ne supprime pas l’étude.

@@ -2,15 +2,23 @@
 
 **Cahier des charges V3.0 du 23 décembre 2026** — [Lire le PDF](Projet%2013%20-%20Recette%20v3/Cahier%20des%20charges%20-%20Projet%2013%20-%20v3.0.pdf) ou [ouvrir la version Word modifiable](Projet%2013%20-%20Recette%20v3/Cahier%20des%20charges%20-%20Projet%2013%20-%20v3.0.docx). Le périmètre figure page 2, les critères de recette pages 13 à 18 et la répartition des cinq branches page 20.
 
-**V3 en cours.** Dans la barre latérale, **Données et versions** affiche les plans, l’état du jeu DVC et les études SQLite. Le backend prend en charge le raccordement au module facultatif de suivi MLflow. [Démonstration et vérifications](Projet%2013%20-%20Application/BACKEND.md).
+## Tester la version intégrée
 
-Depuis la revue du § 11.7, la branche `frontend` a ajouté les [exports PDF et ZIP de la sélection dans Comparaison](https://github.com/elkassi/parking-optimization-ai/commit/3fd7aaff857d2fd0d7275efcd92c942651416140). Ce parcours reste à vérifier avec les autres branches avant la fusion.
+La branche `integration-v3` réunit les contributions de `backend`, `opencv`, `ortools`, `mlflow` et `frontend`. Elle sert aux essais de l'équipe avant la validation de `main`. Chaque auteur conserve ses commits.
 
-**Essayer le même jeu de plans que l’équipe.** Dans une copie de `backend`, ouvrez **Projet 13 - Application** et lancez **Synchroniser DVC.bat**, puis **Demarrer.bat**. La synchronisation récupère le garage synthétique et l’indexe dans votre propre base. [Guide pour les membres sur une autre branche](Projet%2013%20-%20Application/BACKEND.md#pour-chaque-membre-de-léquipe)
+Pour essayer la version complète sous Windows avec Git et Python 3.13, ouvrez PowerShell dans un dossier libre.
+
+```powershell
+git clone --branch integration-v3 https://github.com/elkassi/parking-optimization-ai.git parking-v3
+cd "parking-v3/Projet 13 - Application"
+& ".\Lancer V3.bat"
+```
+
+Le premier lancement installe les dépendances, récupère les données DVC, indexe les trois fichiers de test et calcule les références. Ensuite, ouvrez [l’application](http://127.0.0.1:8515). [Parcours de vérification et dépannage](Projet%2013%20-%20Application/README.md#tester-la-v3-intégrée).
 
 [Voir la démo en PDF](Projet%2013%20-%20Recette%20v2/Resultats%20V2/Resultat%20attendu%20-%20Projet%2013.pdf) · [Cahier des charges V2](Projet%2013%20-%20Recette%20v2/Cahier%20des%20charges%20-%20Projet%2013%20-%20v2.0.pdf) · [Tâches GitHub](https://github.com/elkassi/parking-optimization-ai/issues) · [Critères de recette](ROADMAP.md)
 
-## Ce qui fonctionne déjà
+## Repères de la version de référence V2
 
 - La V2 lit un DXF ou un DWG converti avec LibreDWG. Elle repère les obstacles et les zones disponibles sur un niveau. Les [exemples](Projet%2013%20-%20Application/exemples) incluent deux plans de l’enseignant.
 - Sur un même plan, elle teste trois angles et propose jusqu’à quatre variantes selon la capacité, la circulation, l’accès des personnes à mobilité réduite (PMR) et le compromis global.
@@ -75,33 +83,19 @@ git push
 
 ### 5. Proposer le changement à l’équipe
 
-Dans [Pull requests](https://github.com/elkassi/parking-optimization-ai/pulls), cliquez sur **New pull request**. Choisissez **base** = `main` et **compare** = votre branche. Décrivez le changement, les tests et l’issue concernée. Écrivez `Closes #3` si la tâche 3 est terminée.
+Dans [Pull requests](https://github.com/elkassi/parking-optimization-ai/pulls), cliquez sur **New pull request**. Choisissez **base** = `integration-v3` et **compare** = votre branche. Décrivez le changement, les tests et l’issue concernée. Écrivez `Closes #3` si la tâche 3 est terminée.
 
-Le professeur peut y consulter les commits et les fichiers modifiés. La fusion intègre ensuite le travail dans `main`. **Publiez uniquement sur votre branche.**
+Le professeur peut y consulter les commits et les fichiers modifiés. Après la recette, l’équipe décidera du passage dans `main`. **Publiez uniquement sur votre branche.**
 
-## Suivi MLflow (Issue #6)
+## Suivi des essais
 
-Depuis le dossier `Projet 13 - Application` :
+Dans [MLflow](http://127.0.0.1:5002), ouvrez **Experiments**. Les essais de référence sont distincts des calculs réalisés dans l'application.
 
-```
-python evaluer_vision.py
-python comparer_ortools.py
-python suivi_mlflow.py
-mlflow ui --backend-store-uri sqlite:///mlflow.db
-```
+| Expérience | Ce que l’on peut vérifier |
+| --- | --- |
+| `p13-etudes` | Un calcul par génération, puis son identifiant SQLite après l’enregistrement |
+| `p13-detection-opencv` | La détection par classe sur le dessin annoté |
+| `p13-reference-v2` | Les mesures V2 obtenues avec un pas de 0,50 m |
+| `p13-optimisation-ortools` | Les essais à 45°, 60° et 90° avec un pas de 0,25 m |
 
-Puis ouvrir http://127.0.0.1:5000.
-
-Expériences enregistrées :
-- `p13-reference-v2` : résultats de référence V2 (45°, 60°, 90°)
-- `p13-detection-opencv` : évaluation OpenCV (précision, rappel, F1)
-- `p13-optimisation-ortools` : comparaison OR-Tools (capacité, PMR, temps de calcul)
-
-Test avec stockage temporaire :
-
-```
-python suivi_mlflow.py --tracking-uri sqlite:///C:/temp/mlflow_test.db
-```
-
-Le suivi est optionnel : si MLflow est absent ou indisponible, le script
-affiche un avertissement et l'application V2 fonctionne normalement.
+Les données de travail et les historiques restent locaux. Consultez la [fiche MLflow](Projet%2013%20-%20Application/MLFLOW.md) et le [guide du backend](Projet%2013%20-%20Application/BACKEND.md) pour les détails.

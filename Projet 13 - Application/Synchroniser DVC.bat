@@ -8,7 +8,7 @@ set "PY=.tools\dvc\Scripts\python.exe"
 set "DVC=.tools\dvc\Scripts\dvc.exe"
 git rev-parse --is-inside-work-tree >nul 2>&1
 if errorlevel 1 (
-    echo Ouvrez une copie du projet obtenue avec git clone sur la branche backend.
+    echo Ouvrez une copie du projet obtenue avec git clone sur la branche integration-v3.
     goto failed
 )
 if exist "%PY%" goto dependencies
