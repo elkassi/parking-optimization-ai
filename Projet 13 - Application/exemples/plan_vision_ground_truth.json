@@ -1,0 +1,102 @@
+{
+  "plan": "plan_vision.dxf",
+  "unite": "m",
+  "calques_exclus": [
+    "A_EMPRISE",
+    "A_RAMPE",
+    "A_ACCES_VEHICULE",
+    "A_ACCES_PIETON"
+  ],
+  "seuil_iou_recommande": 0.5,
+  "objets": [
+    {
+      "id": "GT_01",
+      "calque": "S_01",
+      "classe": "mur",
+      "forme": "polygon",
+      "coords": [[0.0, 0.0], [38.0, 0.0], [38.0, 0.25], [0.0, 0.25]]
+    },
+    {
+      "id": "GT_02",
+      "calque": "S_01",
+      "classe": "mur",
+      "forme": "polygon",
+      "coords": [[0.0, 25.75], [27.5, 25.75], [27.5, 26.0], [0.0, 26.0]]
+    },
+    {
+      "id": "GT_03",
+      "calque": "S_01",
+      "classe": "mur",
+      "forme": "polygon",
+      "coords": [[29.5, 25.75], [38.0, 25.75], [38.0, 26.0], [29.5, 26.0]]
+    },
+    {
+      "id": "GT_04",
+      "calque": "S_01",
+      "classe": "mur",
+      "forme": "polygon",
+      "coords": [[0.0, 0.25], [0.25, 0.25], [0.25, 9.25], [0.0, 9.25]]
+    },
+    {
+      "id": "GT_05",
+      "calque": "S_01",
+      "classe": "mur",
+      "forme": "polygon",
+      "coords": [[0.0, 16.75], [0.25, 16.75], [0.25, 25.75], [0.0, 25.75]]
+    },
+    {
+      "id": "GT_06",
+      "calque": "S_01",
+      "classe": "mur",
+      "forme": "polygon",
+      "coords": [[37.75, 0.25], [38.0, 0.25], [38.0, 9.25], [37.75, 9.25]]
+    },
+    {
+      "id": "GT_07",
+      "calque": "S_01",
+      "classe": "mur",
+      "forme": "polygon",
+      "coords": [[37.75, 16.75], [38.0, 16.75], [38.0, 25.75], [37.75, 25.75]]
+    },
+    {
+      "id": "GT_08",
+      "calque": "S_02",
+      "classe": "poteau",
+      "forme": "circle",
+      "centre": [14.75, 6.0],
+      "rayon": 0.3
+    },
+    {
+      "id": "GT_09",
+      "calque": "S_02",
+      "classe": "poteau",
+      "forme": "circle",
+      "centre": [33.0, 24.45],
+      "rayon": 0.3
+    },
+    {
+      "id": "GT_10",
+      "calque": "S_02",
+      "classe": "poteau",
+      "forme": "polygon",
+      "coords": [[15.7, 18.7], [16.3, 18.7], [16.3, 19.3], [15.7, 19.3]]
+    },
+    {
+      "id": "GT_11",
+      "calque": "S_03",
+      "classe": "escalier",
+      "forme": "polygon",
+      "coords": [[2.0, 24.2], [6.5, 24.2], [6.5, 25.75], [2.0, 25.75]]
+    },
+    {
+      "id": "GT_12",
+      "calque": "S_04",
+      "classe": "porte",
+      "forme": "sector",
+      "charniere": [6.5, 24.5],
+      "rayon": 0.9,
+      "angle_debut_deg": 0.0,
+      "angle_fin_deg": 90.0
+    }
+  ]
+}
