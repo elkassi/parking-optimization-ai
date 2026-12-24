@@ -7,11 +7,14 @@ import streamlit as st
 
 from parking.assistant import parse_request
 from parking.cad import CLASSES, classify, inspect_layers, load_plan
-from parking.exports import VALIDATION, results_zip
+from parking.dashboard import render as render_dashboard
+from parking.detection_view import render as render_detection
+from parking.exports import VALIDATION, pdf_export, results_zip
 from parking.history import HistoryError, save_analysis, start_generation
 from parking.history_ui import show_admin, show_history
 from parking.models import PlanError, Settings
 from parking.optimize import analyse
+from parking.team_modules import render as render_modules
 from parking.view import plot
 
 
@@ -31,7 +34,7 @@ st.set_page_config(page_title="Projet 13 | Étude de parking", layout="wide", in
 st.html("""
 <style>
     [data-testid="stAppDeployButton"] { display: none; }
-    .stMainBlockContainer { max-width: 1480px; padding-top: 3.2rem; padding-bottom: 3rem; }
+    .stMainBlockContainer { max-width: 1480px; padding-top: 4rem; padding-bottom: 3rem; }
     .stMain h1 { font-size: clamp(1.8rem, 3vw, 2.65rem); letter-spacing: -.045em; line-height: 1.1; }
     .stMain h2, .stMain h3 { font-size: 1.23rem; letter-spacing: -.025em; }
     .stMain [data-testid="stMetric"] { background: white; border: 1px solid #dbe6e1;
@@ -47,7 +50,21 @@ st.html("""
         display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap: .55rem;
     }
     .st-key-kpis [data-testid="stColumn"] { width: 100% !important; min-width: 0 !important; }
+    .st-key-entete { background: linear-gradient(120deg, #17493F, #2B7A69); border-radius: 1rem;
+        padding: 1rem 1.3rem; }
+    .st-key-entete h1, .st-key-entete p { color: #FFFFFF; }
+    .st-key-entete [data-testid="stPopover"] button { background: #FFFFFF; border-color: #FFFFFF; }
+    .st-key-entete [data-testid="stPopover"] button * { color: #17493F; }
+    .stMain h3 { border-left: 4px solid #2B7A69; padding-left: .6rem; }
+    .stMain [data-testid="stMetric"] { border-top: 3px solid #2B7A69; box-shadow: 0 2px 8px rgba(25,57,50,.07); }
+    .stMain [data-baseweb="tab-list"] { gap: 1.6rem; }
+    .stMain [data-baseweb="tab"] p { font-size: 1.02rem; font-weight: 600; }
+    .st-key-plan_info [data-testid="stHorizontalBlock"] {
+        display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap: .55rem;
+    }
+    .st-key-plan_info [data-testid="stColumn"] { width: 100% !important; min-width: 0 !important; }
     @media (max-width: 760px) {
+        .st-key-entete { padding: .7rem .8rem; }
         .stMainBlockContainer { padding-top: 3.35rem; }
         .stMain h1 { font-size: 1.65rem; }
         .stMain [data-testid="stMetric"] { padding:.45rem .55rem; }
@@ -99,7 +116,32 @@ def accept_result(result, parameters):
     """Accepter un nouveau calcul, même si le solveur a réutilisé le cache."""
     state.update(result=result, last_inputs=(filename, digest, parameters.model_dump_json()),
                  generation=start_generation(result, contents))
-    for key in ("saved_id", "saved_tracking", "export_token"):
+    forget_exports()
+    for key in ("saved_id", "saved_tracking"):
+        state.pop(key, None)
+
+
+TIPS = (
+    ("unité", "Ouvrez « Unités et calques » et choisissez la bonne unité du dessin."),
+    ("Emprise", "Ouvrez « Unités et calques », cochez « Configurer les calques » et désignez le contour."),
+    ("DWG", "Exportez le dessin en DXF depuis votre logiciel CAD, puis importez ce fichier."),
+    ("OpenCV", "Désactivez « Détection des formes · OpenCV » dans le menu de gauche."),
+    ("transfert", "Ouvrez « Dimensions et circulation » et réduisez la bande de transfert."),
+    ("100 000", "Exportez un seul niveau et simplifiez le dessin."),
+)
+
+
+def show_error(error):
+    message = str(error)
+    st.error(f"**Le plan n’a pas pu être analysé.** {message}")
+    tip = next((text for word, text in TIPS if word.lower() in message.lower()),
+               "Vérifiez que le fichier est un DXF ou DWG valide contenant un seul niveau.")
+    st.info(f"**Comment corriger :** {tip}", icon=":material/build:")
+
+
+def forget_exports():
+    for key in ("export_token", "bundle", "selection_token", "selection_bundle", "selection_pdf",
+                "dashboard_token", "dashboard_bundle"):
         state.pop(key, None)
 
 
@@ -150,7 +192,11 @@ with st.sidebar:
     if source == "Importer mon plan":
         uploaded = st.file_uploader("Choisir un DXF ou DWG", type=["dxf", "dwg"])
         if uploaded is None:
-            st.info("Importez le dessin d’un seul niveau.")
+            st.info("Importez le dessin d’un seul niveau avec le bouton ci-dessus.")
+            st.title("Importer un plan", anchor=False)
+            st.markdown("1. Choisissez un fichier **DXF ou DWG** dans le menu de gauche.\n"
+                        "2. Vérifiez les **unités, calques et dimensions**.\n"
+                        "3. Cliquez sur **Générer les variantes**.")
             st.stop()
         filename, contents = uploaded.name, uploaded.getvalue()
     else:
@@ -202,25 +248,27 @@ with st.sidebar:
     save_slot = st.container()
     st.caption("Étude préliminaire sur un niveau 2D. " + VALIDATION)
 
-with st.container(horizontal=True, horizontal_alignment="distribute", vertical_alignment="center"):
+with st.container(key="entete", horizontal=True, horizontal_alignment="distribute", vertical_alignment="center"):
     st.title("Étude de parking", width="content", anchor=False)
     assistant_slot = st.empty()
 ready = state.get("last_inputs") == token and "result" in state
 if run or (source in (DEMO, VISION) and state.get("last_demo") != (source, digest)):
     state.pop("result", None)
+    forget_exports()
     state.pop("pending_command", None)
     state.update(chat_history=[], compare_count=None, profile="A", section="Implantations")
     try:
-        with st.spinner("Lecture du plan et recherche de configurations…"):
+        with st.spinner("Lecture du plan et recherche de configurations…", show_time=True):
             accept_result(calculate(filename, contents, options.model_dump()), options)
     except PlanError as error:
-        st.error(str(error))
+        show_error(error)
         st.stop()
     state.last_demo = (source, digest)
     ready = True
 
 if not ready:
-    st.info("Cliquez sur « Générer les variantes » pour analyser le dessin avec les paramètres affichés.")
+    st.info("Le plan ou les paramètres ont changé. Cliquez sur « Générer les variantes » pour actualiser l’étude.",
+            icon=":material/refresh:")
     st.stop()
 
 analysis = state.result
@@ -242,15 +290,21 @@ with save_slot:
     elif state.generation.suivi_mlflow == "erreur":
         st.caption("Suivi MLflow indisponible. L’enregistrement local reste possible.")
 
-st.caption(f"{plan.name}   ·   {number(plan.boundary.area)} m² au sol   ·   "
-           f"{number(analysis.usable.area)} m² disponibles avant implantation   ·   "
-           f"{len(analysis.layouts)} variantes")
+st.caption(f"Plan étudié : **{plan.name}**")
+with st.container(key="plan_info"):
+    info = st.columns(3, gap="small")
+    info[0].metric("Surface au sol", f"{number(plan.boundary.area)} m²")
+    info[1].metric("Surface utile", f"{number(analysis.usable.area)} m²",
+                   help="Surface disponible avant implantation")
+    info[2].metric("Variantes", len(analysis.layouts))
 if analysis.notes:
     with st.expander("Points à vérifier", expanded=True):
         for note in analysis.notes:
             st.write(f"• {note}")
 
 if not analysis.layouts:
+    st.warning("Aucune variante réalisable avec ces paramètres : aucun export n’est proposé. "
+               "Réduisez le minimum PMR ou ajustez les dimensions, puis relancez le calcul.")
     st.plotly_chart(plot(analysis), width="stretch")
     st.stop()
 
@@ -268,8 +322,9 @@ by_profile = {item.profile: item for item in analysis.layouts}
 if state.get("profile") not in by_profile:
     state.profile = next(iter(by_profile))
 
-main, compare, detection = st.tabs(["Implantations", "Comparaison", "Lecture du plan"],
-                                   key="section", on_change="rerun")
+main, compare, dashboard, detection, downloads_tab = st.tabs(
+    ["Implantations", "Comparaison", "Tableau de bord", "Lecture du plan", "Exports"],
+    key="section", on_change="rerun")
 with main:
     active = st.segmented_control("Objectif de la variante", list(by_profile), key="profile",
                                   format_func=lambda code: by_profile[code].title,
@@ -324,7 +379,29 @@ with compare:
             "Standard": row["standard"], "m²/place": row["m2_par_place"], "Voie (m)": row["voie_m"],
             "Dégagement min. (m)": row["degagement_min_m"], "Virages": row["virages"],
         })
-    st.dataframe(comparison, hide_index=True, width="stretch")
+    details = st.toggle("Afficher tous les indicateurs", key="details")
+    essential = ["Variante", "Score /100", "Total", "PMR", "Trajet PMR (m)", "Circulation /100"]
+    st.dataframe(comparison, hide_index=True, width="stretch", column_order=None if details else essential)
+    if limit:
+        selected = ranked[:limit]
+        count = len(selected)
+        plural = "s" if count > 1 else ""
+        if len(ranked) < 3:
+            st.info(f"Seulement {count} variante{plural} disponible{plural} avec ces paramètres.")
+        selection_token = (token, tuple(item.id for item in selected))
+        if state.get("selection_token") != selection_token:
+            state.update(selection_bundle=results_zip(analysis, selected),
+                         selection_pdf=pdf_export(analysis, selected),
+                         selection_token=selection_token)
+        exports = st.columns(2)
+        exports[0].download_button(f"Exporter la sélection ({count})", state.selection_bundle,
+                                   "Selection - Projet 13.zip", mime="application/zip", type="primary",
+                                   width="stretch", on_click="ignore")
+        exports[1].download_button(f"PDF de la sélection ({count})", state.selection_pdf,
+                                   "Selection - Projet 13.pdf", mime="application/pdf",
+                                   width="stretch", on_click="ignore")
+    st.download_button("Dossier complet ZIP", state.bundle, "Resultats - Projet 13.zip",
+                       mime="application/zip", key="full_from_compare", on_click="ignore")
     st.subheader("Angles évalués")
     st.dataframe([{"Angle standard": f"{t['angle_deg']}°", "Voies testées": t["voies_testees"],
                    "Meilleure capacité trouvée": t["meilleure_capacite"], "État": t["statut"]}
@@ -345,6 +422,7 @@ with compare:
 with detection:
     st.caption(f"Unité du dessin · {plan.source_units}   /   Géométrie de travail en mètres")
     st.plotly_chart(plot(analysis), width="stretch", key=f"entites-{digest}", config={"displaylogo": False})
+    render_detection(analysis, filename, contents)
     features = []
     for kind in CLASSES:
         items = plan.of_kind(kind)
@@ -380,3 +458,19 @@ with assistant_slot.popover("Assistant", type="primary", icon=":material/chat:")
             for question, response in reversed(history[:-1]):
                 st.text(question)
                 st.write(response)
+
+with downloads_tab:
+    st.subheader("Télécharger l’étude")
+    st.write(f"Plan **{plan.name}** · {len(analysis.layouts)} variante(s) calculée(s).")
+    st.download_button("Dossier complet ZIP", state.bundle, "Resultats - Projet 13.zip",
+                       mime="application/zip", type="primary", key="full_from_exports", on_click="ignore")
+    st.caption("Le PDF, les indicateurs JSON et un DXF par variante.")
+    st.download_button(f"DXF de la variante affichée ({layout.profile})", dxf_bytes, f"{layout.id}.dxf",
+                       mime="application/dxf", key="dxf_from_exports", on_click="ignore")
+    st.info("Pour exporter seulement les meilleures variantes, demandez à l’assistant de les comparer, "
+            "puis utilisez les boutons de l’onglet « Comparaison ».")
+    st.caption(VALIDATION)
+
+with dashboard:
+    render_dashboard(analysis, token)
+    render_modules()
