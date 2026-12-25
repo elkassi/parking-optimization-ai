@@ -17,6 +17,7 @@ class Settings(BaseModel, frozen=True):
     transfer_width: float = Field(default=0.8, ge=0.5, le=1.8)
     pedestrian_width: float = Field(default=1.5, ge=0.9, le=3)
     multi_aisle: bool = True
+    circulation_retention: int = Field(default=95, ge=90, le=100)
     aisle_width: float = Field(default=6, ge=3, le=9)
     clearance: float = Field(default=0.2, ge=0, le=2)
     min_pmr: int = Field(default=2, ge=0, le=20)

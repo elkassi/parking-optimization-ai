@@ -389,6 +389,10 @@ class _Search:
 def _layout(search, indices, status, usable, capacity, settings):
     road = search.road
     spaces = _ordered(search.candidates[i] for i in indices)
+    return _score_layout(road, spaces, status, usable, capacity, settings)
+
+
+def _score_layout(road, spaces, status, usable, capacity, settings):
     walkway = unary_union([s.walkway for s in spaces if s.accessible])
     taken = unary_union([s.shape for s in spaces])
     residual = usable.difference(unary_union([taken, walkway, road.area]))
@@ -482,6 +486,13 @@ def analyse(plan: Plan, settings: Settings, *, grid_step: float = DEFAULT_GRID_S
                 trial.update(statut="Délai atteint")
     capacity = max(row["meilleure_capacite"] for row in trials.values())
     if not capacity:
+        gates = plan.of_kind("acces_vehicule")
+        widths = [_portal(plan, feature.geometry).width for feature in gates]
+        if widths and all(0 < w < settings.aisle_width - LENGTH_EPS for w in widths):
+            notes.append(f"Accès véhicule le plus large du dessin ({max(widths):.2f} m) "
+                         f"inférieur à la largeur de voie demandée ({settings.aisle_width:.2f} m). "
+                         "Le modèle exige la pleine largeur dès l’entrée. "
+                         "Vérifiez le raccordement de la rampe ou du monte-voitures.")
         reason = ("Le délai a expiré avant de trouver une implantation." if "UNKNOWN" in statuses
                   else "Aucune implantation réalisable parmi les voies et places candidates.")
         notes.append(reason + " Vérifiez les accès, les unités et les dégagements du plan.")
@@ -538,7 +549,10 @@ def analyse(plan: Plan, settings: Settings, *, grid_step: float = DEFAULT_GRID_S
                     break
                 previous.append(indices)
                 retain(largest, indices, status)
-    layouts = _assign(pool, settings, notes)
+    layouts = _assign(pool.copy(), settings, notes)
+    if settings.multi_aisle:
+        from .circulation import refine
+        layouts = refine(plan, settings, obstacles, usable, layouts, pool, notes)
     if any(v.road.aisles for v in layouts):
         notes.append("Les allées sont reliées par une voie transversale. Vérifiez les virages et les manœuvres en bout d’allée.")
     if any(variant.road.inferred for variant in layouts):

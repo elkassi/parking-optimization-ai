@@ -27,6 +27,15 @@ DWG = "Terrain enseignant · DWG"
 SAMPLES = {DEMO: "01_plan_test_m.dxf", VISION: "plan_vision.dxf",
            "Contour enseignant · DXF": "terrain-exemple.dxf", DWG: "terrain-01.dwg",
            **{label: f"maroc/{name}" for label, name, _, _ in MOROCCO}}
+# Optional, local-only simplified drawings. No site files in the repository.
+SITE_TESTS = {
+    label: ROOT / ".runtime" / "essais" / f"Tanger_Mghogha_{suffix}_estimation.dxf"
+    for label, suffix in [
+        ("Tanger · Mghogha · Rampe (estimé)", "05_rampe"),
+        ("Tanger · Mghogha · Monte-voitures (estimé)", "02_monte_voitures"),
+    ]
+}
+SITE_TESTS = {k: p for k, p in SITE_TESTS.items() if p.is_file()}
 GOALS = {
     "A": "Retenir le plus grand nombre de places trouvé.",
     "B": "Dégager les extrémités des rangées et privilégier les voies directes.",
@@ -191,7 +200,7 @@ if st.sidebar.button("Données et versions", key="open_admin", width="stretch"):
     show_admin()
 
 with st.sidebar:
-    source = st.selectbox("Plan à analyser", [*SAMPLES, "Importer mon plan"])
+    source = st.selectbox("Plan à analyser", [*SAMPLES, *SITE_TESTS, "Importer mon plan"])
     if source == "Importer mon plan":
         uploaded = st.file_uploader("Choisir un DXF ou DWG", type=["dxf", "dwg"])
         if uploaded is None:
@@ -203,9 +212,13 @@ with st.sidebar:
             st.stop()
         filename, contents = uploaded.name, uploaded.getvalue()
     else:
-        sample = ROOT / "exemples" / SAMPLES[source]
+        sample = SITE_TESTS.get(source) or ROOT / "exemples" / SAMPLES[source]
         filename, contents = sample.name, sample.read_bytes()
     digest = sha256(contents).hexdigest()
+    if filename.startswith("Tanger_Mghogha_"):
+        st.caption("Schéma estimatif du sous-sol à partir d’un projet architectural. "
+                   "Échelle, poteaux et accès à vérifier. Les rampes et monte-voitures "
+                   "ne sont pas simulés en trois dimensions.")
     if digest in WAYS:
         st.caption(f"[Emprise cartographique](https://www.openstreetmap.org/way/{WAYS[digest]}) "
                    "· [© les contributeurs d’OpenStreetMap](https://www.openstreetmap.org/copyright) "
@@ -245,6 +258,12 @@ with st.sidebar:
             help="Le moteur conserve aussi les solutions à une seule allée. "
                  "Pour comparer, décochez cette option et régénérez les variantes avec les mêmes réglages.",
         )
+        retention = st.slider(
+            "Capacité visée pour B (%)", 90, 100, 95, disabled=not multi_aisle,
+            help="Sur un réseau de plusieurs allées, B recherche le meilleur dégagement "
+                 "en gardant cette part des places de A. Sans solution distincte au seuil, "
+                 "la variante initiale est signalée.",
+        )
         aisle_width = st.number_input("Largeur de voie (m)", 3.0, 9.0, 6.0, 0.1)
         width = st.number_input("Largeur standard (m)", 1.8, 4.0, 2.5, 0.1)
         depth = st.number_input("Longueur (m)", 3.5, 8.0, 5.0, 0.1)
@@ -255,7 +274,7 @@ with st.sidebar:
     options = Settings(units=units, layer_overrides=overrides, vision=vision, angle=angle, width=width,
                        depth=depth, aisle_width=aisle_width, clearance=clearance, min_pmr=pmr,
                        pmr_width=pmr_width, transfer_width=transfer, pedestrian_width=pedestrian,
-                       multi_aisle=multi_aisle)
+                       multi_aisle=multi_aisle, circulation_retention=retention if multi_aisle else 95)
     token = (filename, digest, options.model_dump_json())
     run = st.button("Générer les variantes", type="primary", width="stretch")
     save_slot = st.container()
@@ -318,8 +337,8 @@ if analysis.notes:
             st.write(f"• {note}")
 
 if not analysis.layouts:
-    st.warning("Aucune variante réalisable avec ces paramètres : aucun export n’est proposé. "
-               "Réduisez le minimum PMR ou ajustez les dimensions, puis relancez le calcul.")
+    st.warning("Aucune variante trouvée avec ces paramètres. Vérifiez les cotes, les accès et "
+               "les hypothèses de circulation. Ce résultat ne signifie pas que le site ne contient aucune place.")
     st.plotly_chart(plot(analysis), width="stretch")
     st.stop()
 
@@ -356,6 +375,16 @@ with main:
                + f"  ·  {road_summary(layout.road)}"
                + f"  ·  Surface libre {number(layout.residual.area)} m²"
                + (f"  ·  Places standard à {stats['angle_deg']}°" if stats["angle_deg"] is not None else ""))
+    if layout.profile == "B" and by_profile["A"].road.aisles:
+        reference = by_profile["A"]
+        target = (reference.count * analysis.settings.circulation_retention + 99) // 100
+        diff = layout.circulation - reference.circulation
+        sign = "+" if diff > 0 else ""
+        label = "Objectif atteint" if layout.count >= target else "Seuil non atteint"
+        st.info(f"{label} · {layout.count} places sur {reference.count} "
+                f"({number(100 * layout.count / reference.count)} %, cible {target} places minimum). "
+                f"Écart avec A de {sign}{number(diff)} points de circulation. "
+                f"Recul minimal de {number(stats['recul_m'], 2)} m.")
     if layout.road.connectors:
         access = "L’accès véhicules est proposé par le moteur. " if layout.road.inferred else ""
         st.caption("Les pointillés violets relient les allées. " + access

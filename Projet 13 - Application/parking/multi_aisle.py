@@ -60,7 +60,7 @@ def _schedule(rows, pitch):
     levels = [r.level for r in rows]
     score, picks = [0.0], [()]
     for i, row in enumerate(rows):
-        pred = bisect_right(levels, row.level - pitch + LENGTH_EPS, 0, i)
+        pred = bisect_right(levels, row.level - pitch + 1e-8, 0, i)
         value = score[pred] + row.weight
         if value > score[-1]:
             score.append(value)

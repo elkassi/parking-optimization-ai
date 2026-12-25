@@ -73,6 +73,14 @@ Le menu propose également trois contours à Tanger et un à Agadir. Les DXF en 
 
 Le paramètre API `multi_aisle` vaut `true` par défaut. Envoyez `false` pour reproduire la recherche à une voie. Le champ JSON `axe_voie` est une LineString pour une voie et une MultiLineString pour un réseau. Le nombre d’allées figure dans `indicateurs.nb_allees`. Les axes sont séparés dans `axes_allees` et `axes_liaison` et sur les calques DXF `R_AXE` et `R_LIAISON`.
 
+### Circulation et nombre de places
+
+Sur une implantation à plusieurs allées, **Capacité visée pour B (%)** règle la part de la capacité A à conserver. La valeur par défaut est de 95 %. Pour 76 places en A, l’objectif de B est donc d’en garder au moins 73. Le curseur accepte de 90 à 100 %. Le paramètre API est `circulation_retention`. Si aucune variante distincte ne satisfait le seuil, B reste disponible et l’interface indique que l’objectif est manqué. Les variantes à une seule voie conservent la règle initiale de 90 %.
+
+Sur les rangées à 90°, le moteur fige les places PMR et leurs cheminements pour chaque disposition candidate. Il projette les obstacles et les zones réservées sur toute la profondeur des rangées. Il répartit les places standard entre les intervalles restants et recentre chaque groupe pour augmenter le recul minimal en bout de rangée ou avant la liaison. La formule de circulation reste inchangée. L’indice mesure des dégagements géométriques. Il ne prédit ni la fluidité réelle ni les trajectoires des véhicules.
+
+Le modèle actuel suppose qu’un accès explicite permet le passage de toute la largeur de voie dès le seuil. Une rampe étroite ou un monte-voitures peut donc conduire à une absence de solution. Le plan reste visible et un diagnostic indique la largeur concernée. Les fichiers de test privés de Mghogha, s’ils sont disponibles, se chargent depuis `.runtime/essais`. Leur échelle et leurs annotations restent à contrôler.
+
 ## Méthode et limites
 
 - **Lecture.** ezdxf extrait les entités et développe les blocs. OpenCV, en option, examine les contours et les symboles géométriques des calques inconnus. Les seuils de forme servent à émettre des hypothèses. Aucun modèle YOLO n’a été entraîné. L’entrée est un dessin vectoriel, sans import de photo ou de plan scanné.
