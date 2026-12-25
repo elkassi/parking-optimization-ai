@@ -55,8 +55,10 @@ def _matches(comparison, digest, settings):
             return False
         for trial in series["essais"]:
             expected = {**settings.model_dump(mode="json"), "angle": trial["angle_deg"]}
+            # Avant l'ajout de cette option, le moteur ne testait qu'une seule allée.
+            measured = {"multi_aisle": False, **trial["parametres"]}
             if (trial["plan_sha256"] != digest or trial["grid_step_m"] != step
-                    or trial["parametres"] != expected):
+                    or measured != expected):
                 return False
     return True
 
@@ -105,7 +107,7 @@ def _render_benchmark(settings, digest):
     if comparison is None:
         st.caption("Aucune comparaison enregistrée pour ce plan et ces réglages. "
                    "Pour créer la référence, lancez comparer_ortools.py avec --compare-v2 et --plan. "
-                   "Vérifiez le minimum PMR, la détection OpenCV et les dimensions.")
+                   "Vérifiez le minimum PMR, la détection OpenCV, les dimensions et le mode de recherche des allées.")
         return
     try:
         figure = build_comparison_figure(comparison)
@@ -116,7 +118,9 @@ def _render_benchmark(settings, digest):
         return
     angles = ", ".join(f"{angle}°" for angle in comparison["parametres_communs"]["angles"])
     live = "automatique" if settings.angle == "auto" else f"{settings.angle}°"
+    mode = "plusieurs allées autorisées" if settings.multi_aisle else "une seule allée"
     st.caption(f"Essais enregistrés le {date} UTC · {comparison['fichier']} · {angles} · "
+               f"{mode} · "
                f"minimum PMR {settings.min_pmr} · OpenCV {'activé' if settings.vision else 'désactivé'} · "
                f"limite de {settings.solve_seconds:g} s par résolution. "
                f"Les essais sont indépendants du filtre ci-dessus et de l’angle de l’étude ({live}).")
@@ -131,7 +135,8 @@ def _render_benchmark(settings, digest):
     st.markdown("**Orientations mixtes par rangée**")
     if mixed:
         st.dataframe(mixed, hide_index=True, width="stretch")
-        st.caption("L’écart compare chaque paire à la meilleure capacité à angle unique du moteur amélioré. "
+        st.caption("Les paires d’angles sont testées sur une seule allée. "
+                   "L’écart compare chaque paire à la meilleure capacité à angle unique du moteur amélioré. "
                    "Les places PMR restent à 90°. Le braquage entre rangées reste à valider.")
     else:
         st.caption("Ce rapport ne comporte aucun essai d’orientations mixtes.")
@@ -149,8 +154,11 @@ def render(analysis, token, *, plan_sha256=None):
     else:
         rows = [analysis.indicators(item) for item in selected]
         labels = [item.title for item in selected]
-        for start in range(0, len(METRICS), 2):
-            for column, (title, key) in zip(st.columns(2), METRICS[start:start + 2]):
+        metrics = METRICS
+        if any(row["nb_allees"] > 1 for row in rows):
+            metrics += (("Allées de stationnement", "nb_allees"), ("Longueur totale des axes (m)", "voie_m"))
+        for start in range(0, len(metrics), 2):
+            for column, (title, key) in zip(st.columns(2), metrics[start:start + 2]):
                 with column:
                     show(bar_chart(title, labels, [row[key] for row in rows]), f"chart-{key}")
         export_token = (token, tuple(item.id for item in selected))

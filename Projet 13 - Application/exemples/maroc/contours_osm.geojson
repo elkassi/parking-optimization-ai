@@ -1,0 +1,173 @@
+{
+  "type": "FeatureCollection",
+  "attribution": "© les contributeurs d’OpenStreetMap — https://www.openstreetmap.org/copyright — ODbL 1.0",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "code": "T01_Rue_Angleterre",
+        "secteur": "Rue d’Angleterre, secteur du Grand Socco",
+        "way": 307233052,
+        "version": 3,
+        "timestamp": "2026-05-12T09:15:43Z",
+        "tags": {
+          "amenity": "parking",
+          "fee": "yes",
+          "name": "Parkings",
+          "supervised": "yes"
+        },
+        "url": "https://www.openstreetmap.org/way/307233052",
+        "api": "https://api.openstreetmap.org/api/0.6/way/307233052/full.json"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -5.8136102,
+              35.7833289
+            ],
+            [
+              -5.8136799,
+              35.7830036
+            ],
+            [
+              -5.8137566,
+              35.7830121
+            ],
+            [
+              -5.8142982,
+              35.7830722
+            ],
+            [
+              -5.8142759,
+              35.7831425
+            ],
+            [
+              -5.8142405,
+              35.7832538
+            ],
+            [
+              -5.8136102,
+              35.7833289
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "code": "T02_Malabata",
+        "secteur": "Malabata, avenue Mohammed VI, secteur du parc Villa Harris",
+        "way": 1110427327,
+        "version": 2,
+        "timestamp": "2026-12-12T16:26:49Z",
+        "tags": {
+          "amenity": "parking",
+          "capacity": "100"
+        },
+        "url": "https://www.openstreetmap.org/way/1110427327",
+        "api": "https://api.openstreetmap.org/api/0.6/way/1110427327/full.json"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -5.7621967,
+              35.7845425
+            ],
+            [
+              -5.7620038,
+              35.7842704
+            ],
+            [
+              -5.7632502,
+              35.7837039
+            ],
+            [
+              -5.7634402,
+              35.7839953
+            ],
+            [
+              -5.7621967,
+              35.7845425
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "code": "T03_Zone_sportive",
+        "secteur": "Secteur de la cité sportive, près du stade Ahmed Al Zaidi",
+        "way": 1326295413,
+        "version": 2,
+        "timestamp": "2025-10-29T19:57:49Z",
+        "tags": {
+          "amenity": "parking",
+          "parking": "surface"
+        },
+        "url": "https://www.openstreetmap.org/way/1326295413",
+        "api": "https://api.openstreetmap.org/api/0.6/way/1326295413/full.json"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -5.8504915,
+              35.7426238
+            ],
+            [
+              -5.8506119,
+              35.7424914
+            ],
+            [
+              -5.8506645,
+              35.7425141
+            ],
+            [
+              -5.8508694,
+              35.7422605
+            ],
+            [
+              -5.8510373,
+              35.7422035
+            ],
+            [
+              -5.8511981,
+              35.741957
+            ],
+            [
+              -5.8513283,
+              35.7419916
+            ],
+            [
+              -5.8516004,
+              35.7422301
+            ],
+            [
+              -5.8513882,
+              35.7425525
+            ],
+            [
+              -5.8515879,
+              35.7426755
+            ],
+            [
+              -5.8512645,
+              35.7430223
+            ],
+            [
+              -5.8504915,
+              35.7426238
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

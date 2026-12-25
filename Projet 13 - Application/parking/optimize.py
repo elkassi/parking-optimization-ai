@@ -205,12 +205,17 @@ def _candidates(plan: Plan, settings: Settings, road: Road, obstacles: BaseGeome
     check_blocked = not blocked.is_empty
     # On straight horizontal/vertical aisles the generated stalls start at
     # the edge and extend strictly outwards, so only their edges can touch.
-    straight = len(road.axis.coords) == 2 and (road.axis.bounds[0] == road.axis.bounds[2]
+    straight = not road.aisles and len(road.axis.coords) == 2 and (road.axis.bounds[0] == road.axis.bounds[2]
                                              or road.axis.bounds[1] == road.axis.bounds[3])
-    coordinate_pairs = list(road.axis.coords)
+    if road.aisles:
+        from .multi_aisle import frontages, bay_positions
+        segments = frontages(road, settings.aisle_width)
+    else:
+        coords = list(road.axis.coords)
+        segments = zip(coords, coords[1:])
     candidates = []
     seen = set()
-    for first, last in zip(coordinate_pairs, coordinate_pairs[1:]):
+    for first, last in segments:
         length = math.dist(first, last)
         if length < settings.width:
             continue
@@ -234,10 +239,13 @@ def _candidates(plan: Plan, settings: Settings, road: Road, obstacles: BaseGeome
                 depth = settings.depth * math.sin(radians) if angle else width
                 extra = width * math.cos(radians) if 0 < angle < 90 else 0
                 inset = extra / math.tan(radians) if extra else 0
-                step = max(span / max(1, round(span / grid_step)), length / 240) if extra else max(grid_step, length / 240)
-                positions = [index * step for index in range(max(0, int((length - span) / step) + 1))]
-                if length > span > 0:
-                    positions.append(length - span)
+                if road.aisles:
+                    positions = bay_positions(length, span, settings.clearance, accessible, grid_step)
+                else:
+                    step = max(span / max(1, round(span / grid_step)), length / 240) if extra else max(grid_step, length / 240)
+                    positions = [index * step for index in range(max(0, int((length - span) / step) + 1))]
+                    if length > span > 0:
+                        positions.append(length - span)
                 for at in positions:
                     vertices = [
                         position(at, 0), position(at + span, 0),
@@ -313,7 +321,7 @@ def _conflicts(candidates: list[Space]) -> set[tuple[int, int]]:
 
 
 def _solve(candidates, conflicts, settings, profile="A", previous=(), minimum=1, capacity=None, area=None):
-    """Find a proposal for one aisle and one angle. The final scores are evaluated on whole plans."""
+    """Find a proposal for one road network and one angle. The final scores are evaluated on whole plans."""
     model = cp_model.CpModel()
     selected = [model.new_bool_var(f"p{i}") for i in range(len(candidates))]
     for a, b in sorted(conflicts):
@@ -440,7 +448,15 @@ def analyse(plan: Plan, settings: Settings, *, grid_step: float = DEFAULT_GRID_S
     trials = {a: dict(angle_deg=a, meilleure_capacite=0, voies_testees=0, statut="Sans solution") for a in angles}
     searches = []
     statuses = []
-    for road in list(_roads(plan, settings, obstacles))[:5]:
+
+    def road_options():
+        yield from list(_roads(plan, settings, obstacles))[:5]
+        if settings.multi_aisle:
+            from .multi_aisle import networks
+            best = max(t["meilleure_capacite"] for t in trials.values())
+            yield from networks(plan, settings, obstacles, best, limit=3)
+
+    for road in road_options():
         reserved = []
         for index, angle in enumerate(angles):
             trial = trials[angle]
@@ -457,6 +473,8 @@ def analyse(plan: Plan, settings: Settings, *, grid_step: float = DEFAULT_GRID_S
             indices, status = _solve(candidates, conflicts, settings)
             statuses.append(status)
             if indices:
+                if road.aisles and len(indices) <= trial["meilleure_capacite"]:
+                    continue
                 if len(indices) > trial["meilleure_capacite"]:
                     trial.update(meilleure_capacite=len(indices), statut=status)
                 searches.append(_Search(road, candidates, conflicts, [(indices, status)]))
@@ -473,6 +491,15 @@ def analyse(plan: Plan, settings: Settings, *, grid_step: float = DEFAULT_GRID_S
     minimum = max(1, math.ceil(0.90 * capacity))
     pool = []
     unique = set()
+
+    def retain(search, indices, status):
+        identity = frozenset((search.candidates[i].accessible, search.candidates[i].shape.normalize().wkb)
+                             for i in indices)
+        if identity in unique:
+            return
+        unique.add(identity)
+        pool.append(_layout(search, indices, status, usable, capacity, settings))
+
     for search in searches:
         if len(search.selections[0][0]) < minimum:
             continue
@@ -492,13 +519,28 @@ def analyse(plan: Plan, settings: Settings, *, grid_step: float = DEFAULT_GRID_S
                     search.selections.append((selection, status))
                     break
         for indices, status in search.selections:
-            identity = frozenset((search.candidates[i].accessible, search.candidates[i].shape.normalize().wkb)
-                                 for i in indices)
-            if identity in unique:
-                continue
-            unique.add(identity)
-            pool.append(_layout(search, indices, status, usable, capacity, settings))
+            retain(search, indices, status)
+
+    # Large networks can hit the time limit on B, C or D. Give the best
+    # network one bounded retry per missing profile, excluding known choices.
+    # Rank the resulting layouts with the same whole-plan metrics as usual.
+    target = settings.variants - int(not settings.min_pmr and settings.variants >= 3)
+    if len(pool) < target:
+        largest = next((item for item in searches if item.road.aisles
+                        and len(item.selections[0][0]) == capacity), None)
+        if largest is not None:
+            previous = [item[0] for item in largest.selections]
+            for _ in range(target - len(pool)):
+                indices, status = _solve(largest.candidates, largest.conflicts, settings,
+                                         previous=previous, minimum=minimum)
+                statuses.append(status)
+                if not indices:
+                    break
+                previous.append(indices)
+                retain(largest, indices, status)
     layouts = _assign(pool, settings, notes)
+    if any(v.road.aisles for v in layouts):
+        notes.append("Les allées sont reliées par une voie transversale. Vérifiez les virages et les manœuvres en bout d’allée.")
     if any(variant.road.inferred for variant in layouts):
         notes.append("Accès véhicules et voie proposés à partir du contour. Confirmez-les sur le plan réel.")
     if "UNKNOWN" in statuses or "FEASIBLE" in statuses:

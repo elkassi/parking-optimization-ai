@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from pydantic import BaseModel, Field
-from shapely.geometry import LineString
+from shapely.geometry import LineString, MultiLineString
 from shapely.geometry.base import BaseGeometry
 
 
@@ -16,6 +16,7 @@ class Settings(BaseModel, frozen=True):
     pmr_width: float = Field(default=3.3, ge=2.8, le=5)
     transfer_width: float = Field(default=0.8, ge=0.5, le=1.8)
     pedestrian_width: float = Field(default=1.5, ge=0.9, le=3)
+    multi_aisle: bool = True
     aisle_width: float = Field(default=6, ge=3, le=9)
     clearance: float = Field(default=0.2, ge=0, le=2)
     min_pmr: int = Field(default=2, ge=0, le=20)
@@ -44,6 +45,7 @@ class Plan:
     features: tuple[Feature, ...]
     unclassified_layers: dict[str, int]
     warnings: tuple[str, ...]
+    attribution: str = ""
 
     def of_kind(self, *kinds: str) -> tuple[Feature, ...]:
         return tuple(feature for feature in self.features if feature.kind in kinds)
@@ -51,11 +53,17 @@ class Plan:
 
 @dataclass(frozen=True)
 class Road:
-    axis: LineString
+    axis: LineString | MultiLineString
     area: BaseGeometry
     inferred: bool = False
     margin: float = 0.0
     bends: int = 0
+    aisles: tuple[LineString, ...] = ()
+    connectors: tuple[LineString, ...] = ()
+
+    @property
+    def aisle_count(self):
+        return len(self.aisles) or 1
 
 
 @dataclass(frozen=True)
@@ -140,6 +148,7 @@ class Analysis:
             "standard": layout.count - layout.pmr,
             "pmr": layout.pmr,
             "m2_par_place": round(self.plan.boundary.area / layout.count, 2),
+            "nb_allees": layout.road.aisle_count,
             "voie_m": round(layout.road.axis.length, 2),
             "marche_pmr_m": round(distance, 2) if distance is not None else None,
             "degagement_min_m": round(min(space.obstacle_distance for space in layout.spaces), 2),

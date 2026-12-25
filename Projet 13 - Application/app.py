@@ -10,12 +10,13 @@ from parking.assistant import parse_request
 from parking.cad import CLASSES, classify, inspect_layers, load_plan
 from parking.dashboard import render as render_dashboard
 from parking.detection_view import render as render_detection
-from parking.exports import VALIDATION, pdf_export, results_zip
+from parking.exports import VALIDATION, pdf_export, results_zip, road_summary
 from parking.history import HistoryError, save_analysis, start_generation
 from parking.history_ui import show_admin, show_history
 from parking.models import PlanError, Settings
 from parking.optimize import analyse
 from parking.team_modules import render as render_modules
+from parking.samples import MOROCCO, WAYS
 from parking.view import plot
 
 
@@ -24,7 +25,8 @@ DEMO = "Garage annoté · 34 × 22 m"
 VISION = "Démo OpenCV · 38 × 26 m"
 DWG = "Terrain enseignant · DWG"
 SAMPLES = {DEMO: "01_plan_test_m.dxf", VISION: "plan_vision.dxf",
-           "Contour enseignant · DXF": "terrain-exemple.dxf", DWG: "terrain-01.dwg"}
+           "Contour enseignant · DXF": "terrain-exemple.dxf", DWG: "terrain-01.dwg",
+           **{label: f"maroc/{name}" for label, name, _, _ in MOROCCO}}
 GOALS = {
     "A": "Retenir le plus grand nombre de places trouvé.",
     "B": "Dégager les extrémités des rangées et privilégier les voies directes.",
@@ -201,9 +203,13 @@ with st.sidebar:
             st.stop()
         filename, contents = uploaded.name, uploaded.getvalue()
     else:
-        filename = SAMPLES[source]
-        contents = (ROOT / "exemples" / filename).read_bytes()
+        sample = ROOT / "exemples" / SAMPLES[source]
+        filename, contents = sample.name, sample.read_bytes()
     digest = sha256(contents).hexdigest()
+    if digest in WAYS:
+        st.caption(f"[Emprise cartographique](https://www.openstreetmap.org/way/{WAYS[digest]}) "
+                   "· [© les contributeurs d’OpenStreetMap](https://www.openstreetmap.org/copyright) "
+                   "· ODbL 1.0. Accès et obstacles à vérifier. La capacité réelle est inconnue.")
     vision = st.toggle("Détection des formes · OpenCV", value=source == VISION, key=f"vision-{digest}",
                        help="Propose des murs, poteaux, portes et escaliers sur les calques non identifiés.")
     angle = st.selectbox("Angle des places standard", ["auto", 90, 60, 45, 0],
@@ -234,6 +240,11 @@ with st.sidebar:
     if source == DWG:
         st.caption("Ce DWG déclare des pouces. L’exemple utilise des mètres à titre d’hypothèse d’essai.")
     with st.expander("Dimensions et circulation"):
+        multi_aisle = st.checkbox(
+            "Tester plusieurs allées reliées", value=True, key="multi_aisle",
+            help="Le moteur conserve aussi les solutions à une seule allée. "
+                 "Pour comparer, décochez cette option et régénérez les variantes avec les mêmes réglages.",
+        )
         aisle_width = st.number_input("Largeur de voie (m)", 3.0, 9.0, 6.0, 0.1)
         width = st.number_input("Largeur standard (m)", 1.8, 4.0, 2.5, 0.1)
         depth = st.number_input("Longueur (m)", 3.5, 8.0, 5.0, 0.1)
@@ -243,7 +254,8 @@ with st.sidebar:
         pedestrian = st.number_input("Largeur du cheminement PMR (m)", 0.9, 3.0, 1.5, 0.1)
     options = Settings(units=units, layer_overrides=overrides, vision=vision, angle=angle, width=width,
                        depth=depth, aisle_width=aisle_width, clearance=clearance, min_pmr=pmr,
-                       pmr_width=pmr_width, transfer_width=transfer, pedestrian_width=pedestrian)
+                       pmr_width=pmr_width, transfer_width=transfer, pedestrian_width=pedestrian,
+                       multi_aisle=multi_aisle)
     token = (filename, digest, options.model_dump_json())
     run = st.button("Générer les variantes", type="primary", width="stretch")
     save_slot = st.container()
@@ -341,8 +353,15 @@ with main:
         metrics[2].metric("Trajet PMR", f"{number(layout.walk, 2)} m" if layout.pmr else "—")
         metrics[3].metric("Score /100", number(layout.score))
     st.caption(GOALS[layout.profile] + f"  ·  Circulation {number(layout.circulation)}/100"
+               + f"  ·  {road_summary(layout.road)}"
                + f"  ·  Surface libre {number(layout.residual.area)} m²"
                + (f"  ·  Places standard à {stats['angle_deg']}°" if stats["angle_deg"] is not None else ""))
+    if layout.road.connectors:
+        access = "L’accès véhicules est proposé par le moteur. " if layout.road.inferred else ""
+        st.caption("Les pointillés violets relient les allées. " + access
+                   + "Faites vérifier les accès et les manœuvres aux jonctions par un professionnel.")
+    elif layout.road.inferred:
+        st.caption("L’accès véhicules est proposé par le moteur et reste à confirmer.")
     st.plotly_chart(plot(analysis, layout), width="stretch", key=f"implantation-{digest}-{layout.id}",
                     config={"displaylogo": False, "scrollZoom": False})
     if state.get("export_token") != token:
@@ -378,12 +397,15 @@ with compare:
         comparison.append({
             "Variante": candidate.title, "Score /100": row["score_sur_100"], "Total": row["total"],
             "PMR": row["pmr"], "Trajet PMR (m)": row["marche_pmr_m"], "Circulation /100": row["circulation_sur_100"],
+            "Allées": row["nb_allees"],
             "Recul (m)": row["recul_m"], "Libre (m²)": row["surface_libre_m2"], "Angle (°)": row["angle_deg"],
-            "Standard": row["standard"], "m²/place": row["m2_par_place"], "Voie (m)": row["voie_m"],
+            "Standard": row["standard"], "m²/place": row["m2_par_place"], "Longueur des axes (m)": row["voie_m"],
             "Dégagement min. (m)": row["degagement_min_m"], "Virages": row["virages"],
         })
     details = st.toggle("Afficher tous les indicateurs", key="details")
     essential = ["Variante", "Score /100", "Total", "PMR", "Trajet PMR (m)", "Circulation /100"]
+    if any(row["Allées"] > 1 for row in comparison):
+        essential.insert(3, "Allées")
     st.dataframe(comparison, hide_index=True, width="stretch", column_order=None if details else essential)
     if limit:
         selected = ranked[:limit]
@@ -406,7 +428,7 @@ with compare:
     st.download_button("Dossier complet ZIP", state.bundle, "Resultats - Projet 13.zip",
                        mime="application/zip", key="full_from_compare", on_click="ignore")
     st.subheader("Angles évalués")
-    st.dataframe([{"Angle standard": f"{t['angle_deg']}°", "Voies testées": t["voies_testees"],
+    st.dataframe([{"Angle standard": f"{t['angle_deg']}°", "Tracés testés": t["voies_testees"],
                    "Meilleure capacité trouvée": t["meilleure_capacite"], "État": t["statut"]}
                   for t in analysis.trials], hide_index=True, width="stretch")
     st.caption("Les places PMR restent à 90°. Pour dessiner une autre orientation, choisissez son angle puis relancez le calcul.")

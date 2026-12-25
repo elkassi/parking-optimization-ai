@@ -1,6 +1,7 @@
 from collections import defaultdict
 
 import plotly.graph_objects as go
+from shapely.geometry.polygon import orient
 
 from .exports import STYLES, components, marks
 
@@ -19,6 +20,10 @@ def plot(analysis, layout=None):
         for mark in group:
             for part in components(mark.geometry):
                 if part.geom_type == "Polygon":
+                    if part.interiors:
+                        # Les boucles des voies peuvent entourer des îlots de stationnement.
+                        # Le remplissage SVG doit soustraire leurs contours intérieurs.
+                        part = orient(part, sign=1.0)
                     paths = [part.exterior, *part.interiors]
                 elif part.geom_type == "LineString":
                     paths = [part]
@@ -37,10 +42,10 @@ def plot(analysis, layout=None):
                 name=style.label, x=x, y=y, mode="lines",
                 line=dict(
                     color=style.line, width=2.6 if "ACCES" in layer else 1.25,
-                    dash="dash" if layer == "R_AXE" else "solid"
+                    dash={"R_AXE": "dash", "R_LIAISON": "dot"}.get(layer, "solid")
                 ),
                 fill="toself" if style.fill else None, fillcolor=style.fill,
-                hoverinfo="skip", showlegend=layer != "R_AXE", legendgroup=layer,
+                hoverinfo="skip", showlegend=layer != "R_AXE" or "R_LIAISON" in groups, legendgroup=layer,
             ))
         if points_x:
             figure.add_trace(go.Scatter(
