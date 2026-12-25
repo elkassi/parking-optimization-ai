@@ -25,11 +25,12 @@ from parking.optimize import analyse
 from parking.samples import MOROCCO
 from parking.suivi_application import EXPERIMENT, _disabled
 from parking_api import app as classic, history_error
+from studio_snapshot import FILES as SNAPSHOTS
 
 ROOT = Path(__file__).resolve().parent
 STUDIO = ROOT / "studio"
 EXAMPLES = ROOT / "exemples"
-PRIVATE = ROOT / ".runtime" / "essais"
+BASEMENTS = EXAMPLES / "maroc" / "mghogha"
 
 app = FastAPI(title="Projet 13 · Studio")
 app.include_router(classic.router)
@@ -58,15 +59,41 @@ EXAMPLES_BY_ID = {
     "terrain": Example("Terrain enseignant", EXAMPLES / "terrain-01.dwg", "Plans de cours", Settings(units="m")),
     **{key: Example(name, EXAMPLES / "maroc" / filename, "Maroc")
        for key, (name, filename, _, _) in zip(("t01", "t02", "t03", "agadir"), MOROCCO, strict=True)},
-    "rampe": Example("Mghogha · Rampe (estimé)", PRIVATE / "Tanger_Mghogha_05_rampe_estimation.dxf", "Sous-sols de Tanger"),
-    "monte": Example("Mghogha · Monte-voitures (estimé)", PRIVATE / "Tanger_Mghogha_02_monte_voitures_estimation.dxf", "Sous-sols de Tanger"),
+    "garage-cm": Example("Garage annoté · cm", EXAMPLES / "02_plan_test_cm.dxf", "Unités"),
+    "garage-mm": Example("Garage annoté · mm", EXAMPLES / "03_plan_test_mm.dxf", "Unités"),
+    "terrain02": Example("Terrain 02 · échelle estimée", EXAMPLES / "cours/terrain-02_hypothese_m.dxf", "Plans de cours"),
+    "amenagement": Example(
+        "Réaménagement · arbres conservés", EXAMPLES / "cours/parking_amenagement.dxf", "Plans de cours",
+        Settings(units="m", layer_overrides={
+            "5_ARBRES": "exclusion", "1_VOIRIE": "ignore", "2_PLACES_STANDARD": "ignore",
+            "3_PLACES_PMR": "ignore", "4_PLACES_IRVE": "ignore",
+        }),
+    ),
+    "oviedo": Example(
+        "Oviedo · HUCA niveau −2 (estimé)", EXAMPLES / "oviedo/Oviedo_HUCA_N2_approximation.dxf",
+        "Autres sous-sols",
+    ),
+    **{key.lower(): Example(f"{key} · {title}", EXAMPLES / "synthetiques" / f"{key}_{stem}.dxf",
+                            "Plans synthétiques")
+       for key, stem, title in (
+           ("S01", "traversee", "Traversée"),
+           ("S02", "aile_L", "Aile en L"),
+           ("S03", "trapeze", "Trapèze"),
+           ("S04", "cour_U", "Cour en U"),
+           ("S05", "portails_decales", "Portails décalés"),
+           ("S06", "t_decentre", "T décentré"),
+       )},
+    **{f"banc{n}": Example(f"Banc de {n} m", EXAMPLES / "synthetiques" / f"banc_{n}m.dxf",
+                           "Essais de charge") for n in (142, 220)},
+    "rampe": Example("Mghogha · Rampe (estimé)", BASEMENTS / "Tanger_Mghogha_05_rampe_estimation.dxf", "Sous-sols de Tanger"),
+    "monte": Example("Mghogha · Monte-voitures (estimé)", BASEMENTS / "Tanger_Mghogha_02_monte_voitures_estimation.dxf", "Sous-sols de Tanger"),
 }
 
 
 @app.get(API + "/plans")
 def plans():
     return [dict(id=key, name=entry.name, group=entry.group, filename=entry.path.name,
-                 settings=entry.settings.model_dump())
+                 settings=entry.settings.model_dump(), precalcule=key in SNAPSHOTS)
             for key, entry in EXAMPLES_BY_ID.items() if entry.path.is_file()]
 
 

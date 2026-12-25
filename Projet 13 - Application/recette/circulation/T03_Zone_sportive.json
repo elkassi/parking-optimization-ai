@@ -1,0 +1,124 @@
+{
+  "plan": "T03_Zone_sportive.dxf",
+  "sha256": "ab5082099cbd87b3f94258bbbd998e94a9f6b37297200e80f8b606b01f60dcbb",
+  "options": {
+    "units": "auto",
+    "layer_overrides": {},
+    "angle": "auto",
+    "vision": false,
+    "width": 2.5,
+    "depth": 5.0,
+    "pmr_width": 3.3,
+    "transfer_width": 0.8,
+    "pedestrian_width": 1.5,
+    "multi_aisle": true,
+    "circulation_retention": 95,
+    "aisle_width": 6.0,
+    "clearance": 0.2,
+    "min_pmr": 2,
+    "variants": 4,
+    "solve_seconds": 3.0
+  },
+  "temps_s": 113.81795309996232,
+  "mesures": {
+    "A": {
+      "total": 229,
+      "standard": 227,
+      "pmr": 2,
+      "m2_par_place": 27.15,
+      "nb_allees": 6,
+      "voie_m": 473.69,
+      "marche_pmr_m": 16.04,
+      "degagement_min_m": 0.29,
+      "angle_deg": 90,
+      "surface_libre_m2": 632.12,
+      "virages": 6,
+      "largeur_voie_m": 6.0,
+      "recul_m": 0.01,
+      "marge_voie_m": 1.0,
+      "circulation_sur_100": 28.75,
+      "score_sur_100": 61.46
+    },
+    "B": {
+      "total": 219,
+      "standard": 217,
+      "pmr": 2,
+      "m2_par_place": 28.39,
+      "nb_allees": 6,
+      "voie_m": 473.69,
+      "marche_pmr_m": 16.04,
+      "degagement_min_m": 0.2,
+      "angle_deg": 90,
+      "surface_libre_m2": 757.12,
+      "virages": 6,
+      "largeur_voie_m": 6.0,
+      "recul_m": 1.35,
+      "marge_voie_m": 1.0,
+      "circulation_sur_100": 51.04,
+      "score_sur_100": 65.08
+    },
+    "C": {
+      "total": 228,
+      "standard": 226,
+      "pmr": 2,
+      "m2_par_place": 27.27,
+      "nb_allees": 6,
+      "voie_m": 473.69,
+      "marche_pmr_m": 3.09,
+      "degagement_min_m": 0.29,
+      "angle_deg": 90,
+      "surface_libre_m2": 665.39,
+      "virages": 6,
+      "largeur_voie_m": 6.0,
+      "recul_m": 0.01,
+      "marge_voie_m": 1.0,
+      "circulation_sur_100": 28.75,
+      "score_sur_100": 70.76
+    },
+    "D": {
+      "total": 221,
+      "standard": 219,
+      "pmr": 2,
+      "m2_par_place": 28.14,
+      "nb_allees": 6,
+      "voie_m": 473.69,
+      "marche_pmr_m": 13.97,
+      "degagement_min_m": 0.2,
+      "angle_deg": 90,
+      "surface_libre_m2": 731.24,
+      "virages": 6,
+      "largeur_voie_m": 6.0,
+      "recul_m": 0.01,
+      "marge_voie_m": 1.0,
+      "circulation_sur_100": 28.75,
+      "score_sur_100": 60.73
+    }
+  },
+  "essais": [
+    {
+      "angle_deg": 90,
+      "meilleure_capacite": 229,
+      "voies_testees": 8,
+      "statut": "OPTIMAL"
+    },
+    {
+      "angle_deg": 60,
+      "meilleure_capacite": 105,
+      "voies_testees": 8,
+      "statut": "OPTIMAL"
+    },
+    {
+      "angle_deg": 45,
+      "meilleure_capacite": 146,
+      "voies_testees": 8,
+      "statut": "FEASIBLE"
+    }
+  ],
+  "notes": [
+    "Accès piétons proposés à partir de l’emprise. Confirmez leur position sur le plan réel.",
+    "D · Compromis retient la meilleure solution distincte restante pour cet objectif.",
+    "Les allées sont reliées par une voie transversale. Vérifiez les virages et les manœuvres en bout d’allée.",
+    "Accès véhicules et voie proposés à partir du contour. Confirmez-les sur le plan réel.",
+    "Temps de recherche limité pour certains essais. Les résultats sont les meilleurs trouvés."
+  ]
+}

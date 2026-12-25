@@ -22,7 +22,7 @@ Si le navigateur ne s’ouvre pas, vérifiez les messages de la console et ouvre
 
 ### Ce que montre la maquette
 
-Les huit exemples distribués s’ouvrent sur un calcul de référence lorsque le dessin et ses paramètres correspondent. Un DWG nécessite le convertisseur local. Les éventuels sous-sols marqués « estimé » sont des essais locaux hors archive. Pour actualiser les références après un changement du moteur, utilisez par exemple `python studio_snapshot.py t01` dans l’environnement du projet.
+Le [catalogue de 23 dessins](recette/README.md) comprend huit cas précalculés. Les autres s’ouvrent en aperçu, puis le bouton **Générer les variantes** lance le calcul. Un DWG nécessite le convertisseur local. Rechercher **Mghogha** pour accéder aux deux sous-sols estimés de Tanger. Pour actualiser les références après un changement du moteur, utilisez par exemple `python studio_snapshot.py t01` dans l’environnement du projet.
 
 Les places, allées et cheminements proviennent de la géométrie calculée sur un niveau 2D. Les arbres, voitures, rues voisines, volumes bâtis et hauteurs sont illustratifs. Le menu **Calques** permet de masquer le décor. Les accès proposés sur une simple emprise doivent être contrôlés sur le plan réel. Les résultats dépendent des angles et des voies testés et du temps de recherche. Ils ne garantissent ni un optimum global ni une conformité réglementaire.
 

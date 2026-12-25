@@ -4,6 +4,8 @@
 
 ## Ouvrir Parkform
 
+[Catalogue des 23 dessins et résultats des essais](Projet%2013%20-%20Application/recette/README.md) · [Consigne pour Haitham](Projet%2013%20-%20Application/PROMPT-HAITHAM.txt)
+
 Dans cette copie du projet, double-cliquez sur [Ouvrir Parkform.bat](Projet%2013%20-%20Application/Ouvrir%20Parkform.bat) pour lancer l’espace de travail 2D et 3D. Le [guide de démonstration](Projet%2013%20-%20Application/PARKFORM.md) présente les calculs, les commandes et les limites de la maquette. Ce lanceur utilise le moteur Python du projet. Les instructions de la branche `integration-v3` ci-dessous concernent l’interface Streamlit.
 
 ## Tester la version intégrée

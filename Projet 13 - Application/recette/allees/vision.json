@@ -1,0 +1,121 @@
+{
+  "plan": "plan_vision.dxf",
+  "sha256": "abe752ffc8dd1a5f8c4aae9c618f827e14c107112f0d613ece8f366d8e34b8ea",
+  "options": {
+    "units": "auto",
+    "layer_overrides": {},
+    "angle": "auto",
+    "vision": true,
+    "width": 2.5,
+    "depth": 5.0,
+    "pmr_width": 3.3,
+    "transfer_width": 0.8,
+    "pedestrian_width": 1.5,
+    "multi_aisle": true,
+    "aisle_width": 6.0,
+    "clearance": 0.2,
+    "min_pmr": 2,
+    "variants": 4,
+    "solve_seconds": 3.0
+  },
+  "temps_s": 6.187822800013237,
+  "import_s": 0.0962771000340581,
+  "export_s": 0.6081353999907151,
+  "mesures": {
+    "A": {
+      "total": 26,
+      "standard": 24,
+      "pmr": 2,
+      "m2_par_place": 38.0,
+      "nb_allees": 1,
+      "voie_m": 38.0,
+      "marche_pmr_m": 17.44,
+      "degagement_min_m": 0.4,
+      "angle_deg": 90,
+      "surface_libre_m2": 301.86,
+      "virages": 0,
+      "largeur_voie_m": 6.0,
+      "recul_m": 0.75,
+      "marge_voie_m": 2.7,
+      "circulation_sur_100": 62.5,
+      "score_sur_100": 68.46
+    },
+    "B": {
+      "total": 24,
+      "standard": 22,
+      "pmr": 2,
+      "m2_par_place": 41.17,
+      "nb_allees": 1,
+      "voie_m": 38.0,
+      "marche_pmr_m": 10.39,
+      "degagement_min_m": 0.2,
+      "angle_deg": 90,
+      "surface_libre_m2": 331.94,
+      "virages": 0,
+      "largeur_voie_m": 6.0,
+      "recul_m": 2.2,
+      "marge_voie_m": 2.7,
+      "circulation_sur_100": 86.67,
+      "score_sur_100": 74.3
+    },
+    "C": {
+      "total": 26,
+      "standard": 24,
+      "pmr": 2,
+      "m2_par_place": 38.0,
+      "nb_allees": 1,
+      "voie_m": 38.0,
+      "marche_pmr_m": 5.44,
+      "degagement_min_m": 0.2,
+      "angle_deg": 90,
+      "surface_libre_m2": 322.12,
+      "virages": 0,
+      "largeur_voie_m": 6.0,
+      "recul_m": 0.5,
+      "marge_voie_m": 2.7,
+      "circulation_sur_100": 58.33,
+      "score_sur_100": 74.5
+    },
+    "D": {
+      "total": 25,
+      "standard": 23,
+      "pmr": 2,
+      "m2_par_place": 39.52,
+      "nb_allees": 1,
+      "voie_m": 38.0,
+      "marche_pmr_m": 5.44,
+      "degagement_min_m": 0.2,
+      "angle_deg": 90,
+      "surface_libre_m2": 334.62,
+      "virages": 0,
+      "largeur_voie_m": 6.0,
+      "recul_m": 1.75,
+      "marge_voie_m": 2.7,
+      "circulation_sur_100": 79.17,
+      "score_sur_100": 78.03
+    }
+  },
+  "essais": [
+    {
+      "angle_deg": 90,
+      "meilleure_capacite": 26,
+      "voies_testees": 2,
+      "statut": "OPTIMAL"
+    },
+    {
+      "angle_deg": 60,
+      "meilleure_capacite": 21,
+      "voies_testees": 2,
+      "statut": "OPTIMAL"
+    },
+    {
+      "angle_deg": 45,
+      "meilleure_capacite": 19,
+      "voies_testees": 2,
+      "statut": "OPTIMAL"
+    }
+  ],
+  "notes": [
+    "OpenCV propose 12 élément(s) par analyse des formes (Escalier × 1, Mur × 7, Porte × 1, Poteau × 3). Le calcul tient compte de ces hypothèses. Vérifiez les catégories et corrigez les calques si nécessaire."
+  ]
+}

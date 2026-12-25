@@ -27,9 +27,9 @@ DWG = "Terrain enseignant · DWG"
 SAMPLES = {DEMO: "01_plan_test_m.dxf", VISION: "plan_vision.dxf",
            "Contour enseignant · DXF": "terrain-exemple.dxf", DWG: "terrain-01.dwg",
            **{label: f"maroc/{name}" for label, name, _, _ in MOROCCO}}
-# Optional, local-only simplified drawings. No site files in the repository.
+# Schémas pédagogiques estimés, partagés avec Parkform.
 SITE_TESTS = {
-    label: ROOT / ".runtime" / "essais" / f"Tanger_Mghogha_{suffix}_estimation.dxf"
+    label: ROOT / "exemples" / "maroc" / "mghogha" / f"Tanger_Mghogha_{suffix}_estimation.dxf"
     for label, suffix in [
         ("Tanger · Mghogha · Rampe (estimé)", "05_rampe"),
         ("Tanger · Mghogha · Monte-voitures (estimé)", "02_monte_voitures"),

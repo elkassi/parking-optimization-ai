@@ -296,7 +296,7 @@ function loadPlan(src) {
     'Lecture du plan',
     async () => {
       let d;
-      if (src.id)
+      if (src.id && src.precalcule)
         try {
           d = await request(api + 'sample/' + src.id);
         } catch (err) {
@@ -642,27 +642,45 @@ function choose(p) {
   switchMode('design');
 }
 function pick() {
-  const list = ['Maroc', 'Plans de cours', 'Démonstrations', 'Sous-sols de Tanger']
-    .map((g) => {
-      const rows = plans
-        .filter((p) => p.group === g)
-        .map(
-          (p) =>
-            '<button class="pick" data-action="open" data-value="' +
-            p.id +
-            '">' +
-            ic(g === 'Maroc' ? 'map-pin' : 'file-box') +
-            html(p.name) +
-            '<small>' +
-            html(p.filename.split('.').pop().toUpperCase()) +
-            '</small>' +
-            ic(p.id === source?.id ? 'check' : 'chevron-right') +
-            '</button>',
-        )
-        .join('');
-      return rows ? '<h3>' + g + '</h3>' + rows : '';
-    })
-    .join('');
+  const groups = new Set([
+    'Maroc',
+    'Sous-sols de Tanger',
+    'Plans de cours',
+    'Démonstrations',
+    ...plans.map((p) => p.group),
+  ]);
+  const normalize = (text) =>
+    text
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+  function catalogue(term = '') {
+    return [...groups]
+      .map((g) => {
+        const rows = plans
+          .filter(
+            (p) =>
+              p.group === g &&
+              normalize([p.group, p.name, p.filename].join(' ')).includes(normalize(term.trim())),
+          )
+          .map(
+            (p) =>
+              '<button class="pick" data-action="open" data-value="' +
+              p.id +
+              '">' +
+              ic(g === 'Maroc' ? 'map-pin' : 'file-box') +
+              html(p.name) +
+              '<small>' +
+              html(p.filename.split('.').pop().toUpperCase()) +
+              '</small>' +
+              ic(p.id === source?.id ? 'check' : 'chevron-right') +
+              '</button>',
+          )
+          .join('');
+        return rows ? '<h3>' + html(g) + '</h3>' + rows : '';
+      })
+      .join('');
+  }
   modal(
     'Ouvrir un plan',
     '<button class="drop" data-action="upload">' +
@@ -670,8 +688,17 @@ function pick() {
       '<div>Importer mon plan<small>DXF ou DWG · 100 Mo max.</small></div>' +
       ic('upload') +
       '</button>' +
-      list,
+      '<input type="search" id="plan-search" aria-label="Rechercher un plan" placeholder="Rechercher parmi les ' +
+      plans.length +
+      ' plans">' +
+      '<div id="plan-list">' +
+      catalogue() +
+      '</div>',
   );
+  $('#plan-search').oninput = (e) => {
+    $('#plan-list').innerHTML = catalogue(e.target.value) || '<p>Aucun plan trouvé.</p>';
+    icons();
+  };
 }
 function uploadDialog() {
   const input = upload.settings;

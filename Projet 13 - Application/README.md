@@ -79,7 +79,7 @@ Sur une implantation à plusieurs allées, **Capacité visée pour B (%)** règl
 
 Sur les rangées à 90°, le moteur fige les places PMR et leurs cheminements pour chaque disposition candidate. Il projette les obstacles et les zones réservées sur toute la profondeur des rangées. Il répartit les places standard entre les intervalles restants et recentre chaque groupe pour augmenter le recul minimal en bout de rangée ou avant la liaison. La formule de circulation reste inchangée. L’indice mesure des dégagements géométriques. Il ne prédit ni la fluidité réelle ni les trajectoires des véhicules.
 
-Le modèle actuel suppose qu’un accès explicite permet le passage de toute la largeur de voie dès le seuil. Une rampe étroite ou un monte-voitures peut donc conduire à une absence de solution. Le plan reste visible et un diagnostic indique la largeur concernée. Les fichiers de test privés de Mghogha, s’ils sont disponibles, se chargent depuis `.runtime/essais`. Leur échelle et leurs annotations restent à contrôler.
+Le modèle actuel suppose qu’un accès explicite permet le passage de toute la largeur de voie dès le seuil. Une rampe étroite ou un monte-voitures peut donc conduire à une absence de solution. Le plan reste visible et un diagnostic indique la largeur concernée. Les deux schémas de Mghogha sont fournis dans [le catalogue de test](recette/README.md). Leur échelle et leurs annotations restent à contrôler.
 
 ## Méthode et limites
 
