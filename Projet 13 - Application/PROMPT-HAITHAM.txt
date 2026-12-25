@@ -2,6 +2,8 @@ Parkform | Mission de Haitham — Accès véhicules et manœuvres
 
 Tu travailles sur le dépôt https://github.com/elkassi/parking-optimization-ai.git dans « Projet 13 - Application ». Implémente et teste une gestion optionnelle des accès étroits. Le solveur actuel exige la largeur de circulation intérieure dès le seuil. Il peut donc écarter un accès avant de chercher un raccordement.
 
+Règle de livraison — Travaille et pousse uniquement sur feature/acces-manoeuvres. Arrête-toi après le push et le compte rendu. Attends que Noureddine ait vérifié le code et les tests et donné son accord explicite avant toute pull request. Ne modifie ni frontend ni main.
+
 1. Prépare la copie de travail
 
 La branche feature/acces-manoeuvres existe déjà sur GitHub. Pour une nouvelle copie, utilise PowerShell.
@@ -10,7 +12,7 @@ git clone --branch feature/acces-manoeuvres https://github.com/elkassi/parking-o
 cd "Parkform-Haitham\Projet 13 - Application"
 git status -sb
 
-Sur une copie existante, vérifie d’abord les travaux non enregistrés. Préserve-les. Utilise git fetch origin, git switch feature/acces-manoeuvres puis git pull --ff-only. Ne recrée pas la branche depuis ortools ou main. Travaille uniquement sur feature/acces-manoeuvres.
+Sur une copie existante, vérifie d’abord les travaux non enregistrés. Préserve-les. Utilise git fetch origin, git switch feature/acces-manoeuvres puis git pull --ff-only origin feature/acces-manoeuvres. Ne recrée pas la branche depuis ortools ou main. Travaille uniquement sur feature/acces-manoeuvres.
 
 Lis PARKFORM.md, recette/README.md, exemples/maroc/mghogha/README.md, parking/models.py, parking/cad.py, parking/optimize.py, parking/multi_aisle.py, parking/circulation.py et tests/test_circulation.py. Repère les hypothèses de largeur dans la création des voies ET leur validation. Lance la suite de référence avant modification. Pour installer les outils sous Windows, utilise Python 3.13 dans le dossier de l’application.
 
@@ -38,6 +40,8 @@ Réutilise .venv s’il est déjà configuré. Le DWG nécessite LibreDWG. Signa
 • Vérifie les cas existants, l’absence de collisions et les exports. Teste le calcul réel avec « Générer les variantes » car les exemples précalculés ne prouvent pas que le nouveau moteur fonctionne. Si tu modifies studio_src, exécute npm ci et npm run build dans ce dossier et inclus les fichiers générés nécessaires. Démarre l’application via « Ouvrir Parkform.bat ».
 • Relance la suite complète et présente un court tableau avant/après avec largeur du seuil, largeur de voie, mode, résultat, places, PMR, circulation et explication des refus. Sépare résultats mesurés et hypothèses.
 
-4. Livre le travail
+4. Prépare le travail pour la revue de Noureddine
 
-Vérifie git diff et git status. Ajoute seulement les changements utiles. Ne publie aucune base locale, clé, environnement, fichier de travail ou donnée privée. Utilise le compte Git de Haitham pour ses propres contributions. Fais un commit explicite et pousse uniquement avec git push origin feature/acces-manoeuvres. Ouvre une pull request vers frontend et joins le tableau, les tests et les limites restantes. Ne fusionne rien et ne pousse jamais sur main.
+Vérifie git diff et git status. Ajoute seulement les changements utiles. Ne publie aucune base locale, clé, environnement, fichier de travail ou donnée privée. Utilise le compte Git de Haitham pour ses propres contributions. Fais un commit explicite et pousse uniquement avec git push origin feature/acces-manoeuvres. Vérifie le dernier commit avec git log -1 --oneline. Prépare pour Noureddine le lien du commit, le tableau avant/après, les tests réussis, échoués ou ignorés et les limites restantes. La revue se fera directement sur la branche.
+
+Arrête-toi ici. N’ouvre aucune pull request avant l’accord explicite de Noureddine. Ne lance aucune fusion. Ne pousse aucun changement sur frontend ou main.
