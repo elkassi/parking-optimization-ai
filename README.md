@@ -2,6 +2,10 @@
 
 **Cahier des charges V3.0 du 23 décembre 2026** — [Lire le PDF](Projet%2013%20-%20Recette%20v3/Cahier%20des%20charges%20-%20Projet%2013%20-%20v3.0.pdf) ou [ouvrir la version Word modifiable](Projet%2013%20-%20Recette%20v3/Cahier%20des%20charges%20-%20Projet%2013%20-%20v3.0.docx). Le périmètre figure page 2, les critères de recette pages 13 à 18 et la répartition des cinq branches page 20.
 
+## Ouvrir Parkform
+
+Dans cette copie du projet, double-cliquez sur [Ouvrir Parkform.bat](Projet%2013%20-%20Application/Ouvrir%20Parkform.bat) pour lancer l’espace de travail 2D et 3D. Le [guide de démonstration](Projet%2013%20-%20Application/PARKFORM.md) présente les calculs, les commandes et les limites de la maquette. Ce lanceur utilise le moteur Python du projet. Les instructions de la branche `integration-v3` ci-dessous concernent l’interface Streamlit.
+
 ## Tester la version intégrée
 
 La branche `integration-v3` réunit les contributions de `backend`, `opencv`, `ortools`, `mlflow` et `frontend`. Elle sert aux essais de l'équipe avant la validation de `main`. Chaque auteur conserve ses commits.
