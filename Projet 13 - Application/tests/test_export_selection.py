@@ -20,7 +20,7 @@ def check_bundle(state, expected):
         data = json.loads(archive.read("indicateurs.json"))
         assert [v["indicateurs"] for v in data["variantes"]] == [study.indicators(x) for x in expected]
         assert sorted(n for n in archive.namelist() if n.endswith(".dxf")) == sorted(f"{x.id}.dxf" for x in expected)
-        report = PdfReader(io.BytesIO(archive.read("Resultat attendu - Projet 13.pdf")))
+        report = PdfReader(io.BytesIO(archive.read("Rapport - Projet 13.pdf")))
     pages = [page.extract_text() for page in report.pages]
     assert len(pages) == len(expected) + 1
     assert all(VALIDATION in page for page in pages)

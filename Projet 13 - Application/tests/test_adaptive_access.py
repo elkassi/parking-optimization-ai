@@ -195,7 +195,7 @@ def test_mghogha_plans_classic_vs_adaptive_and_exports(monkeypatch):
 
         zip_raw = client.get(f"/studio-api/export/{token}/zip?profiles=A,C").content
         with ZipFile(BytesIO(zip_raw)) as zf:
-            pdf = PdfReader(BytesIO(zf.read("Resultat attendu - Projet 13.pdf")))
+            pdf = PdfReader(BytesIO(zf.read("Rapport - Projet 13.pdf")))
             assert len(pdf.pages) == 3
             exported_json = json.loads(zf.read("indicateurs.json"))
             assert exported_json["parametres"]["adaptive_access"] is True

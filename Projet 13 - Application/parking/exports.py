@@ -506,7 +506,7 @@ def results_zip(analysis: Analysis, selected_layouts=None) -> bytes:
     output = io.BytesIO()
     with ZipFile(output, "w", compression=ZIP_DEFLATED) as archive:
         archive.writestr(
-            "Resultat attendu - Projet 13.pdf",
+            "Rapport - Projet 13.pdf",
             pdf_export(analysis, layouts)
         )
         archive.writestr(

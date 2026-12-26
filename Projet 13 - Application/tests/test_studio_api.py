@@ -112,7 +112,7 @@ def test_snapshot_bundle_preserves_selection_and_geometry(client):
     response = client.get(f"/studio-api/export/{sample['token']}/zip?profiles=D,A")
     assert response.headers["content-disposition"] == 'attachment; filename="implantation-D-A.zip"'
     with ZipFile(BytesIO(response.content)) as bundle:
-        report = PdfReader(BytesIO(bundle.read("Resultat attendu - Projet 13.pdf")))
+        report = PdfReader(BytesIO(bundle.read("Rapport - Projet 13.pdf")))
         data = json.loads(bundle.read("indicateurs.json"))
         assert data["variantes"] == selected and "OpenStreetMap" in data["plan"]["attribution"]
         assert len(report.pages) == len(selected) + 1
