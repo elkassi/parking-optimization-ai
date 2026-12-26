@@ -54,10 +54,16 @@ def _footprint(shape, nearby):
     rectangular = len(vertices) == 4 and area >= 0.97 * width * length
     if rectangular and width <= 0.50 and length >= max(2.0, 8 * width):
         return "mur", set()
-    if 0.20 <= width <= length <= 1.00 and length / width <= 1.4:
-        circular = len(vertices) >= 8 and 4 * math.pi * area / perimeter ** 2 >= 0.96
-        if rectangular or circular:
+    if 0.20 <= width <= length <= 1.201 and length / width <= 1.4:
+        if rectangular and length <= 1.00:
             return "poteau", set()
+        if len(vertices) >= 8 and 4 * math.pi * area / perimeter ** 2 >= 0.96:
+            # Le rectangle minimal d'un cercle polygonisé sous-estime son diamètre.
+            diameter = 2 * cv2.minEnclosingCircle(points)[1]
+            if diameter <= 1.001:
+                return "poteau", set()
+            if diameter <= 1.201:
+                return "grand_cercle", set()
     if rectangular and width >= 0.80 and 1.5 * width <= length <= 10:
         steps = _stairs(shape, rectangle, width, nearby())
         if steps:
@@ -93,6 +99,8 @@ def infer_shapes(unknown: list[Feature], boundary) -> tuple[list[Feature], list[
                 if item.geometry.geom_type == "LineString" and len(item.geometry.coords) == 2]
     tree = STRtree([unknown[i].geometry for i in segments])
     inferred, used = [], set()
+    large_circles = []
+    columns = {}
     for index, item in enumerate(unknown):
         shape = item.geometry
         if index in used or not boundary.covers(shape) or shape.equals(boundary):
@@ -108,6 +116,11 @@ def infer_shapes(unknown: list[Feature], boundary) -> tuple[list[Feature], list[
             kind, evidence = _footprint(shape, nearby)
             if kind is None:
                 continue
+            if kind == "grand_cercle":
+                large_circles.append((index, item))
+                continue
+            if kind == "poteau":
+                columns.setdefault(item.layer, []).append(shape)
         elif shape.geom_type == "LineString":
             door = _swing(shape, nearby)
             if not door or not boundary.covers(door[1]):
@@ -118,4 +131,16 @@ def infer_shapes(unknown: list[Feature], boundary) -> tuple[list[Feature], list[
             continue
         inferred.append(replace(item, kind=kind, geometry=shape, inferred=True))
         used.update({index, *evidence})
+    # Un grand cercle isolé peut être un symbole. Deux poteaux distincts sur le
+    # même calque, dont un rond, sont nécessaires pour proposer cette hypothèse.
+    # Seuls les petits poteaux servent de référence, quel que soit l'ordre du DXF.
+    for index, item in large_circles:
+        peers = columns.get(item.layer, ())
+        if len(peers) < 2:
+            continue
+        circular = next((p for p in peers if 4 * math.pi * p.area / p.length**2 >= 0.96
+                         and p.disjoint(item.geometry)), None)
+        if circular is not None and any(p.disjoint(circular) and p.disjoint(item.geometry) for p in peers):
+            inferred.append(replace(item, kind="poteau", inferred=True))
+            used.add(index)
     return inferred, [item for i, item in enumerate(unknown) if i not in used]

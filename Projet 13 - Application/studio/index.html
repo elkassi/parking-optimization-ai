@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#ffffff" />
+    <title>Parkform · Étude de stationnement</title>
+    <link rel="icon" href="/studio/logo.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/studio/studio.css" />
+    <script type="module" src="/studio/studio.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand"><img src="/studio/logo.svg" alt="" width="32" height="34" />Parkform</div>
+      <button id="project" data-action="plans" title="Ouvrir un autre plan"></button>
+      <nav aria-label="Espace de travail">
+        <button data-action="mode" data-value="design" class="active">
+          <i data-lucide="pentagon"></i>Conception
+        </button>
+        <button data-action="mode" data-value="compare">
+          <i data-lucide="columns-2"></i>Comparaison
+        </button>
+        <button data-action="mode" data-value="analysis"><i data-lucide="scan-line"></i>Analyse</button>
+      </nav>
+      <div class="actions">
+        <button
+          class="icon"
+          aria-label="Historique, données et versions"
+          title="Historique, données et versions"
+          data-action="history"
+        >
+          <i data-lucide="history"></i>
+        </button>
+        <button id="save" class="outline" data-action="save" aria-label="Enregistrer l’étude">
+          <i data-lucide="save"></i><span>Enregistrer</span>
+        </button>
+        <button class="dark" data-action="export" id="export">
+          <i data-lucide="download"></i>Exporter
+        </button>
+      </div>
+    </header>
+    <main>
+      <button id="shade" aria-label="Fermer" data-action="settings"></button>
+      <aside id="inspector">
+        <div class="sectionTitle">
+          <h2>Paramètres</h2>
+          <button
+            class="icon"
+            data-action="reset"
+            title="Rétablir les valeurs initiales"
+            aria-label="Réinitialiser les paramètres"
+          >
+            <i data-lucide="rotate-ccw"></i></button
+          ><button data-action="settings" class="mobile icon" aria-label="Fermer">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+        <div id="params"></div>
+        <div class="generate">
+          <div id="notice"></div>
+          <button class="primary" id="generate" data-action="solve">
+            <i data-lucide="play"></i>Générer les variantes
+          </button>
+        </div>
+      </aside>
+      <section id="design">
+        <div id="view">
+          <canvas id="drawing" aria-label="Maquette du plan de stationnement"></canvas>
+          <div class="left tools">
+            <button class="mobile white" data-action="settings" aria-label="Paramètres">
+              <i data-lucide="sliders-horizontal"></i>
+            </button>
+            <div class="white segment">
+              <button data-action="dim" data-value="2">2D</button
+              ><button data-action="dim" data-value="3" class="active">3D</button>
+            </div>
+            <button class="white" data-action="layers" aria-label="Calques">
+              <i data-lucide="layers"></i><span>Calques</span><i data-lucide="chevron-down"></i>
+            </button>
+            <div id="layers" class="white" hidden></div>
+          </div>
+          <div class="right tools">
+            <button class="white" data-action="assistant" aria-label="Assistant">
+              <i data-lucide="sparkles"></i><span>Assistant</span>
+            </button>
+            <button
+              class="white icon"
+              data-action="expand"
+              title="Agrandir le plan"
+              aria-label="Agrandir le plan"
+            >
+              <i data-lucide="maximize"></i>
+            </button>
+          </div>
+          <div id="movement">
+            <button
+              class="white"
+              data-action="north"
+              aria-label="Orienter le nord vers le haut"
+              title="Orienter le nord vers le haut"
+            >
+              <svg height="40" width="40" viewBox="-20 -20 40 40" id="compass">
+                <text
+                  y="-10"
+                  x="0"
+                  text-anchor="middle"
+                  font-size="9"
+                  font-weight="680"
+                  fill="currentColor"
+                >
+                  N
+                </text>
+                <path d="M0 -7L7 12 0 8 -7 12Z" fill="#1f3235" />
+                <path d="M0 -7L0 8 -7 12Z" fill="#99a4a4" />
+              </svg>
+            </button>
+            <div class="white zoom">
+              <button data-action="zoom" data-value="1.25" aria-label="Zoom avant" title="Zoom avant">
+                <i data-lucide="plus"></i>
+              </button>
+              <button data-action="zoom" data-value="0.8" aria-label="Zoom arrière" title="Zoom arrière">
+                <i data-lucide="minus"></i>
+              </button>
+              <button data-action="fit" title="Recentrer" aria-label="Recentrer">
+                <i data-lucide="scan"></i>
+              </button>
+            </div>
+          </div>
+          <div id="mapinfo">
+            <div id="scale"></div>
+            <div id="credits"></div>
+          </div>
+          <div id="metrics" class="white"></div>
+        </div>
+        <div id="variants" role="group" aria-label="Variantes calculées"></div>
+      </section>
+      <section id="report" hidden></section>
+    </main>
+    <dialog id="modal" aria-labelledby="modal-title"></dialog>
+    <input id="file" type="file" accept=".dxf,.dwg" hidden />
+    <div id="toast" hidden role="status"></div>
+    <div id="wait">
+      <div class="white"><i class="spinner"></i><strong>Ouverture de l’étude</strong></div>
+    </div>
+  </body>
+</html>

@@ -1,3 +1,4 @@
+from dataclasses import replace
 from hashlib import sha256
 from io import BytesIO
 from pathlib import Path
@@ -7,9 +8,15 @@ import streamlit as st
 
 from parking.assistant import parse_request
 from parking.cad import CLASSES, classify, inspect_layers, load_plan
-from parking.exports import VALIDATION, results_zip
+from parking.dashboard import render as render_dashboard
+from parking.detection_view import render as render_detection
+from parking.exports import VALIDATION, pdf_export, results_zip, road_summary
+from parking.history import HistoryError, save_analysis, start_generation
+from parking.history_ui import show_admin, show_history
 from parking.models import PlanError, Settings
 from parking.optimize import analyse
+from parking.team_modules import render as render_modules
+from parking.samples import MOROCCO, WAYS
 from parking.view import plot
 
 
@@ -18,7 +25,17 @@ DEMO = "Garage annoté · 34 × 22 m"
 VISION = "Démo OpenCV · 38 × 26 m"
 DWG = "Terrain enseignant · DWG"
 SAMPLES = {DEMO: "01_plan_test_m.dxf", VISION: "plan_vision.dxf",
-           "Contour enseignant · DXF": "terrain-exemple.dxf", DWG: "terrain-01.dwg"}
+           "Contour enseignant · DXF": "terrain-exemple.dxf", DWG: "terrain-01.dwg",
+           **{label: f"maroc/{name}" for label, name, _, _ in MOROCCO}}
+# Schémas pédagogiques estimés, partagés avec Parkform.
+SITE_TESTS = {
+    label: ROOT / "exemples" / "maroc" / "mghogha" / f"Tanger_Mghogha_{suffix}_estimation.dxf"
+    for label, suffix in [
+        ("Tanger · Mghogha · Rampe (estimé)", "05_rampe"),
+        ("Tanger · Mghogha · Monte-voitures (estimé)", "02_monte_voitures"),
+    ]
+}
+SITE_TESTS = {k: p for k, p in SITE_TESTS.items() if p.is_file()}
 GOALS = {
     "A": "Retenir le plus grand nombre de places trouvé.",
     "B": "Dégager les extrémités des rangées et privilégier les voies directes.",
@@ -29,7 +46,7 @@ st.set_page_config(page_title="Projet 13 | Étude de parking", layout="wide", in
 st.html("""
 <style>
     [data-testid="stAppDeployButton"] { display: none; }
-    .stMainBlockContainer { max-width: 1480px; padding-top: 3.2rem; padding-bottom: 3rem; }
+    .stMainBlockContainer { max-width: 1480px; padding-top: 4rem; padding-bottom: 3rem; }
     .stMain h1 { font-size: clamp(1.8rem, 3vw, 2.65rem); letter-spacing: -.045em; line-height: 1.1; }
     .stMain h2, .stMain h3 { font-size: 1.23rem; letter-spacing: -.025em; }
     .stMain [data-testid="stMetric"] { background: white; border: 1px solid #dbe6e1;
@@ -45,7 +62,21 @@ st.html("""
         display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap: .55rem;
     }
     .st-key-kpis [data-testid="stColumn"] { width: 100% !important; min-width: 0 !important; }
+    .st-key-entete { background: linear-gradient(120deg, #17493F, #2B7A69); border-radius: 1rem;
+        padding: 1rem 1.3rem; }
+    .st-key-entete h1, .st-key-entete p { color: #FFFFFF; }
+    .st-key-entete [data-testid="stPopover"] button { background: #FFFFFF; border-color: #FFFFFF; }
+    .st-key-entete [data-testid="stPopover"] button * { color: #17493F; }
+    .stMain h3 { border-left: 4px solid #2B7A69; padding-left: .6rem; }
+    .stMain [data-testid="stMetric"] { border-top: 3px solid #2B7A69; box-shadow: 0 2px 8px rgba(25,57,50,.07); }
+    .stMain [data-baseweb="tab-list"] { gap: 1.6rem; }
+    .stMain [data-baseweb="tab"] p { font-size: 1.02rem; font-weight: 600; }
+    .st-key-plan_info [data-testid="stHorizontalBlock"] {
+        display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap: .55rem;
+    }
+    .st-key-plan_info [data-testid="stColumn"] { width: 100% !important; min-width: 0 !important; }
     @media (max-width: 760px) {
+        .st-key-entete { padding: .7rem .8rem; }
         .stMainBlockContainer { padding-top: 3.35rem; }
         .stMain h1 { font-size: 1.65rem; }
         .stMain [data-testid="stMetric"] { padding:.45rem .55rem; }
@@ -93,6 +124,39 @@ def ranking(result):
     return sorted(result.layouts, key=lambda item: (-item.score, -item.count, item.profile))
 
 
+def accept_result(result, parameters):
+    """Accepter un nouveau calcul, même si le solveur a réutilisé le cache."""
+    state.update(result=result, last_inputs=(filename, digest, parameters.model_dump_json()),
+                 generation=start_generation(result, contents))
+    forget_exports()
+    for key in ("saved_id", "saved_tracking"):
+        state.pop(key, None)
+
+
+TIPS = (
+    ("unité", "Ouvrez « Unités et calques » et choisissez la bonne unité du dessin."),
+    ("Emprise", "Ouvrez « Unités et calques », cochez « Configurer les calques » et désignez le contour."),
+    ("DWG", "Exportez le dessin en DXF depuis votre logiciel CAD, puis importez ce fichier."),
+    ("OpenCV", "Désactivez « Détection des formes · OpenCV » dans le menu de gauche."),
+    ("transfert", "Ouvrez « Dimensions et circulation » et réduisez la bande de transfert."),
+    ("100 000", "Exportez un seul niveau et simplifiez le dessin."),
+)
+
+
+def show_error(error):
+    message = str(error)
+    st.error(f"**Le plan n’a pas pu être analysé.** {message}")
+    tip = next((text for word, text in TIPS if word.lower() in message.lower()),
+               "Vérifiez que le fichier est un DXF ou DWG valide contenant un seul niveau.")
+    st.info(f"**Comment corriger :** {tip}", icon=":material/build:")
+
+
+def forget_exports():
+    for key in ("export_token", "bundle", "selection_token", "selection_bundle", "selection_pdf",
+                "dashboard_token", "dashboard_bundle"):
+        state.pop(key, None)
+
+
 def answer(text, current):
     shown = next((x for x in current.layouts if x.profile == state.get("profile")), current.layouts[0])
     req = parse_request(text, shown.pmr)
@@ -107,8 +171,8 @@ def answer(text, current):
             return (f"Aucun plan trouvé avec un minimum de {req.minimum} places PMR. "
                     f"Le plan affiché et ses {shown.pmr} places PMR sont conservés.")
         choice = next((x for x in revised.layouts if x.profile == "C"), revised.layouts[0])
-        state.update(result=revised, last_inputs=(filename, digest, changed.model_dump_json()),
-                     sync_pmr=req.minimum, profile=choice.profile, compare_count=None, section="Implantations")
+        accept_result(revised, changed)
+        state.update(sync_pmr=req.minimum, profile=choice.profile, compare_count=None, section="Implantations")
         return req.message + " " + summary(choice)
     if req.kind == "select":
         match = next((x for x in current.layouts if x.profile == req.profile), None)
@@ -129,19 +193,36 @@ if "sync_pmr" in state:
     state["pmr"] = state.pop("sync_pmr")
 state.setdefault("pmr", 2)
 
+st.sidebar.header("Projet 13")
+if st.sidebar.button("Historique local", key="open_history", width="stretch"):
+    show_history()
+if st.sidebar.button("Données et versions", key="open_admin", width="stretch"):
+    show_admin()
+
 with st.sidebar:
-    st.header("Projet 13")
-    source = st.selectbox("Plan à analyser", [*SAMPLES, "Importer mon plan"])
+    source = st.selectbox("Plan à analyser", [*SAMPLES, *SITE_TESTS, "Importer mon plan"])
     if source == "Importer mon plan":
         uploaded = st.file_uploader("Choisir un DXF ou DWG", type=["dxf", "dwg"])
         if uploaded is None:
-            st.info("Importez le dessin d’un seul niveau.")
+            st.info("Importez le dessin d’un seul niveau avec le bouton ci-dessus.")
+            st.title("Importer un plan", anchor=False)
+            st.markdown("1. Choisissez un fichier **DXF ou DWG** dans le menu de gauche.\n"
+                        "2. Vérifiez les **unités, calques et dimensions**.\n"
+                        "3. Cliquez sur **Générer les variantes**.")
             st.stop()
         filename, contents = uploaded.name, uploaded.getvalue()
     else:
-        filename = SAMPLES[source]
-        contents = (ROOT / "exemples" / filename).read_bytes()
-    digest = sha256(contents).hexdigest()[:12]
+        sample = SITE_TESTS.get(source) or ROOT / "exemples" / SAMPLES[source]
+        filename, contents = sample.name, sample.read_bytes()
+    digest = sha256(contents).hexdigest()
+    if filename.startswith("Tanger_Mghogha_"):
+        st.caption("Schéma estimatif du sous-sol à partir d’un projet architectural. "
+                   "Échelle, poteaux et accès à vérifier. Les rampes et monte-voitures "
+                   "ne sont pas simulés en trois dimensions.")
+    if digest in WAYS:
+        st.caption(f"[Emprise cartographique](https://www.openstreetmap.org/way/{WAYS[digest]}) "
+                   "· [© les contributeurs d’OpenStreetMap](https://www.openstreetmap.org/copyright) "
+                   "· ODbL 1.0. Accès et obstacles à vérifier. La capacité réelle est inconnue.")
     vision = st.toggle("Détection des formes · OpenCV", value=source == VISION, key=f"vision-{digest}",
                        help="Propose des murs, poteaux, portes et escaliers sur les calques non identifiés.")
     angle = st.selectbox("Angle des places standard", ["auto", 90, 60, 45, 0],
@@ -172,6 +253,22 @@ with st.sidebar:
     if source == DWG:
         st.caption("Ce DWG déclare des pouces. L’exemple utilise des mètres à titre d’hypothèse d’essai.")
     with st.expander("Dimensions et circulation"):
+        multi_aisle = st.checkbox(
+            "Tester plusieurs allées reliées", value=True, key="multi_aisle",
+            help="Le moteur conserve aussi les solutions à une seule allée. "
+                 "Pour comparer, décochez cette option et régénérez les variantes avec les mêmes réglages.",
+        )
+        adaptive_access = st.checkbox(
+            "Accès adaptatif (seuils étroits et rampes)", value=False, key="adaptive_access",
+            help="Autorise un chemin de raccordement calibré et une zone de manœuvre réservée "
+                 "entre un seuil inférieur à la largeur de voie et l’allée intérieure (étude 2D, sans validation des pentes).",
+        )
+        retention = st.slider(
+            "Capacité visée pour B (%)", 90, 100, 95, disabled=not multi_aisle,
+            help="Sur un réseau de plusieurs allées, B recherche le meilleur dégagement "
+                 "en gardant cette part des places de A. Sans solution distincte au seuil, "
+                 "la variante initiale est signalée.",
+        )
         aisle_width = st.number_input("Largeur de voie (m)", 3.0, 9.0, 6.0, 0.1)
         width = st.number_input("Largeur standard (m)", 1.8, 4.0, 2.5, 0.1)
         depth = st.number_input("Longueur (m)", 3.5, 8.0, 5.0, 0.1)
@@ -181,43 +278,73 @@ with st.sidebar:
         pedestrian = st.number_input("Largeur du cheminement PMR (m)", 0.9, 3.0, 1.5, 0.1)
     options = Settings(units=units, layer_overrides=overrides, vision=vision, angle=angle, width=width,
                        depth=depth, aisle_width=aisle_width, clearance=clearance, min_pmr=pmr,
-                       pmr_width=pmr_width, transfer_width=transfer, pedestrian_width=pedestrian)
+                       pmr_width=pmr_width, transfer_width=transfer, pedestrian_width=pedestrian,
+                       multi_aisle=multi_aisle, adaptive_access=adaptive_access,
+                       circulation_retention=retention if multi_aisle else 95)
     token = (filename, digest, options.model_dump_json())
     run = st.button("Générer les variantes", type="primary", width="stretch")
+    save_slot = st.container()
     st.caption("Étude préliminaire sur un niveau 2D. " + VALIDATION)
 
-with st.container(horizontal=True, horizontal_alignment="distribute", vertical_alignment="center"):
+with st.container(key="entete", horizontal=True, horizontal_alignment="distribute", vertical_alignment="center"):
     st.title("Étude de parking", width="content", anchor=False)
     assistant_slot = st.empty()
 ready = state.get("last_inputs") == token and "result" in state
 if run or (source in (DEMO, VISION) and state.get("last_demo") != (source, digest)):
     state.pop("result", None)
+    forget_exports()
     state.pop("pending_command", None)
     state.update(chat_history=[], compare_count=None, profile="A", section="Implantations")
     try:
-        with st.spinner("Lecture du plan et recherche de configurations…"):
-            state["result"] = calculate(filename, contents, options.model_dump())
+        with st.spinner("Lecture du plan et recherche de configurations…", show_time=True):
+            accept_result(calculate(filename, contents, options.model_dump()), options)
     except PlanError as error:
-        st.error(str(error))
+        show_error(error)
         st.stop()
-    state.update(last_inputs=token, last_demo=(source, digest))
+    state.last_demo = (source, digest)
     ready = True
 
 if not ready:
-    st.info("Cliquez sur « Générer les variantes » pour analyser le dessin avec les paramètres affichés.")
+    st.info("Le plan ou les paramètres ont changé. Cliquez sur « Générer les variantes » pour actualiser l’étude.",
+            icon=":material/refresh:")
     st.stop()
 
 analysis = state.result
 plan = analysis.plan
-st.caption(f"{plan.name}   ·   {number(plan.boundary.area)} m² au sol   ·   "
-           f"{number(analysis.usable.area)} m² disponibles avant implantation   ·   "
-           f"{len(analysis.layouts)} variantes")
+with save_slot:
+    was_saved = "saved_id" in state
+    if st.button("Enregistrer l’étude", disabled=was_saved, key="save_study", width="stretch"):
+        try:
+            saved = save_analysis(analysis, contents, generation=state.generation)
+        except HistoryError as error:
+            st.error(str(error))
+        else:
+            state.update(saved_id=saved["analyse_id"], saved_tracking=saved["suivi_mlflow"],
+                         generation=replace(state.generation, run_id=saved["run_id"],
+                                            suivi_mlflow=saved["suivi_mlflow"], version_dvc=saved["version_dvc"]))
+            st.rerun()
+    if was_saved:
+        st.caption(f"Étude {state.saved_id[:8]} enregistrée dans l’historique local.")
+        if state.saved_tracking in ("erreur", "liaison_incomplete", "en_attente"):
+            st.warning("Liaison MLflow non confirmée. L’étude est sauvegardée dans SQLite.")
+    elif state.generation.suivi_mlflow == "erreur":
+        st.caption("Suivi MLflow indisponible. L’enregistrement local reste possible.")
+
+st.caption(f"Plan étudié : **{plan.name}**")
+with st.container(key="plan_info"):
+    info = st.columns(3, gap="small")
+    info[0].metric("Surface au sol", f"{number(plan.boundary.area)} m²")
+    info[1].metric("Surface utile", f"{number(analysis.usable.area)} m²",
+                   help="Surface disponible avant implantation")
+    info[2].metric("Variantes", len(analysis.layouts))
 if analysis.notes:
     with st.expander("Points à vérifier", expanded=True):
         for note in analysis.notes:
             st.write(f"• {note}")
 
 if not analysis.layouts:
+    st.warning("Aucune variante trouvée avec ces paramètres. Vérifiez les cotes, les accès et "
+               "les hypothèses de circulation. Ce résultat ne signifie pas que le site ne contient aucune place.")
     st.plotly_chart(plot(analysis), width="stretch")
     st.stop()
 
@@ -235,8 +362,9 @@ by_profile = {item.profile: item for item in analysis.layouts}
 if state.get("profile") not in by_profile:
     state.profile = next(iter(by_profile))
 
-main, compare, detection = st.tabs(["Implantations", "Comparaison", "Lecture du plan"],
-                                   key="section", on_change="rerun")
+main, compare, dashboard, detection, downloads_tab = st.tabs(
+    ["Implantations", "Comparaison", "Tableau de bord", "Lecture du plan", "Exports"],
+    key="section", on_change="rerun")
 with main:
     active = st.segmented_control("Objectif de la variante", list(by_profile), key="profile",
                                   format_func=lambda code: by_profile[code].title,
@@ -250,8 +378,25 @@ with main:
         metrics[2].metric("Trajet PMR", f"{number(layout.walk, 2)} m" if layout.pmr else "—")
         metrics[3].metric("Score /100", number(layout.score))
     st.caption(GOALS[layout.profile] + f"  ·  Circulation {number(layout.circulation)}/100"
+               + f"  ·  {road_summary(layout.road)}"
                + f"  ·  Surface libre {number(layout.residual.area)} m²"
                + (f"  ·  Places standard à {stats['angle_deg']}°" if stats["angle_deg"] is not None else ""))
+    if layout.profile == "B" and by_profile["A"].road.aisles:
+        reference = by_profile["A"]
+        target = (reference.count * analysis.settings.circulation_retention + 99) // 100
+        diff = layout.circulation - reference.circulation
+        sign = "+" if diff > 0 else ""
+        label = "Objectif atteint" if layout.count >= target else "Seuil non atteint"
+        st.info(f"{label} · {layout.count} places sur {reference.count} "
+                f"({number(100 * layout.count / reference.count)} %, cible {target} places minimum). "
+                f"Écart avec A de {sign}{number(diff)} points de circulation. "
+                f"Recul minimal de {number(stats['recul_m'], 2)} m.")
+    if layout.road.connectors:
+        access = "L’accès véhicules est proposé par le moteur. " if layout.road.inferred else ""
+        st.caption("Les pointillés violets relient les allées. " + access
+                   + "Faites vérifier les accès et les manœuvres aux jonctions par un professionnel.")
+    elif layout.road.inferred:
+        st.caption("L’accès véhicules est proposé par le moteur et reste à confirmer.")
     st.plotly_chart(plot(analysis, layout), width="stretch", key=f"implantation-{digest}-{layout.id}",
                     config={"displaylogo": False, "scrollZoom": False})
     if state.get("export_token") != token:
@@ -287,13 +432,38 @@ with compare:
         comparison.append({
             "Variante": candidate.title, "Score /100": row["score_sur_100"], "Total": row["total"],
             "PMR": row["pmr"], "Trajet PMR (m)": row["marche_pmr_m"], "Circulation /100": row["circulation_sur_100"],
+            "Allées": row["nb_allees"],
             "Recul (m)": row["recul_m"], "Libre (m²)": row["surface_libre_m2"], "Angle (°)": row["angle_deg"],
-            "Standard": row["standard"], "m²/place": row["m2_par_place"], "Voie (m)": row["voie_m"],
+            "Standard": row["standard"], "m²/place": row["m2_par_place"], "Longueur des axes (m)": row["voie_m"],
             "Dégagement min. (m)": row["degagement_min_m"], "Virages": row["virages"],
         })
-    st.dataframe(comparison, hide_index=True, width="stretch")
+    details = st.toggle("Afficher tous les indicateurs", key="details")
+    essential = ["Variante", "Score /100", "Total", "PMR", "Trajet PMR (m)", "Circulation /100"]
+    if any(row["Allées"] > 1 for row in comparison):
+        essential.insert(3, "Allées")
+    st.dataframe(comparison, hide_index=True, width="stretch", column_order=None if details else essential)
+    if limit:
+        selected = ranked[:limit]
+        count = len(selected)
+        plural = "s" if count > 1 else ""
+        if len(ranked) < 3:
+            st.info(f"Seulement {count} variante{plural} disponible{plural} avec ces paramètres.")
+        selection_token = (token, tuple(item.id for item in selected))
+        if state.get("selection_token") != selection_token:
+            state.update(selection_bundle=results_zip(analysis, selected),
+                         selection_pdf=pdf_export(analysis, selected),
+                         selection_token=selection_token)
+        exports = st.columns(2)
+        exports[0].download_button(f"Exporter la sélection ({count})", state.selection_bundle,
+                                   "Selection - Projet 13.zip", mime="application/zip", type="primary",
+                                   width="stretch", on_click="ignore")
+        exports[1].download_button(f"PDF de la sélection ({count})", state.selection_pdf,
+                                   "Selection - Projet 13.pdf", mime="application/pdf",
+                                   width="stretch", on_click="ignore")
+    st.download_button("Dossier complet ZIP", state.bundle, "Resultats - Projet 13.zip",
+                       mime="application/zip", key="full_from_compare", on_click="ignore")
     st.subheader("Angles évalués")
-    st.dataframe([{"Angle standard": f"{t['angle_deg']}°", "Voies testées": t["voies_testees"],
+    st.dataframe([{"Angle standard": f"{t['angle_deg']}°", "Tracés testés": t["voies_testees"],
                    "Meilleure capacité trouvée": t["meilleure_capacite"], "État": t["statut"]}
                   for t in analysis.trials], hide_index=True, width="stretch")
     st.caption("Les places PMR restent à 90°. Pour dessiner une autre orientation, choisissez son angle puis relancez le calcul.")
@@ -312,6 +482,7 @@ with compare:
 with detection:
     st.caption(f"Unité du dessin · {plan.source_units}   /   Géométrie de travail en mètres")
     st.plotly_chart(plot(analysis), width="stretch", key=f"entites-{digest}", config={"displaylogo": False})
+    render_detection(analysis, filename, contents)
     features = []
     for kind in CLASSES:
         items = plan.of_kind(kind)
@@ -347,3 +518,19 @@ with assistant_slot.popover("Assistant", type="primary", icon=":material/chat:")
             for question, response in reversed(history[:-1]):
                 st.text(question)
                 st.write(response)
+
+with downloads_tab:
+    st.subheader("Télécharger l’étude")
+    st.write(f"Plan **{plan.name}** · {len(analysis.layouts)} variante(s) calculée(s).")
+    st.download_button("Dossier complet ZIP", state.bundle, "Resultats - Projet 13.zip",
+                       mime="application/zip", type="primary", key="full_from_exports", on_click="ignore")
+    st.caption("Le PDF, les indicateurs JSON et un DXF par variante.")
+    st.download_button(f"DXF de la variante affichée ({layout.profile})", dxf_bytes, f"{layout.id}.dxf",
+                       mime="application/dxf", key="dxf_from_exports", on_click="ignore")
+    st.info("Pour exporter seulement les meilleures variantes, demandez à l’assistant de les comparer, "
+            "puis utilisez les boutons de l’onglet « Comparaison ».")
+    st.caption(VALIDATION)
+
+with dashboard:
+    render_dashboard(analysis, token, plan_sha256=state.generation.plan_sha256)
+    render_modules(state.generation, state.get("saved_id"))

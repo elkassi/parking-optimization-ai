@@ -1,0 +1,494 @@
+{
+  "source": "https://fr.scribd.com/document/850544302/Plans-Archietcture-Complexe-Touristique-Et-Sportif-HM-31-01-2025-compressed",
+  "page": 2,
+  "fichier": "Tanger_Mghogha_02_monte_voitures_estimation.dxf",
+  "sha256": "fc88b097fda3274bd636a1573d0cb42848cb4462c5ebbaf1f1af7f24c7a17420",
+  "echelle_estimee_px_par_m": 19.4,
+  "acces_m_estime": 2.371,
+  "statut": "Schéma interprété pour essai. Ni relevé, ni plan d'exécution. Piliers présumés.",
+  "essais": [
+    {
+      "largeur_voie": 6,
+      "variantes": [],
+      "essais": [
+        {
+          "angle_deg": 90,
+          "meilleure_capacite": 0,
+          "voies_testees": 0,
+          "statut": "Sans solution"
+        },
+        {
+          "angle_deg": 60,
+          "meilleure_capacite": 0,
+          "voies_testees": 0,
+          "statut": "Sans solution"
+        },
+        {
+          "angle_deg": 45,
+          "meilleure_capacite": 0,
+          "voies_testees": 0,
+          "statut": "Sans solution"
+        }
+      ],
+      "notes": [
+        "Accès véhicule le plus large du dessin (2.37 m) inférieur à la largeur de voie demandée (6.00 m). Le modèle exige la pleine largeur dès l’entrée. Vérifiez le raccordement de la rampe ou du monte-voitures.",
+        "Aucune implantation réalisable parmi les voies et places candidates. Vérifiez les accès, les unités et les dégagements du plan."
+      ]
+    },
+    {
+      "largeur_voie": 3.0,
+      "variantes": [],
+      "essais": [
+        {
+          "angle_deg": 90,
+          "meilleure_capacite": 0,
+          "voies_testees": 0,
+          "statut": "Sans solution"
+        },
+        {
+          "angle_deg": 60,
+          "meilleure_capacite": 0,
+          "voies_testees": 0,
+          "statut": "Sans solution"
+        },
+        {
+          "angle_deg": 45,
+          "meilleure_capacite": 0,
+          "voies_testees": 0,
+          "statut": "Sans solution"
+        }
+      ],
+      "notes": [
+        "Accès véhicule le plus large du dessin (2.37 m) inférieur à la largeur de voie demandée (3.00 m). Le modèle exige la pleine largeur dès l’entrée. Vérifiez le raccordement de la rampe ou du monte-voitures.",
+        "Aucune implantation réalisable parmi les voies et places candidates. Vérifiez les accès, les unités et les dégagements du plan."
+      ]
+    }
+  ],
+  "surface_m2": 535.22,
+  "objets": {
+    "emprise": 1,
+    "mur": 11,
+    "acces_vehicule": 1,
+    "acces_pieton": 1,
+    "exclusion": 1,
+    "escalier": 1,
+    "ascenseur": 1,
+    "poteau": 4
+  },
+  "formes": [
+    {
+      "type": "mur",
+      "points": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          11.494845
+        ]
+      ]
+    },
+    {
+      "type": "mur",
+      "points": [
+        [
+          0.0,
+          11.494845
+        ],
+        [
+          23.402062,
+          11.494845
+        ]
+      ]
+    },
+    {
+      "type": "mur",
+      "points": [
+        [
+          23.402062,
+          11.494845
+        ],
+        [
+          23.402062,
+          7.628866
+        ]
+      ]
+    },
+    {
+      "type": "mur",
+      "points": [
+        [
+          23.402062,
+          7.628866
+        ],
+        [
+          29.639175,
+          7.628866
+        ]
+      ]
+    },
+    {
+      "type": "mur",
+      "points": [
+        [
+          29.639175,
+          7.628866
+        ],
+        [
+          29.639175,
+          8.453608
+        ]
+      ]
+    },
+    {
+      "type": "mur",
+      "points": [
+        [
+          29.639175,
+          10.824742
+        ],
+        [
+          29.639175,
+          11.494845
+        ]
+      ]
+    },
+    {
+      "type": "mur",
+      "points": [
+        [
+          29.639175,
+          11.494845
+        ],
+        [
+          48.659794,
+          11.494845
+        ]
+      ]
+    },
+    {
+      "type": "mur",
+      "points": [
+        [
+          48.659794,
+          11.494845
+        ],
+        [
+          48.659794,
+          0.0
+        ]
+      ]
+    },
+    {
+      "type": "mur",
+      "points": [
+        [
+          48.659794,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "type": "acces_vehicule",
+      "points": [
+        [
+          29.639175,
+          8.453608
+        ],
+        [
+          29.639175,
+          10.824742
+        ]
+      ]
+    },
+    {
+      "type": "acces_pieton",
+      "points": [
+        [
+          21.649485,
+          7.783505
+        ],
+        [
+          23.14433,
+          7.783505
+        ]
+      ]
+    },
+    {
+      "type": "exclusion",
+      "points": [
+        [
+          11.85567,
+          11.494845
+        ],
+        [
+          11.85567,
+          7.989691
+        ],
+        [
+          17.113402,
+          7.989691
+        ],
+        [
+          17.113402,
+          11.494845
+        ],
+        [
+          11.85567,
+          11.494845
+        ]
+      ]
+    },
+    {
+      "type": "escalier",
+      "points": [
+        [
+          17.319588,
+          11.494845
+        ],
+        [
+          17.319588,
+          7.989691
+        ],
+        [
+          21.546392,
+          7.989691
+        ],
+        [
+          21.546392,
+          11.494845
+        ],
+        [
+          17.319588,
+          11.494845
+        ]
+      ]
+    },
+    {
+      "type": "ascenseur",
+      "points": [
+        [
+          23.402062,
+          11.494845
+        ],
+        [
+          23.402062,
+          7.731959
+        ],
+        [
+          29.587629,
+          7.731959
+        ],
+        [
+          29.587629,
+          11.494845
+        ],
+        [
+          23.402062,
+          11.494845
+        ]
+      ]
+    },
+    {
+      "type": "mur",
+      "points": [
+        [
+          23.247423,
+          10.824742
+        ],
+        [
+          23.247423,
+          7.731959
+        ],
+        [
+          23.556701,
+          7.731959
+        ],
+        [
+          23.556701,
+          10.824742
+        ],
+        [
+          23.247423,
+          10.824742
+        ]
+      ]
+    },
+    {
+      "type": "mur",
+      "points": [
+        [
+          23.298969,
+          8.041237
+        ],
+        [
+          23.298969,
+          7.680412
+        ],
+        [
+          29.587629,
+          7.680412
+        ],
+        [
+          29.587629,
+          8.041237
+        ],
+        [
+          23.298969,
+          8.041237
+        ]
+      ]
+    },
+    {
+      "type": "poteau",
+      "points": [
+        [
+          5.592784,
+          8.298969
+        ],
+        [
+          5.592784,
+          7.886598
+        ],
+        [
+          5.231959,
+          7.886598
+        ],
+        [
+          5.231959,
+          8.298969
+        ],
+        [
+          5.592784,
+          8.298969
+        ]
+      ]
+    },
+    {
+      "type": "poteau",
+      "points": [
+        [
+          11.623711,
+          8.350515
+        ],
+        [
+          11.623711,
+          7.938144
+        ],
+        [
+          11.262887,
+          7.938144
+        ],
+        [
+          11.262887,
+          8.350515
+        ],
+        [
+          11.623711,
+          8.350515
+        ]
+      ]
+    },
+    {
+      "type": "poteau",
+      "points": [
+        [
+          41.546392,
+          5.953608
+        ],
+        [
+          41.546392,
+          5.592784
+        ],
+        [
+          41.030928,
+          5.592784
+        ],
+        [
+          41.030928,
+          5.953608
+        ],
+        [
+          41.546392,
+          5.953608
+        ]
+      ]
+    },
+    {
+      "type": "poteau",
+      "points": [
+        [
+          41.623711,
+          0.231959
+        ],
+        [
+          41.623711,
+          -0.025773
+        ],
+        [
+          41.159794,
+          -0.025773
+        ],
+        [
+          41.159794,
+          0.231959
+        ],
+        [
+          41.623711,
+          0.231959
+        ]
+      ]
+    }
+  ],
+  "contour": [
+    [
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      11.494845
+    ],
+    [
+      23.402062,
+      11.494845
+    ],
+    [
+      23.402062,
+      7.628866
+    ],
+    [
+      29.639175,
+      7.628866
+    ],
+    [
+      29.639175,
+      8.453608
+    ],
+    [
+      29.639175,
+      10.824742
+    ],
+    [
+      29.639175,
+      11.494845
+    ],
+    [
+      48.659794,
+      11.494845
+    ],
+    [
+      48.659794,
+      0.0
+    ],
+    [
+      0.0,
+      0.0
+    ]
+  ]
+}

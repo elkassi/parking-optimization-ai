@@ -1,0 +1,1049 @@
+{
+  "essais": [
+    {
+      "mode": "calques",
+      "fichier": "S01_traversee.dxf",
+      "lecture_s": 0.010414400021545589,
+      "seuil_iou": 0.5,
+      "par_classe": {
+        "mur": {
+          "attendus": 0,
+          "detectes": 0,
+          "correctes": 0,
+          "erronees": 0,
+          "manquees": 0,
+          "precision": null,
+          "rappel": null,
+          "f1": null
+        },
+        "poteau": {
+          "attendus": 2,
+          "detectes": 2,
+          "correctes": 2,
+          "erronees": 0,
+          "manquees": 0,
+          "precision": 1.0,
+          "rappel": 1.0,
+          "f1": 1.0
+        }
+      },
+      "total": {
+        "attendus": 2,
+        "detectes": 2,
+        "correctes": 2,
+        "erronees": 0,
+        "manquees": 0,
+        "precision": 1.0,
+        "rappel": 1.0,
+        "f1": 1.0
+      },
+      "appariements": [
+        {
+          "classe": "poteau",
+          "prediction_id": "38",
+          "verite_terrain_id": "S01-05",
+          "iou": 0.9978
+        },
+        {
+          "classe": "poteau",
+          "prediction_id": "37",
+          "verite_terrain_id": "S01-04",
+          "iou": 0.9978
+        }
+      ]
+    },
+    {
+      "mode": "masques_sans_OpenCV",
+      "fichier": "S01_traversee.dxf",
+      "lecture_s": 0.009373800014145672,
+      "seuil_iou": 0.5,
+      "par_classe": {
+        "mur": {
+          "attendus": 0,
+          "detectes": 0,
+          "correctes": 0,
+          "erronees": 0,
+          "manquees": 0,
+          "precision": null,
+          "rappel": null,
+          "f1": null
+        },
+        "poteau": {
+          "attendus": 2,
+          "detectes": 0,
+          "correctes": 0,
+          "erronees": 0,
+          "manquees": 2,
+          "precision": null,
+          "rappel": 0.0,
+          "f1": null
+        }
+      },
+      "total": {
+        "attendus": 2,
+        "detectes": 0,
+        "correctes": 0,
+        "erronees": 0,
+        "manquees": 2,
+        "precision": null,
+        "rappel": 0.0,
+        "f1": null
+      },
+      "appariements": []
+    },
+    {
+      "mode": "masques_avec_OpenCV",
+      "fichier": "S01_traversee.dxf",
+      "lecture_s": 0.03116239997325465,
+      "seuil_iou": 0.5,
+      "par_classe": {
+        "mur": {
+          "attendus": 0,
+          "detectes": 0,
+          "correctes": 0,
+          "erronees": 0,
+          "manquees": 0,
+          "precision": null,
+          "rappel": null,
+          "f1": null
+        },
+        "poteau": {
+          "attendus": 2,
+          "detectes": 2,
+          "correctes": 2,
+          "erronees": 0,
+          "manquees": 0,
+          "precision": 1.0,
+          "rappel": 1.0,
+          "f1": 1.0
+        }
+      },
+      "total": {
+        "attendus": 2,
+        "detectes": 2,
+        "correctes": 2,
+        "erronees": 0,
+        "manquees": 0,
+        "precision": 1.0,
+        "rappel": 1.0,
+        "f1": 1.0
+      },
+      "appariements": [
+        {
+          "classe": "poteau",
+          "prediction_id": "38",
+          "verite_terrain_id": "S01-05",
+          "iou": 0.9978
+        },
+        {
+          "classe": "poteau",
+          "prediction_id": "37",
+          "verite_terrain_id": "S01-04",
+          "iou": 0.9978
+        }
+      ]
+    },
+    {
+      "mode": "calques",
+      "fichier": "S02_aile_L.dxf",
+      "lecture_s": 0.008921900007408112,
+      "seuil_iou": 0.5,
+      "par_classe": {
+        "mur": {
+          "attendus": 1,
+          "detectes": 1,
+          "correctes": 1,
+          "erronees": 0,
+          "manquees": 0,
+          "precision": 1.0,
+          "rappel": 1.0,
+          "f1": 1.0
+        },
+        "poteau": {
+          "attendus": 2,
+          "detectes": 2,
+          "correctes": 2,
+          "erronees": 0,
+          "manquees": 0,
+          "precision": 1.0,
+          "rappel": 1.0,
+          "f1": 1.0
+        }
+      },
+      "total": {
+        "attendus": 3,
+        "detectes": 3,
+        "correctes": 3,
+        "erronees": 0,
+        "manquees": 0,
+        "precision": 1.0,
+        "rappel": 1.0,
+        "f1": 1.0
+      },
+      "appariements": [
+        {
+          "classe": "mur",
+          "prediction_id": "3C",
+          "verite_terrain_id": "S02-07",
+          "iou": 1.0
+        },
+        {
+          "classe": "poteau",
+          "prediction_id": "39",
+          "verite_terrain_id": "S02-05",
+          "iou": 1.0
+        },
+        {
+          "classe": "poteau",
+          "prediction_id": "3A",
+          "verite_terrain_id": "S02-06",
+          "iou": 1.0
+        }
+      ]
+    },
+    {
+      "mode": "masques_sans_OpenCV",
+      "fichier": "S02_aile_L.dxf",
+      "lecture_s": 0.00872230000095442,
+      "seuil_iou": 0.5,
+      "par_classe": {
+        "mur": {
+          "attendus": 1,
+          "detectes": 0,
+          "correctes": 0,
+          "erronees": 0,
+          "manquees": 1,
+          "precision": null,
+          "rappel": 0.0,
+          "f1": null
+        },
+        "poteau": {
+          "attendus": 2,
+          "detectes": 0,
+          "correctes": 0,
+          "erronees": 0,
+          "manquees": 2,
+          "precision": null,
+          "rappel": 0.0,
+          "f1": null
+        }
+      },
+      "total": {
+        "attendus": 3,
+        "detectes": 0,
+        "correctes": 0,
+        "erronees": 0,
+        "manquees": 3,
+        "precision": null,
+        "rappel": 0.0,
+        "f1": null
+      },
+      "appariements": []
+    },
+    {
+      "mode": "masques_avec_OpenCV",
+      "fichier": "S02_aile_L.dxf",
+      "lecture_s": 0.008341200009454042,
+      "seuil_iou": 0.5,
+      "par_classe": {
+        "mur": {
+          "attendus": 1,
+          "detectes": 1,
+          "correctes": 1,
+          "erronees": 0,
+          "manquees": 0,
+          "precision": 1.0,
+          "rappel": 1.0,
+          "f1": 1.0
+        },
+        "poteau": {
+          "attendus": 2,
+          "detectes": 2,
+          "correctes": 2,
+          "erronees": 0,
+          "manquees": 0,
+          "precision": 1.0,
+          "rappel": 1.0,
+          "f1": 1.0
+        }
+      },
+      "total": {
+        "attendus": 3,
+        "detectes": 3,
+        "correctes": 3,
+        "erronees": 0,
+        "manquees": 0,
+        "precision": 1.0,
+        "rappel": 1.0,
+        "f1": 1.0
+      },
+      "appariements": [
+        {
+          "classe": "mur",
+          "prediction_id": "3C",
+          "verite_terrain_id": "S02-07",
+          "iou": 1.0
+        },
+        {
+          "classe": "poteau",
+          "prediction_id": "39",
+          "verite_terrain_id": "S02-05",
+          "iou": 1.0
+        },
+        {
+          "classe": "poteau",
+          "prediction_id": "3A",
+          "verite_terrain_id": "S02-06",
+          "iou": 1.0
+        }
+      ]
+    },
+    {
+      "mode": "calques",
+      "fichier": "S03_trapeze.dxf",
+      "lecture_s": 0.008211999956984073,
+      "seuil_iou": 0.5,
+      "par_classe": {
+        "mur": {
+          "attendus": 1,
+          "detectes": 1,
+          "correctes": 1,
+          "erronees": 0,
+          "manquees": 0,
+          "precision": 1.0,
+          "rappel": 1.0,
+          "f1": 1.0
+        },
+        "poteau": {
+          "attendus": 1,
+          "detectes": 1,
+          "correctes": 1,
+          "erronees": 0,
+          "manquees": 0,
+          "precision": 1.0,
+          "rappel": 1.0,
+          "f1": 1.0
+        }
+      },
+      "total": {
+        "attendus": 2,
+        "detectes": 2,
+        "correctes": 2,
+        "erronees": 0,
+        "manquees": 0,
+        "precision": 1.0,
+        "rappel": 1.0,
+        "f1": 1.0
+      },
+      "appariements": [
+        {
+          "classe": "mur",
+          "prediction_id": "38",
+          "verite_terrain_id": "S03-04",
+          "iou": 1.0
+        },
+        {
+          "classe": "poteau",
+          "prediction_id": "3A",
+          "verite_terrain_id": "S03-05",
+          "iou": 0.9978
+        }
+      ]
+    },
+    {
+      "mode": "masques_sans_OpenCV",
+      "fichier": "S03_trapeze.dxf",
+      "lecture_s": 0.008582000038586557,
+      "seuil_iou": 0.5,
+      "par_classe": {
+        "mur": {
+          "attendus": 1,
+          "detectes": 0,
+          "correctes": 0,
+          "erronees": 0,
+          "manquees": 1,
+          "precision": null,
+          "rappel": 0.0,
+          "f1": null
+        },
+        "poteau": {
+          "attendus": 1,
+          "detectes": 0,
+          "correctes": 0,
+          "erronees": 0,
+          "manquees": 1,
+          "precision": null,
+          "rappel": 0.0,
+          "f1": null
+        }
+      },
+      "total": {
+        "attendus": 2,
+        "detectes": 0,
+        "correctes": 0,
+        "erronees": 0,
+        "manquees": 2,
+        "precision": null,
+        "rappel": 0.0,
+        "f1": null
+      },
+      "appariements": []
+    },
+    {
+      "mode": "masques_avec_OpenCV",
+      "fichier": "S03_trapeze.dxf",
+      "lecture_s": 0.01103200000943616,
+      "seuil_iou": 0.5,
+      "par_classe": {
+        "mur": {
+          "attendus": 1,
+          "detectes": 1,
+          "correctes": 1,
+          "erronees": 0,
+          "manquees": 0,
+          "precision": 1.0,
+          "rappel": 1.0,
+          "f1": 1.0
+        },
+        "poteau": {
+          "attendus": 1,
+          "detectes": 1,
+          "correctes": 1,
+          "erronees": 0,
+          "manquees": 0,
+          "precision": 1.0,
+          "rappel": 1.0,
+          "f1": 1.0
+        }
+      },
+      "total": {
+        "attendus": 2,
+        "detectes": 2,
+        "correctes": 2,
+        "erronees": 0,
+        "manquees": 0,
+        "precision": 1.0,
+        "rappel": 1.0,
+        "f1": 1.0
+      },
+      "appariements": [
+        {
+          "classe": "mur",
+          "prediction_id": "38",
+          "verite_terrain_id": "S03-04",
+          "iou": 1.0
+        },
+        {
+          "classe": "poteau",
+          "prediction_id": "3A",
+          "verite_terrain_id": "S03-05",
+          "iou": 0.9978
+        }
+      ]
+    },
+    {
+      "mode": "calques",
+      "fichier": "S04_cour_U.dxf",
+      "lecture_s": 0.009136400010902435,
+      "seuil_iou": 0.5,
+      "par_classe": {
+        "mur": {
+          "attendus": 0,
+          "detectes": 0,
+          "correctes": 0,
+          "erronees": 0,
+          "manquees": 0,
+          "precision": null,
+          "rappel": null,
+          "f1": null
+        },
+        "poteau": {
+          "attendus": 1,
+          "detectes": 1,
+          "correctes": 1,
+          "erronees": 0,
+          "manquees": 0,
+          "precision": 1.0,
+          "rappel": 1.0,
+          "f1": 1.0
+        }
+      },
+      "total": {
+        "attendus": 1,
+        "detectes": 1,
+        "correctes": 1,
+        "erronees": 0,
+        "manquees": 0,
+        "precision": 1.0,
+        "rappel": 1.0,
+        "f1": 1.0
+      },
+      "appariements": [
+        {
+          "classe": "poteau",
+          "prediction_id": "3E",
+          "verite_terrain_id": "S04-08",
+          "iou": 0.9978
+        }
+      ]
+    },
+    {
+      "mode": "masques_sans_OpenCV",
+      "fichier": "S04_cour_U.dxf",
+      "lecture_s": 0.008264699950814247,
+      "seuil_iou": 0.5,
+      "par_classe": {
+        "mur": {
+          "attendus": 0,
+          "detectes": 0,
+          "correctes": 0,
+          "erronees": 0,
+          "manquees": 0,
+          "precision": null,
+          "rappel": null,
+          "f1": null
+        },
+        "poteau": {
+          "attendus": 1,
+          "detectes": 0,
+          "correctes": 0,
+          "erronees": 0,
+          "manquees": 1,
+          "precision": null,
+          "rappel": 0.0,
+          "f1": null
+        }
+      },
+      "total": {
+        "attendus": 1,
+        "detectes": 0,
+        "correctes": 0,
+        "erronees": 0,
+        "manquees": 1,
+        "precision": null,
+        "rappel": 0.0,
+        "f1": null
+      },
+      "appariements": []
+    },
+    {
+      "mode": "masques_avec_OpenCV",
+      "fichier": "S04_cour_U.dxf",
+      "lecture_s": 0.00943340000230819,
+      "seuil_iou": 0.5,
+      "par_classe": {
+        "mur": {
+          "attendus": 0,
+          "detectes": 0,
+          "correctes": 0,
+          "erronees": 0,
+          "manquees": 0,
+          "precision": null,
+          "rappel": null,
+          "f1": null
+        },
+        "poteau": {
+          "attendus": 1,
+          "detectes": 1,
+          "correctes": 1,
+          "erronees": 0,
+          "manquees": 0,
+          "precision": 1.0,
+          "rappel": 1.0,
+          "f1": 1.0
+        }
+      },
+      "total": {
+        "attendus": 1,
+        "detectes": 1,
+        "correctes": 1,
+        "erronees": 0,
+        "manquees": 0,
+        "precision": 1.0,
+        "rappel": 1.0,
+        "f1": 1.0
+      },
+      "appariements": [
+        {
+          "classe": "poteau",
+          "prediction_id": "3E",
+          "verite_terrain_id": "S04-08",
+          "iou": 0.9978
+        }
+      ]
+    },
+    {
+      "mode": "calques",
+      "fichier": "S05_portails_decales.dxf",
+      "lecture_s": 0.008956599980592728,
+      "seuil_iou": 0.5,
+      "par_classe": {
+        "mur": {
+          "attendus": 1,
+          "detectes": 1,
+          "correctes": 1,
+          "erronees": 0,
+          "manquees": 0,
+          "precision": 1.0,
+          "rappel": 1.0,
+          "f1": 1.0
+        },
+        "poteau": {
+          "attendus": 1,
+          "detectes": 1,
+          "correctes": 1,
+          "erronees": 0,
+          "manquees": 0,
+          "precision": 1.0,
+          "rappel": 1.0,
+          "f1": 1.0
+        }
+      },
+      "total": {
+        "attendus": 2,
+        "detectes": 2,
+        "correctes": 2,
+        "erronees": 0,
+        "manquees": 0,
+        "precision": 1.0,
+        "rappel": 1.0,
+        "f1": 1.0
+      },
+      "appariements": [
+        {
+          "classe": "mur",
+          "prediction_id": "3A",
+          "verite_terrain_id": "S05-06",
+          "iou": 1.0
+        },
+        {
+          "classe": "poteau",
+          "prediction_id": "3C",
+          "verite_terrain_id": "S05-07",
+          "iou": 1.0
+        }
+      ]
+    },
+    {
+      "mode": "masques_sans_OpenCV",
+      "fichier": "S05_portails_decales.dxf",
+      "lecture_s": 0.008849099976941943,
+      "seuil_iou": 0.5,
+      "par_classe": {
+        "mur": {
+          "attendus": 1,
+          "detectes": 0,
+          "correctes": 0,
+          "erronees": 0,
+          "manquees": 1,
+          "precision": null,
+          "rappel": 0.0,
+          "f1": null
+        },
+        "poteau": {
+          "attendus": 1,
+          "detectes": 0,
+          "correctes": 0,
+          "erronees": 0,
+          "manquees": 1,
+          "precision": null,
+          "rappel": 0.0,
+          "f1": null
+        }
+      },
+      "total": {
+        "attendus": 2,
+        "detectes": 0,
+        "correctes": 0,
+        "erronees": 0,
+        "manquees": 2,
+        "precision": null,
+        "rappel": 0.0,
+        "f1": null
+      },
+      "appariements": []
+    },
+    {
+      "mode": "masques_avec_OpenCV",
+      "fichier": "S05_portails_decales.dxf",
+      "lecture_s": 0.008867700002156198,
+      "seuil_iou": 0.5,
+      "par_classe": {
+        "mur": {
+          "attendus": 1,
+          "detectes": 1,
+          "correctes": 1,
+          "erronees": 0,
+          "manquees": 0,
+          "precision": 1.0,
+          "rappel": 1.0,
+          "f1": 1.0
+        },
+        "poteau": {
+          "attendus": 1,
+          "detectes": 1,
+          "correctes": 1,
+          "erronees": 0,
+          "manquees": 0,
+          "precision": 1.0,
+          "rappel": 1.0,
+          "f1": 1.0
+        }
+      },
+      "total": {
+        "attendus": 2,
+        "detectes": 2,
+        "correctes": 2,
+        "erronees": 0,
+        "manquees": 0,
+        "precision": 1.0,
+        "rappel": 1.0,
+        "f1": 1.0
+      },
+      "appariements": [
+        {
+          "classe": "mur",
+          "prediction_id": "3A",
+          "verite_terrain_id": "S05-06",
+          "iou": 1.0
+        },
+        {
+          "classe": "poteau",
+          "prediction_id": "3C",
+          "verite_terrain_id": "S05-07",
+          "iou": 1.0
+        }
+      ]
+    },
+    {
+      "mode": "calques",
+      "fichier": "S06_t_decentre.dxf",
+      "lecture_s": 0.008266400021966547,
+      "seuil_iou": 0.5,
+      "par_classe": {
+        "mur": {
+          "attendus": 1,
+          "detectes": 1,
+          "correctes": 1,
+          "erronees": 0,
+          "manquees": 0,
+          "precision": 1.0,
+          "rappel": 1.0,
+          "f1": 1.0
+        },
+        "poteau": {
+          "attendus": 1,
+          "detectes": 1,
+          "correctes": 1,
+          "erronees": 0,
+          "manquees": 0,
+          "precision": 1.0,
+          "rappel": 1.0,
+          "f1": 1.0
+        }
+      },
+      "total": {
+        "attendus": 2,
+        "detectes": 2,
+        "correctes": 2,
+        "erronees": 0,
+        "manquees": 0,
+        "precision": 1.0,
+        "rappel": 1.0,
+        "f1": 1.0
+      },
+      "appariements": [
+        {
+          "classe": "mur",
+          "prediction_id": "3E",
+          "verite_terrain_id": "S06-07",
+          "iou": 1.0
+        },
+        {
+          "classe": "poteau",
+          "prediction_id": "3C",
+          "verite_terrain_id": "S06-06",
+          "iou": 0.9978
+        }
+      ]
+    },
+    {
+      "mode": "masques_sans_OpenCV",
+      "fichier": "S06_t_decentre.dxf",
+      "lecture_s": 0.00940229999832809,
+      "seuil_iou": 0.5,
+      "par_classe": {
+        "mur": {
+          "attendus": 1,
+          "detectes": 0,
+          "correctes": 0,
+          "erronees": 0,
+          "manquees": 1,
+          "precision": null,
+          "rappel": 0.0,
+          "f1": null
+        },
+        "poteau": {
+          "attendus": 1,
+          "detectes": 0,
+          "correctes": 0,
+          "erronees": 0,
+          "manquees": 1,
+          "precision": null,
+          "rappel": 0.0,
+          "f1": null
+        }
+      },
+      "total": {
+        "attendus": 2,
+        "detectes": 0,
+        "correctes": 0,
+        "erronees": 0,
+        "manquees": 2,
+        "precision": null,
+        "rappel": 0.0,
+        "f1": null
+      },
+      "appariements": []
+    },
+    {
+      "mode": "masques_avec_OpenCV",
+      "fichier": "S06_t_decentre.dxf",
+      "lecture_s": 0.010671700001694262,
+      "seuil_iou": 0.5,
+      "par_classe": {
+        "mur": {
+          "attendus": 1,
+          "detectes": 1,
+          "correctes": 1,
+          "erronees": 0,
+          "manquees": 0,
+          "precision": 1.0,
+          "rappel": 1.0,
+          "f1": 1.0
+        },
+        "poteau": {
+          "attendus": 1,
+          "detectes": 1,
+          "correctes": 1,
+          "erronees": 0,
+          "manquees": 0,
+          "precision": 1.0,
+          "rappel": 1.0,
+          "f1": 1.0
+        }
+      },
+      "total": {
+        "attendus": 2,
+        "detectes": 2,
+        "correctes": 2,
+        "erronees": 0,
+        "manquees": 0,
+        "precision": 1.0,
+        "rappel": 1.0,
+        "f1": 1.0
+      },
+      "appariements": [
+        {
+          "classe": "mur",
+          "prediction_id": "3E",
+          "verite_terrain_id": "S06-07",
+          "iou": 1.0
+        },
+        {
+          "classe": "poteau",
+          "prediction_id": "3C",
+          "verite_terrain_id": "S06-06",
+          "iou": 0.9978
+        }
+      ]
+    }
+  ],
+  "demo": {
+    "False": {
+      "seuil_iou": 0.5,
+      "par_classe": {
+        "mur": {
+          "attendus": 7,
+          "detectes": 0,
+          "correctes": 0,
+          "erronees": 0,
+          "manquees": 7,
+          "precision": null,
+          "rappel": 0.0,
+          "f1": null
+        },
+        "poteau": {
+          "attendus": 3,
+          "detectes": 0,
+          "correctes": 0,
+          "erronees": 0,
+          "manquees": 3,
+          "precision": null,
+          "rappel": 0.0,
+          "f1": null
+        },
+        "escalier": {
+          "attendus": 1,
+          "detectes": 0,
+          "correctes": 0,
+          "erronees": 0,
+          "manquees": 1,
+          "precision": null,
+          "rappel": 0.0,
+          "f1": null
+        },
+        "porte": {
+          "attendus": 1,
+          "detectes": 0,
+          "correctes": 0,
+          "erronees": 0,
+          "manquees": 1,
+          "precision": null,
+          "rappel": 0.0,
+          "f1": null
+        }
+      },
+      "total": {
+        "attendus": 12,
+        "detectes": 0,
+        "correctes": 0,
+        "erronees": 0,
+        "manquees": 12,
+        "precision": null,
+        "rappel": 0.0,
+        "f1": null
+      },
+      "appariements": []
+    },
+    "True": {
+      "seuil_iou": 0.5,
+      "par_classe": {
+        "mur": {
+          "attendus": 7,
+          "detectes": 7,
+          "correctes": 7,
+          "erronees": 0,
+          "manquees": 0,
+          "precision": 1.0,
+          "rappel": 1.0,
+          "f1": 1.0
+        },
+        "poteau": {
+          "attendus": 3,
+          "detectes": 3,
+          "correctes": 3,
+          "erronees": 0,
+          "manquees": 0,
+          "precision": 1.0,
+          "rappel": 1.0,
+          "f1": 1.0
+        },
+        "escalier": {
+          "attendus": 1,
+          "detectes": 1,
+          "correctes": 1,
+          "erronees": 0,
+          "manquees": 0,
+          "precision": 1.0,
+          "rappel": 1.0,
+          "f1": 1.0
+        },
+        "porte": {
+          "attendus": 1,
+          "detectes": 1,
+          "correctes": 1,
+          "erronees": 0,
+          "manquees": 0,
+          "precision": 1.0,
+          "rappel": 1.0,
+          "f1": 1.0
+        }
+      },
+      "total": {
+        "attendus": 12,
+        "detectes": 12,
+        "correctes": 12,
+        "erronees": 0,
+        "manquees": 0,
+        "precision": 1.0,
+        "rappel": 1.0,
+        "f1": 1.0
+      },
+      "appariements": [
+        {
+          "classe": "mur",
+          "prediction_id": "PRED_06",
+          "verite_terrain_id": "GT_01",
+          "iou": 1.0
+        },
+        {
+          "classe": "mur",
+          "prediction_id": "PRED_07",
+          "verite_terrain_id": "GT_02",
+          "iou": 1.0
+        },
+        {
+          "classe": "mur",
+          "prediction_id": "PRED_08",
+          "verite_terrain_id": "GT_03",
+          "iou": 1.0
+        },
+        {
+          "classe": "mur",
+          "prediction_id": "PRED_09",
+          "verite_terrain_id": "GT_04",
+          "iou": 1.0
+        },
+        {
+          "classe": "mur",
+          "prediction_id": "PRED_10",
+          "verite_terrain_id": "GT_05",
+          "iou": 1.0
+        },
+        {
+          "classe": "mur",
+          "prediction_id": "PRED_11",
+          "verite_terrain_id": "GT_06",
+          "iou": 1.0
+        },
+        {
+          "classe": "mur",
+          "prediction_id": "PRED_12",
+          "verite_terrain_id": "GT_07",
+          "iou": 1.0
+        },
+        {
+          "classe": "poteau",
+          "prediction_id": "PRED_15",
+          "verite_terrain_id": "GT_10",
+          "iou": 1.0
+        },
+        {
+          "classe": "poteau",
+          "prediction_id": "PRED_13",
+          "verite_terrain_id": "GT_08",
+          "iou": 0.9975
+        },
+        {
+          "classe": "poteau",
+          "prediction_id": "PRED_14",
+          "verite_terrain_id": "GT_09",
+          "iou": 0.9975
+        },
+        {
+          "classe": "escalier",
+          "prediction_id": "PRED_16",
+          "verite_terrain_id": "GT_11",
+          "iou": 1.0
+        },
+        {
+          "classe": "porte",
+          "prediction_id": "PRED_17",
+          "verite_terrain_id": "GT_12",
+          "iou": 0.9978
+        }
+      ]
+    }
+  }
+}
