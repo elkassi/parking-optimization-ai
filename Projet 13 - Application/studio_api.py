@@ -17,6 +17,14 @@ from shapely.geometry import mapping
 
 from parking import catalog, history, tracking_details
 from parking.api_access import include_api
+from parking.model_info import (
+    PRESENCE_WARNING,
+    SYNTHETIC_WARNING,
+    VERSION,
+    inspect_classifier_binary,
+    read_model_info,
+    read_model_limits,
+)
 from parking.assistant import parse_request
 from parking.cad import MAX_FILE_BYTES, inspect_layers, load_plan, physical_obstacles
 from parking.dvc_status import dataset_status
@@ -295,6 +303,35 @@ class Command(BaseModel):
 def assistant(command: Command):
     request = parse_request(command.text, command.pmr)
     return dict(asdict(request), action=request.kind)
+
+
+@studio_router.get("/about")
+def about():
+    """Version de l'application et fiche du modèle (sa présence ne prouve pas son usage)."""
+    try:
+        return {"version": VERSION, "fiche": read_model_info(), "erreur": None}
+    except ValueError as error:
+        return {"version": VERSION, "fiche": None, "erreur": str(error)}
+
+
+@studio_router.get("/model-card")
+def model_card():
+    """État complet de l'application, de la fiche JSON, du binaire et des limites documentées."""
+    try:
+        fiche = read_model_info()
+        erreur = None
+    except ValueError as error:
+        fiche = None
+        erreur = str(error)
+    return {
+        "version_application": VERSION,
+        "fiche": fiche,
+        "erreur": erreur,
+        "classifieur": inspect_classifier_binary(fiche),
+        "limites_documentees": read_model_limits(),
+        "avertissement_synthetique": SYNTHETIC_WARNING,
+        "avertissement_presence": PRESENCE_WARNING,
+    }
 
 
 @studio_router.get("/data")

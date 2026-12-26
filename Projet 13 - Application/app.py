@@ -11,6 +11,7 @@ from parking.cad import CLASSES, classify, inspect_layers, load_plan
 from parking.dashboard import render as render_dashboard
 from parking.detection_view import render as render_detection
 from parking.exports import VALIDATION, pdf_export, results_zip, road_summary
+from parking.frontend import VERSION, render_home, render_selection
 from parking.history import HistoryError, save_analysis, start_generation
 from parking.history_ui import show_admin, show_history
 from parking.models import PlanError, Settings
@@ -153,6 +154,7 @@ def show_error(error):
 
 def forget_exports():
     for key in ("export_token", "bundle", "selection_token", "selection_bundle", "selection_pdf",
+                "choice_token", "choice_zip", "choice_pdf",
                 "dashboard_token", "dashboard_bundle"):
         state.pop(key, None)
 
@@ -285,6 +287,7 @@ with st.sidebar:
     run = st.button("Générer les variantes", type="primary", width="stretch")
     save_slot = st.container()
     st.caption("Étude préliminaire sur un niveau 2D. " + VALIDATION)
+    st.caption(f"Version {VERSION}")
 
 with st.container(key="entete", horizontal=True, horizontal_alignment="distribute", vertical_alignment="center"):
     st.title("Étude de parking", width="content", anchor=False)
@@ -362,9 +365,11 @@ by_profile = {item.profile: item for item in analysis.layouts}
 if state.get("profile") not in by_profile:
     state.profile = next(iter(by_profile))
 
-main, compare, dashboard, detection, downloads_tab = st.tabs(
-    ["Implantations", "Comparaison", "Tableau de bord", "Lecture du plan", "Exports"],
-    key="section", on_change="rerun")
+home, main, compare, dashboard, detection, downloads_tab = st.tabs(
+    ["Accueil", "Implantations", "Comparaison", "Tableau de bord", "Lecture du plan", "Exports"],
+    key="section", default="Implantations", on_change="rerun")
+with home:
+    render_home()
 with main:
     active = st.segmented_control("Objectif de la variante", list(by_profile), key="profile",
                                   format_func=lambda code: by_profile[code].title,
@@ -527,8 +532,8 @@ with downloads_tab:
     st.caption("Le PDF, les indicateurs JSON et un DXF par variante.")
     st.download_button(f"DXF de la variante affichée ({layout.profile})", dxf_bytes, f"{layout.id}.dxf",
                        mime="application/dxf", key="dxf_from_exports", on_click="ignore")
-    st.info("Pour exporter seulement les meilleures variantes, demandez à l’assistant de les comparer, "
-            "puis utilisez les boutons de l’onglet « Comparaison ».")
+    st.subheader("Exporter une sélection")
+    render_selection(analysis, token)
     st.caption(VALIDATION)
 
 with dashboard:

@@ -5,6 +5,8 @@ import { catalogView } from './catalog.js';
 import { renderVisionDetails } from './vision-details.js';
 import { Viewer, preview } from './map.js';
 import { fillStudyTracking, fillSummary } from './tracking-details.js';
+import { refreshVersionBadge, renderModelCardSection, showHelp, showModel } from './about.js';
+import { mountSlot } from './extensions.js';
 import {
   createIcons,
   Pentagon,
@@ -192,6 +194,10 @@ let upload,
   mode = 'design',
   dim = 3,
   rankLimit = 0,
+  compareProfiles = [],
+  compareAngles = [],
+  compareCustomized = false,
+  assistantHistory = [],
   tracked,
   viewer,
   waiting,
@@ -321,6 +327,9 @@ function apply(data, src, state, prefer) {
   tracked = state === 'history' ? data : data.tracking || {};
   settings = withDefaults(structuredClone(data.parametres));
   rankLimit = 0;
+  compareProfiles = (data.variantes || []).map((l) => l.profil);
+  compareAngles = (data.essais_angles || []).map((a) => a.angle_deg);
+  compareCustomized = false;
   selected = data.variantes.find((l) => l.profil === prefer)?.profil || data.variantes[0]?.profil;
   const title = src.name || data.plan.fichier;
   $('#project').innerHTML = ic('folder-open') + '<span>' + html(title) + '</span>' + ic('chevron-down');
@@ -452,6 +461,26 @@ function toggle(k, t, values = settings) {
     '></label>'
   );
 }
+function freeSpaceSection() {
+  const l = active();
+  if (!l) return '';
+  const totalFree = l.indicateurs?.surface_libre_m2;
+  const diag = l.diagnostic_surface_libre_m2;
+  const entries = diag && typeof diag === 'object' ? Object.entries(diag) : [];
+  return (
+    '<section><h3>' +
+    ic('land-plot') +
+    'Surface libre · ' +
+    html(l.profil) +
+    '</h3>' +
+    '<div class="free-causes">' +
+    row('Total disponible restant', totalFree != null ? fmt(totalFree, 2) + ' m²' : '—') +
+    (entries.length
+      ? entries.map(([cause, area]) => row(cause, fmt(area, 2) + ' m²')).join('')
+      : '<small>Détail par cause non disponible dans cette archive.</small>') +
+    '</div></section>'
+  );
+}
 function panel() {
   const file = study.plan.fichier;
   $('#params').innerHTML =
@@ -500,6 +529,9 @@ function panel() {
     toggle('multi_aisle', 'Allées multiples') +
     (settings.adaptive_access ? '<small>Accès adaptatif actif</small>' : '') +
     '</section></fieldset>' +
+    '<div id="free-diag-host">' +
+    freeSpaceSection() +
+    '</div>' +
     '<button class="advanced" data-action="advanced">' +
     ic('sliders-horizontal') +
     'Réglages avancés' +
@@ -659,6 +691,7 @@ function renderPlan() {
         )
         .join('');
   all('.mini').forEach((canvas, i) => preview(canvas, study, study.variantes[i]));
+  if ($('#free-diag-host')) $('#free-diag-host').innerHTML = freeSpaceSection();
   icons();
 }
 function choose(p) {
@@ -842,132 +875,274 @@ function ranked() {
     : arr;
 }
 function comparison() {
-  const list = ranked();
+  const allVariants = study.variantes || [];
+  const tested = study.essais_angles || [];
+  const baseList = ranked();
+  const list = baseList.filter((l) => compareProfiles.includes(l.profil));
+  const filteredAngles = tested.filter((a) => compareAngles.includes(a.angle_deg));
+
   $('#report').innerHTML = heading(
     'Comparaison des variantes',
     study.plan.fichier + (rankLimit ? ' · Classement par score global' : ''),
   );
-  if (!list.length) {
+  if (!allVariants.length && !tested.length) {
     $('#report').innerHTML +=
       '<p>Générez des variantes pour les comparer.</p>' +
-      (study.token || study.analyse_id ? '<div id="ortools-benchmarks"></div>' : '');
+      (study.token || study.analyse_id
+        ? '<div id="ortools-benchmarks" data-parkform-slot="benchmarks"></div>'
+        : '');
     if (study.token || study.analyse_id) {
       renderBenchmarks($('#ortools-benchmarks'), study, { apiBase: api, onIcons: icons });
     }
     return;
   }
+
+  const profileFilterHtml = allVariants.length
+    ? '<div class="filter-group"><div class="filter-head"><strong>Profils à comparer</strong>' +
+      (compareProfiles.length < allVariants.length
+        ? '<button class="under" data-action="all-profiles">Tous les profils</button>'
+        : '<small>' + compareProfiles.length + ' / ' + allVariants.length + '</small>') +
+      '</div><div class="chips" role="group" aria-label="Profils à comparer">' +
+      allVariants
+        .map(
+          ({ profil: p }) =>
+            '<button class="chip" data-action="toggle-profile" data-value="' +
+            html(p) +
+            '" aria-pressed="' +
+            compareProfiles.includes(p) +
+            '">' +
+            html(p + ' · ' + titles[p]) +
+            '</button>',
+        )
+        .join('') +
+      '</div></div>'
+    : '';
+
+  const angleFilterHtml = tested.length
+    ? '<div class="filter-group"><div class="filter-head"><strong>Angles testés à afficher</strong>' +
+      (compareAngles.length < tested.length
+        ? '<button class="under" data-action="all-angles">Tous les angles</button>'
+        : '<small>Sans relancer le solveur</small>') +
+      '</div><div class="chips" role="group" aria-label="Angles testés à afficher">' +
+      tested
+        .map(
+          (a) =>
+            '<button class="chip" data-action="toggle-angle" data-value="' +
+            html(a.angle_deg) +
+            '" aria-pressed="' +
+            compareAngles.includes(a.angle_deg) +
+            '">' +
+            html(a.angle_deg + '°') +
+            '</button>',
+        )
+        .join('') +
+      '</div></div>'
+    : '';
+
+  const filtersBar =
+    profileFilterHtml || angleFilterHtml
+      ? '<div class="filter-bar">' + profileFilterHtml + angleFilterHtml + '</div>'
+      : '';
+
+  const getMetric = (m, k) => {
+    if (!m) return null;
+    if (k === 'standard' && m.standard == null && m.total != null && m.pmr != null) {
+      return m.total - m.pmr;
+    }
+    return m[k] ?? null;
+  };
+
   const indicators = [
     ['Places', 'total', 1],
+    ['Places standard', 'standard', 1],
     ['Dont PMR', 'pmr'],
     ['Angle', 'angle_deg', 0, '°'],
     ['Allées', 'nb_allees'],
     ['Longueur des voies', 'voie_m', 0, ' m'],
+    ['Virages', 'virages', -1],
+    ['Recul minimal', 'recul_m', 1, ' m'],
+    ['Dégagement minimal', 'degagement_min_m', 0, ' m'],
     ['Trajet PMR moyen', 'marche_pmr_m', -1, ' m'],
     ['Surface libre', 'surface_libre_m2', 0, ' m²'],
     ['Surface par place', 'm2_par_place', -1, ' m²'],
-    ['Dégagement minimal', 'degagement_min_m', 0, ' m'],
     ['Circulation', 'circulation_sur_100', 1, ' / 100'],
     ['Score global', 'score_sur_100', 1, ' / 100'],
   ];
-  const cards = list
-    .map(
-      ({ profil: p, indicateurs: m }) =>
-        '<button class="variant" data-action="select" data-value="' +
-        p +
-        '"><strong><span class="letter">' +
-        p +
-        '</span>' +
-        titles[p] +
-        ic('arrow-up-right') +
-        '</strong><canvas width="520" height="260"></canvas><strong>' +
-        fmt(m.total) +
-        ' places<small>' +
-        fmt(m.score_sur_100) +
-        ' / 100</small></strong></button>',
-    )
-    .join('');
-  const table = indicators
-    .map(([t, k, best, u = '']) => {
-      const vals = list.map((l) => l.indicateurs[k]);
-      const win =
-        best && new Set(vals).size > 1
-          ? Math.max(...vals.filter((v) => v != null).map((v) => best * v))
-          : NaN;
-      return (
-        '<tr><th>' +
-        t +
-        '</th>' +
-        vals
+
+  let variantsBody = '';
+  if (!allVariants.length) {
+    variantsBody =
+      '<section class="block"><p>Aucune variante réalisable n’a été trouvée pour ce plan avec ces paramètres. Consultez les observations dans Analyse.</p></section>';
+  } else if (!list.length) {
+    variantsBody =
+      '<section class="block"><p>Sélectionnez au moins un profil A à D ci-dessus pour afficher les cartes, les graphiques et le tableau comparatif.</p></section>';
+  } else {
+    const cards = list
+      .map(
+        ({ profil: p, indicateurs: m }) =>
+          '<button class="variant" data-action="select" data-value="' +
+          p +
+          '"><strong><span class="letter">' +
+          p +
+          '</span>' +
+          titles[p] +
+          ic('arrow-up-right') +
+          '</strong><canvas width="520" height="260"></canvas><strong>' +
+          fmt(m.total) +
+          ' places<small>' +
+          fmt(m.score_sur_100) +
+          ' / 100</small></strong></button>',
+      )
+      .join('');
+
+    const chartDefs = [
+      ['Capacité (places)', 'total', '', null, 0],
+      ['Places PMR', 'pmr', '', null, 0],
+      ['Score global (/ 100)', 'score_sur_100', '', 100, 2],
+      ['Circulation (/ 100)', 'circulation_sur_100', '', 100, 2],
+      ['Trajet PMR moyen (m)', 'marche_pmr_m', ' m', null, 2],
+      ['Surface libre (m²)', 'surface_libre_m2', ' m²', null, 2],
+    ];
+    if (allVariants.some((v) => (v.indicateurs?.nb_allees || 1) > 1)) {
+      chartDefs.push(
+        ['Nombre d’allées', 'nb_allees', '', null, 0],
+        ['Longueur totale des axes (m)', 'voie_m', ' m', null, 2],
+      );
+    }
+
+    const chartsHtml =
+      '<div class="charts-grid">' +
+      chartDefs
+        .map(([chartTitle, key, unit, fixedMax, digits]) => {
+          const nums = list
+            .map((l) => getMetric(l.indicateurs, key))
+            .filter((v) => typeof v === 'number' && !Number.isNaN(v));
+          const maxVal = fixedMax || Math.max(1e-6, ...nums, 0);
+          const bars = list
+            .map((l) => {
+              const val = getMetric(l.indicateurs, key);
+              const pct = val == null ? 0 : Math.max(0, Math.min(100, (100 * val) / maxVal));
+              return (
+                '<div class="bar"><b>' +
+                html(l.profil + ' · ' + titles[l.profil]) +
+                '</b><div><div style="width:' +
+                pct.toFixed(2) +
+                '%"></div></div><b>' +
+                (val == null ? '—' : fmt(val, digits) + unit) +
+                '</b></div>'
+              );
+            })
+            .join('');
+          return (
+            '<section class="block metric-chart" data-chart="' +
+            html(key) +
+            '"><h3>' +
+            ic('chart-no-axes-column') +
+            html(chartTitle) +
+            '</h3>' +
+            bars +
+            '</section>'
+          );
+        })
+        .join('') +
+      '</div>';
+
+    const table = indicators
+      .map(([t, k, best, u = '']) => {
+        const vals = list.map((l) => getMetric(l.indicateurs, k));
+        const win =
+          best && new Set(vals).size > 1
+            ? Math.max(...vals.filter((v) => v != null).map((v) => best * v))
+            : NaN;
+        return (
+          '<tr><th>' +
+          t +
+          '</th>' +
+          vals
+            .map(
+              (v) =>
+                '<td class="' +
+                (v != null && best * v === win ? 'win' : '') +
+                '">' +
+                (v == null ? '—' : fmt(v, 2) + u) +
+                '</td>',
+            )
+            .join('') +
+          '</tr>'
+        );
+      })
+      .join('');
+
+    const A = list.find((l) => l.profil === 'A')?.indicateurs,
+      B = list.find((l) => l.profil === 'B')?.indicateurs;
+    let summary = '';
+    if (A && B) {
+      const delta = B.total - A.total,
+        points = B.circulation_sur_100 - A.circulation_sur_100;
+      const sign = (v) => (v > 0 ? '+' : '') + fmt(v, 2);
+      summary =
+        '<div class="diff">' +
+        ic('route') +
+        '<span><b>Circulation (B) par rapport à Capacité (A)</b></span><span>' +
+        sign(delta) +
+        ' place' +
+        (Math.abs(delta) === 1 ? '' : 's') +
+        '</span><span>' +
+        sign(points) +
+        ' pt' +
+        (Math.abs(points) === 1 ? '' : 's') +
+        ' de circulation</span><span>' +
+        sign(B.surface_libre_m2 - A.surface_libre_m2) +
+        ' m² libres</span></div>';
+    }
+
+    variantsBody =
+      '<div class="comparison">' +
+      cards +
+      '</div>' +
+      summary +
+      chartsHtml +
+      '<section class="block"><h3>Indicateurs par variante</h3><div class="tablewrap"><table><thead><tr><th>Indicateur</th>' +
+      list.map((l) => '<th>' + l.profil + ' · ' + titles[l.profil] + '</th>').join('') +
+      '</tr></thead><tbody>' +
+      table +
+      '</tbody></table></div></section>';
+  }
+
+  const maxAngleCap = Math.max(1, ...tested.map((a) => a.meilleure_capacite || 0));
+  const angleBarsHtml = !tested.length
+    ? '<p>Aucun essai par angle enregistré dans cette étude.</p>'
+    : !filteredAngles.length
+      ? '<p>Sélectionnez au moins un angle ci-dessus pour afficher les capacités testées.</p>'
+      : filteredAngles
           .map(
-            (v) =>
-              '<td class="' +
-              (v != null && best * v === win ? 'win' : '') +
-              '">' +
-              (v == null ? '—' : fmt(v, 2) + u) +
-              '</td>',
+            (a) =>
+              '<div class="bar"><b>' +
+              html(a.angle_deg) +
+              '°</b><div><div style="width:' +
+              (100 * (a.meilleure_capacite || 0)) / maxAngleCap +
+              '%"></div></div><b>' +
+              (a.meilleure_capacite || '—') +
+              '</b></div><small>' +
+              html(a.statut) +
+              ' · ' +
+              fmt(a.voies_testees) +
+              ' voies testées</small>',
           )
           .join('') +
-        '</tr>'
-      );
-    })
-    .join('');
-  const A = list.find((l) => l.profil === 'A')?.indicateurs,
-    B = list.find((l) => l.profil === 'B')?.indicateurs;
-  let summary = '';
-  if (A && B) {
-    const delta = B.total - A.total,
-      points = B.circulation_sur_100 - A.circulation_sur_100;
-    const sign = (v) => (v > 0 ? '+' : '') + fmt(v, 2);
-    summary =
-      '<div class="diff">' +
-      ic('route') +
-      '<span><b>Circulation (B) par rapport à Capacité (A)</b></span><span>' +
-      sign(delta) +
-      ' place' +
-      (Math.abs(delta) === 1 ? '' : 's') +
-      '</span><span>' +
-      sign(points) +
-      ' pt' +
-      (Math.abs(points) === 1 ? '' : 's') +
-      ' de circulation</span><span>' +
-      sign(B.surface_libre_m2 - A.surface_libre_m2) +
-      ' m² libres</span></div>';
-  }
-  const tested = study.essais_angles || [],
-    max = Math.max(1, ...tested.map((a) => a.meilleure_capacite || 0));
+        '<p>Nombre maximal de places trouvé par angle.</p>';
+
   $('#report').innerHTML +=
     (rankLimit
-      ? '<button class="under" data-action="mode" data-value="compare">Toutes les variantes</button>'
+      ? '<button class="under" data-action="mode" data-value="compare">Toutes les variantes du classement</button>'
       : '') +
-    '<div class="comparison">' +
-    cards +
-    '</div>' +
-    summary +
-    '<section class="block"><h3>Indicateurs par variante</h3><div class="tablewrap"><table><thead><tr><th>Indicateur</th>' +
-    list.map((l) => '<th>' + l.profil + ' · ' + titles[l.profil] + '</th>').join('') +
-    '</tr></thead><tbody>' +
-    table +
-    '</tbody></table></div></section>' +
+    filtersBar +
+    variantsBody +
     '<div class="two"><section class="block"><h3>' +
     ic('chart-no-axes-column') +
     'Capacité par angle</h3>' +
-    tested
-      .map(
-        (a) =>
-          '<div class="bar"><b>' +
-          html(a.angle_deg) +
-          '°</b><div><div style="width:' +
-          (100 * (a.meilleure_capacite || 0)) / max +
-          '%"></div></div><b>' +
-          (a.meilleure_capacite || '—') +
-          '</b></div><small>' +
-          html(a.statut) +
-          ' · ' +
-          fmt(a.voies_testees) +
-          ' voies testées</small>',
-      )
-      .join('') +
-    '<p>Nombre maximal de places trouvé par angle.</p></section>' +
+    angleBarsHtml +
+    '</section>' +
     '<section class="block"><h3>Calcul du score global</h3>' +
     Object.entries(study.notation?.poids_normalises || {})
       .map(([k, v]) =>
@@ -988,7 +1163,7 @@ function comparison() {
       .map((v) => '<p>' + html(v) + '</p>')
       .join('') +
     '</details></section></div>' +
-    '<div id="ortools-benchmarks"></div>';
+    '<div id="ortools-benchmarks" data-parkform-slot="benchmarks"></div>';
   all('.variant canvas').forEach((c, i) => preview(c, study, list[i], true));
   renderBenchmarks($('#ortools-benchmarks'), study, { apiBase: api, onIcons: icons });
 }
@@ -1137,7 +1312,9 @@ function analysis() {
         ic('settings-2') +
         '</button></div>') +
     '</section></div>' +
+    '<div id="vision-origin-slot" data-parkform-slot="vision-details"></div>' +
     (accessBlock ? accessBlock : '') +
+    '<section class="block" id="model-card-section"><h3>Fiche du modèle · Reconnaissance des formes</h3><p>Chargement des informations du modèle…</p></section>' +
     '<div class="two"><section class="block"><h3>' +
     ic('triangle-alert') +
     'Points à vérifier</h3>' +
@@ -1156,11 +1333,10 @@ function analysis() {
     row('Analyse SQLite', tracked.analyse_id || 'Non enregistrée') +
     row('Génération', tracked.generation_id) +
     row('Suivi MLflow', tracked.run_id || tracked.suivi_mlflow || '—') +
-    '<div id="tracking-details"></div>' +
-    '<button class="outline" data-action="history" data-value="data">Données et versions ' +
+    '<div id="tracking-details" data-parkform-slot="tracking-analysis"></div>' +
+    '<div class="flow"><button class="outline" data-action="history" data-value="data">Données et versions ' +
     ic('arrow-right') +
-    '</button></section></div>' +
-    '<div id="vision-details-slot"></div>';
+    '</button><button class="outline" data-action="model">Fiche du modèle</button></div></section></div>';
   const visionItems =
     study.features ||
     (study.plan?.objets || []).map((o) => ({
@@ -1181,10 +1357,11 @@ function analysis() {
           confidence: h.confiance ?? null,
         }))
       : visionItems;
-  renderVisionDetails($('#vision-details-slot'), fallbackItems, {
+  renderVisionDetails($('#vision-origin-slot'), fallbackItems, {
     stats: study.plan?.vision_stats || null,
   });
   drawAnalysis(true);
+  renderModelCardSection($('#model-card-section'), study);
   fillStudyTracking($('#tracking-details'), api, tracked.analyse_id);
 }
 function drawAnalysis(show) {
@@ -1206,7 +1383,10 @@ async function history(tab) {
   const body = dialog.querySelector('.modalBody');
   const page = await request(api + 'catalog?' + params);
   if (!dialog.open || !body.isConnected) return;
-  const trackingSlot = section === 'versions' ? '<div id="tracking-summary"></div>' : '';
+  const trackingSlot =
+    section === 'versions'
+      ? '<div id="tracking-summary" data-parkform-slot="tracking-data"></div>'
+      : '';
   modal(
     'Historique et données',
     catalogView(page, { html, fmt, row, ic, runId: tracked?.run_id }) + trackingSlot,
@@ -1214,11 +1394,23 @@ async function history(tab) {
   );
   if (section === 'versions') fillSummary($('#tracking-summary'), api);
 }
+function defaultExportProfiles() {
+  if (rankLimit) {
+    return ranked()
+      .filter((l) => compareProfiles.includes(l.profil))
+      .map((l) => l.profil);
+  }
+  if (mode === 'compare' || compareCustomized) {
+    return [...compareProfiles];
+  }
+  return selected ? [selected] : [];
+}
 function exportsModal() {
   if (kind === 'history') {
     download(new Blob([JSON.stringify(study, null, 2)], { type: 'application/json' }), 'etude.json');
     return;
   }
+  const preselected = new Set(defaultExportProfiles());
   const formats = [
     ['pdf', 'file-text', 'Rapport PDF'],
     ['dxf', 'file-box', 'Plan DXF'],
@@ -1234,7 +1426,7 @@ function exportsModal() {
             '<label class="check"><input class="included" type="checkbox" value="' +
             p +
             '" ' +
-            ((rankLimit ? ranked().some((l) => l.profil === p) : p === selected) ? 'checked' : '') +
+            (preselected.has(p) ? 'checked' : '') +
             '>' +
             p +
             ' · ' +
@@ -1256,7 +1448,7 @@ function exportsModal() {
             '</button>',
         )
         .join('') +
-      '</div><p>Pour plusieurs plans DXF, choisissez le dossier ZIP. Il inclut aussi le rapport PDF et les indicateurs.</p><small>' +
+      '</div><p>Pour plusieurs plans DXF, choisissez le dossier ZIP. Il inclut aussi le rapport PDF (« Rapport - Projet 13.pdf ») et les indicateurs.</p><small>' +
       html(study.validation) +
       '</small>',
   );
@@ -1282,6 +1474,26 @@ async function exportFile(format) {
     download(blob, 'Parkform-' + ps.join('-') + '.' + format);
   });
 }
+function assistantHistoryHtml() {
+  if (!assistantHistory.length) return '';
+  return (
+    '<div class="chat-history"><div class="row"><strong>Historique de la session (' +
+    assistantHistory.length +
+    ')</strong><button class="under" data-action="clear-chat">Effacer</button></div>' +
+    [...assistantHistory]
+      .reverse()
+      .map(
+        (item) =>
+          '<div class="chat-entry"><b>« ' +
+          html(item.text) +
+          ' »</b><span>' +
+          html(item.reply) +
+          '</span></div>',
+      )
+      .join('') +
+    '</div>'
+  );
+}
 function assistant() {
   const prompts = [
     'Maximiser le nombre de places',
@@ -1305,34 +1517,51 @@ function assistant() {
         .join('') +
       '<form id="command"><input maxlength="300" placeholder="Ex. Ajouter 2 places PMR" aria-label="Votre demande" required><button class="primary" aria-label="Envoyer">' +
       ic('send') +
-      '</button></form><p id="reply" role="status"></p>',
+      '</button></form><p id="reply" role="status"></p>' +
+      '<div id="chat-history-host">' +
+      assistantHistoryHtml() +
+      '</div>',
   );
   $('#command').onsubmit = (e) => {
     e.preventDefault();
     command($('#command input').value).catch(failure);
   };
 }
+function recordAssistantHistory(text, reply, actionType) {
+  assistantHistory = [...assistantHistory, { text, reply, action: actionType }].slice(-12);
+  if ($('#chat-history-host')) $('#chat-history-host').innerHTML = assistantHistoryHtml();
+}
 async function command(text) {
+  const trimmed = String(text || '').trim();
+  if (!trimmed) return;
   const r = await request(api + 'assistant', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ text, pmr: settings.min_pmr }),
+    body: JSON.stringify({ text: trimmed, pmr: settings.min_pmr }),
   });
   if (!$('#reply')) return;
   if (r.action === 'invalid' || r.action === 'help') {
+    recordAssistantHistory(trimmed, r.message, r.action);
     $('#reply').textContent = r.message;
     return;
   }
+  let replySummary = r.message;
+  if (r.action === 'pmr' && kind === 'history') {
+    replySummary = 'Ouvrez un plan modifiable pour changer le minimum PMR.';
+  } else if (r.action === 'pmr') {
+    replySummary = r.message + ' Lancez la génération pour l’appliquer.';
+  }
+  recordAssistantHistory(trimmed, replySummary, r.action);
   dialog.close();
   if (r.action === 'compare') switchMode('compare', r.limit || 4);
   if (r.action === 'select') return choose(r.profile);
   if (r.action === 'pmr') {
-    if (kind === 'history') return toast('Ouvrez un plan modifiable pour changer le minimum PMR.');
+    if (kind === 'history') return toast(replySummary);
     setSetting('min_pmr', r.minimum);
     panel();
     switchMode('design');
     if (matchMedia('(max-width: 760px)').matches) document.body.classList.add('show-settings');
-    return toast(r.message + ' Lancez la génération pour l’appliquer.');
+    return toast(replySummary);
   }
   toast(r.message);
 }
@@ -1465,6 +1694,47 @@ async function action(a, v, button) {
     case 'stop':
       waiting?.abort();
       break;
+    case 'help':
+      await showHelp(modal);
+      break;
+    case 'model':
+      await showModel(modal, study);
+      break;
+    case 'toggle-profile': {
+      const order = (study.variantes || []).map((l) => l.profil);
+      const has = compareProfiles.includes(v);
+      const next = has ? compareProfiles.filter((p) => p !== v) : [...compareProfiles, v];
+      compareProfiles = order.filter((p) => next.includes(p));
+      compareCustomized = compareProfiles.length !== order.length;
+      comparison();
+      icons();
+      break;
+    }
+    case 'all-profiles':
+      compareProfiles = (study.variantes || []).map((l) => l.profil);
+      compareCustomized = false;
+      comparison();
+      icons();
+      break;
+    case 'toggle-angle': {
+      const deg = Number(v);
+      const order = (study.essais_angles || []).map((a) => a.angle_deg);
+      const has = compareAngles.includes(deg);
+      const next = has ? compareAngles.filter((a) => a !== deg) : [...compareAngles, deg];
+      compareAngles = order.filter((a) => next.includes(a));
+      comparison();
+      icons();
+      break;
+    }
+    case 'all-angles':
+      compareAngles = (study.essais_angles || []).map((a) => a.angle_deg);
+      comparison();
+      icons();
+      break;
+    case 'clear-chat':
+      assistantHistory = [];
+      if ($('#chat-history-host')) $('#chat-history-host').innerHTML = '';
+      break;
   }
 }
 document.addEventListener('click', (e) => {
@@ -1521,6 +1791,7 @@ dialog.ondrop = (e) => {
 };
 async function init() {
   icons();
+  refreshVersionBadge('#app-version');
   viewer = new Viewer($('#drawing'), (yaw, scale) => {
     $('#compass').style.transform = 'rotate(' + yaw + 'rad)';
     const dist =
