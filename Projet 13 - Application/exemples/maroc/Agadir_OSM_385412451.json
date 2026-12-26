@@ -1,0 +1,114 @@
+{
+  "attribution": "© les contributeurs d’OpenStreetMap",
+  "droits": "https://www.openstreetmap.org/copyright",
+  "licence": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "source": "https://api.openstreetmap.org/api/0.6/way/385412451/full.json",
+  "objet": "https://www.openstreetmap.org/way/385412451",
+  "date_collecte": "2026-12-25",
+  "adaptation": "Extrait limité au polygone et à ses nœuds, sans métadonnées de compte. Coordonnées WGS 84.",
+  "elements": [
+    {
+      "type": "node",
+      "id": 3887582933,
+      "lat": 30.4271407,
+      "lon": -9.5455642,
+      "timestamp": "2026-05-29T20:21:10Z",
+      "version": 3
+    },
+    {
+      "type": "node",
+      "id": 3887582934,
+      "lat": 30.4269996,
+      "lon": -9.5447996,
+      "timestamp": "2026-05-29T20:21:10Z",
+      "version": 3
+    },
+    {
+      "type": "node",
+      "id": 3887582935,
+      "lat": 30.4275871,
+      "lon": -9.5447094,
+      "timestamp": "2026-05-29T20:21:10Z",
+      "version": 3
+    },
+    {
+      "type": "node",
+      "id": 3887973130,
+      "lat": 30.4276703,
+      "lon": -9.545414,
+      "timestamp": "2026-05-29T20:21:10Z",
+      "version": 3
+    },
+    {
+      "type": "node",
+      "id": 3887973132,
+      "lat": 30.4275891,
+      "lon": -9.5447383,
+      "timestamp": "2026-05-29T20:21:10Z",
+      "version": 3
+    },
+    {
+      "type": "node",
+      "id": 3888050062,
+      "lat": 30.427665,
+      "lon": -9.5453736,
+      "timestamp": "2026-05-29T20:21:10Z",
+      "version": 2
+    },
+    {
+      "type": "node",
+      "id": 3888050064,
+      "lat": 30.4276772,
+      "lon": -9.5454708,
+      "timestamp": "2025-10-22T18:13:14Z",
+      "version": 2
+    },
+    {
+      "type": "node",
+      "id": 3888181478,
+      "lat": 30.4275976,
+      "lon": -9.5448036,
+      "timestamp": "2015-12-12T05:46:54Z",
+      "version": 2
+    },
+    {
+      "type": "node",
+      "id": 3888645164,
+      "lat": 30.4270549,
+      "lon": -9.5447957,
+      "timestamp": "2026-05-29T20:21:10Z",
+      "version": 2
+    },
+    {
+      "type": "node",
+      "id": 13250445648,
+      "lat": 30.4270834,
+      "lon": -9.545463,
+      "timestamp": "2026-05-29T20:21:10Z",
+      "version": 2
+    },
+    {
+      "type": "way",
+      "id": 385412451,
+      "timestamp": "2026-05-29T20:21:10Z",
+      "version": 8,
+      "nodes": [
+        3888050064,
+        3887582933,
+        13250445648,
+        3887582934,
+        3888645164,
+        3887582935,
+        3887973132,
+        3888181478,
+        3888050062,
+        3887973130,
+        3888050064
+      ],
+      "tags": {
+        "amenity": "parking",
+        "name": "2"
+      }
+    }
+  ]
+}

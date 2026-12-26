@@ -1,0 +1,1745 @@
+{
+  "source": "Garcia-Gonzalez et al., Powders 2022, figure 1, partie gauche",
+  "doi": "https://doi.org/10.3390/powders1040013",
+  "licence": "https://creativecommons.org/licenses/by/4.0/",
+  "modifications": "Tracé local approximatif, rotation, simplification, annotation, échelle par la surface.",
+  "plan": "Oviedo_HUCA_N2_approximation.dxf",
+  "sha256": "14c11ee8c857fe4aa2c7ebdd493b2b4d4583c273c572c0a1e7e5e9516530285f",
+  "version": "AC1027",
+  "usage": "Essais de lecture et de calcul uniquement. Les dimensions et accès réels restent inconnus.",
+  "aire_source_m2": 9643,
+  "dimensions_estimees_m": [
+    80.72374306517165,
+    120.20065459275321
+  ],
+  "m_par_pixel_estime": 0.07695304391341434,
+  "acces_vehicule_confirmes": null,
+  "acces_pieton_confirmes": null,
+  "capacite_manuelle_niveau": null,
+  "objets_lus": {
+    "emprise": 1,
+    "exclusion": 7,
+    "rampe": 2,
+    "poteau": 148
+  },
+  "annotations": [
+    {
+      "handle": "33",
+      "calque": "A_EMPRISE",
+      "description": "Contour extérieur schématisé, décroché conservé",
+      "sommets_m": [
+        [
+          0.0,
+          120.20065459275321
+        ],
+        [
+          68.71906821467901,
+          120.20065459275321
+        ],
+        [
+          68.71906821467901,
+          115.19870673838128
+        ],
+        [
+          80.72374306517165,
+          115.19870673838128
+        ],
+        [
+          80.72374306517165,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ]
+    },
+    {
+      "handle": "34",
+      "calque": "A_EXCLUSION",
+      "description": "Petit local nord-ouest",
+      "sommets_m": [
+        [
+          2.462497405229259,
+          119.96979546101296
+        ],
+        [
+          5.463666117852418,
+          119.96979546101296
+        ],
+        [
+          5.463666117852418,
+          115.73737804577517
+        ],
+        [
+          2.462497405229259,
+          115.73737804577517
+        ]
+      ]
+    },
+    {
+      "handle": "35",
+      "calque": "A_EXCLUSION",
+      "description": "Local au bout de la deuxième rangée",
+      "sommets_m": [
+        [
+          27.47223667708892,
+          109.04246322530813
+        ],
+        [
+          32.320278443634024,
+          109.04246322530813
+        ],
+        [
+          32.320278443634024,
+          106.34910668833862
+        ],
+        [
+          27.47223667708892,
+          106.34910668833862
+        ]
+      ]
+    },
+    {
+      "handle": "36",
+      "calque": "A_EXCLUSION",
+      "description": "Noyau de circulation 1",
+      "sommets_m": [
+        [
+          11.389050499185323,
+          96.26825793568135
+        ],
+        [
+          20.392556637054803,
+          96.26825793568135
+        ],
+        [
+          20.392556637054803,
+          91.189357037396
+        ],
+        [
+          11.389050499185323,
+          91.189357037396
+        ]
+      ]
+    },
+    {
+      "handle": "37",
+      "calque": "A_EXCLUSION",
+      "description": "Noyau de circulation 2",
+      "sommets_m": [
+        [
+          60.17728034029002,
+          88.95771876390698
+        ],
+        [
+          69.33469256598632,
+          88.95771876390698
+        ],
+        [
+          69.33469256598632,
+          83.95577090953505
+        ],
+        [
+          60.17728034029002,
+          83.95577090953505
+        ]
+      ]
+    },
+    {
+      "handle": "38",
+      "calque": "A_EXCLUSION",
+      "description": "Noyau de circulation 3",
+      "sommets_m": [
+        [
+          11.389050499185323,
+          36.244883683218156
+        ],
+        [
+          20.392556637054803,
+          36.244883683218156
+        ],
+        [
+          20.392556637054803,
+          31.242935828846225
+        ],
+        [
+          11.389050499185323,
+          31.242935828846225
+        ]
+      ]
+    },
+    {
+      "handle": "39",
+      "calque": "A_EXCLUSION",
+      "description": "Noyau de circulation 4",
+      "sommets_m": [
+        [
+          60.331186428116844,
+          29.011297555357206
+        ],
+        [
+          69.41164560989974,
+          29.011297555357206
+        ],
+        [
+          69.41164560989974,
+          23.93239665707186
+        ],
+        [
+          60.331186428116844,
+          23.93239665707186
+        ]
+      ]
+    },
+    {
+      "handle": "3A",
+      "calque": "A_EXCLUSION",
+      "description": "Enveloppe des locaux en rive sud-est, simplifiée",
+      "sommets_m": [
+        [
+          75.49093607905947,
+          21.546852295756015
+        ],
+        [
+          80.415930889518,
+          21.546852295756015
+        ],
+        [
+          80.415930889518,
+          0.3847652195670717
+        ],
+        [
+          75.49093607905947,
+          0.3847652195670717
+        ]
+      ]
+    },
+    {
+      "handle": "3B",
+      "calque": "A_RAMPE",
+      "description": "Rampe probable ouest, sortie indiquée sur le dessin",
+      "sommets_m": [
+        [
+          0.30781217565365737,
+          109.04246322530813
+        ],
+        [
+          5.30976003002559,
+          109.04246322530813
+        ],
+        [
+          5.30976003002559,
+          94.11357270610574
+        ],
+        [
+          0.30781217565365737,
+          94.11357270610574
+        ]
+      ]
+    },
+    {
+      "handle": "3C",
+      "calque": "A_RAMPE",
+      "description": "Rampe probable est, côté arrivée",
+      "sommets_m": [
+        [
+          75.41398303514606,
+          94.26747879393257
+        ],
+        [
+          80.33897784560457,
+          94.26747879393257
+        ],
+        [
+          80.33897784560457,
+          79.33858827473018
+        ],
+        [
+          75.41398303514606,
+          79.33858827473018
+        ]
+      ]
+    },
+    {
+      "handle": "3D",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        12.38944007005971,
+        116.35300239708249
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "3E",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        20.392556637054803,
+        116.35300239708249
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "3F",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        28.31872016013648,
+        116.35300239708249
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "40",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        35.78316541973767,
+        116.35300239708249
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "41",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        36.32183672713157,
+        116.35300239708249
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "42",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        44.32495329412666,
+        116.35300239708249
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "43",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        52.328069861121755,
+        116.35300239708249
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "44",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        60.331186428116844,
+        116.35300239708249
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "45",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        12.312487026146295,
+        108.81160409356788
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "46",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        20.315603593141386,
+        108.81160409356788
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "47",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        35.860118463651084,
+        108.81160409356788
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "48",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        36.32183672713157,
+        108.81160409356788
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "49",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        44.32495329412666,
+        108.81160409356788
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "4A",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        52.328069861121755,
+        108.81160409356788
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "4B",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        60.331186428116844,
+        108.81160409356788
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "4C",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        68.25734995119852,
+        108.81160409356788
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "4D",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        12.38944007005971,
+        101.34715883396669
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "4E",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        20.392556637054803,
+        101.34715883396669
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "4F",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        28.395673204049892,
+        101.34715883396669
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "50",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        35.78316541973767,
+        101.34715883396669
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "51",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        36.32183672713157,
+        101.34715883396669
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "52",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        44.32495329412666,
+        101.34715883396669
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "53",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        52.328069861121755,
+        101.34715883396669
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "54",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        60.331186428116844,
+        101.34715883396669
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "55",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        68.33430299511194,
+        101.34715883396669
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "56",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        75.49093607905947,
+        101.34715883396669
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "57",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        28.395673204049892,
+        93.8827135743655
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "58",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        35.78316541973767,
+        93.8827135743655
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "59",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        36.39878977104498,
+        93.8827135743655
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "5A",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        44.248000250213245,
+        93.8827135743655
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "5B",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        52.328069861121755,
+        93.8827135743655
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "5C",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        60.25423338420343,
+        93.8827135743655
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "5D",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        68.33430299511194,
+        93.8827135743655
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "5E",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        12.38944007005971,
+        86.3413152708509
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "5F",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        20.392556637054803,
+        86.3413152708509
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "60",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        28.395673204049892,
+        86.3413152708509
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "61",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        35.860118463651084,
+        86.3413152708509
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "62",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        36.32183672713157,
+        86.3413152708509
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "63",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        44.32495329412666,
+        86.3413152708509
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "64",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        52.328069861121755,
+        86.3413152708509
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "65",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        4.3863235030646175,
+        78.87687001124971
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "66",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        12.38944007005971,
+        78.87687001124971
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "67",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        20.392556637054803,
+        78.87687001124971
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "68",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        28.395673204049892,
+        78.87687001124971
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "69",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        35.78316541973767,
+        78.87687001124971
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "6A",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        36.39878977104498,
+        78.87687001124971
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "6B",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        44.40190633804008,
+        78.87687001124971
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "6C",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        52.328069861121755,
+        78.87687001124971
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "6D",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        60.331186428116844,
+        78.87687001124971
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "6E",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        68.25734995119852,
+        78.87687001124971
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "6F",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        4.463276546978032,
+        71.41242475164852
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "70",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        12.466393113973124,
+        71.41242475164852
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "71",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        20.392556637054803,
+        71.41242475164852
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "72",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        28.31872016013648,
+        71.41242475164852
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "73",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        35.860118463651084,
+        71.41242475164852
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "74",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        36.39878977104498,
+        71.41242475164852
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "75",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        44.32495329412666,
+        71.41242475164852
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "76",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        52.328069861121755,
+        71.41242475164852
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "77",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        60.331186428116844,
+        71.41242475164852
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "78",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        68.33430299511194,
+        71.41242475164852
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "79",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        4.3863235030646175,
+        63.871026448133904
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "7A",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        12.38944007005971,
+        63.871026448133904
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "7B",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        20.392556637054803,
+        63.871026448133904
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "7C",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        28.395673204049892,
+        63.871026448133904
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "7D",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        35.78316541973767,
+        63.871026448133904
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "7E",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        36.39878977104498,
+        63.871026448133904
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "7F",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        44.32495329412666,
+        63.871026448133904
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "80",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        52.328069861121755,
+        63.871026448133904
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "81",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        60.331186428116844,
+        63.871026448133904
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "82",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        68.33430299511194,
+        63.871026448133904
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "83",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        4.463276546978032,
+        56.40658118853271
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "84",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        12.466393113973124,
+        56.40658118853271
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "85",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        20.392556637054803,
+        56.40658118853271
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "86",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        28.395673204049892,
+        56.40658118853271
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "87",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        35.860118463651084,
+        56.40658118853271
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "88",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        36.39878977104498,
+        56.40658118853271
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "89",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        44.40190633804008,
+        56.40658118853271
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "8A",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        52.40502290503517,
+        56.40658118853271
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "8B",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        60.40813947203026,
+        56.40658118853271
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "8C",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        68.33430299511194,
+        56.40658118853271
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "8D",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        75.41398303514606,
+        56.40658118853271
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "8E",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        4.3863235030646175,
+        48.94213592893152
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "8F",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        12.38944007005971,
+        48.94213592893152
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "90",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        20.392556637054803,
+        48.94213592893152
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "91",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        28.47262624796331,
+        48.94213592893152
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "92",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        35.860118463651084,
+        48.94213592893152
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "93",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        36.39878977104498,
+        48.94213592893152
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "94",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        44.32495329412666,
+        48.94213592893152
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "95",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        52.328069861121755,
+        48.94213592893152
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "96",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        60.331186428116844,
+        48.94213592893152
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "97",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        68.33430299511194,
+        48.94213592893152
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "98",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        75.49093607905947,
+        48.94213592893152
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "99",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        4.3863235030646175,
+        41.400737625416916
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "9A",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        12.38944007005971,
+        41.400737625416916
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "9B",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        20.392556637054803,
+        41.400737625416916
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "9C",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        28.395673204049892,
+        41.400737625416916
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "9D",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        35.860118463651084,
+        41.400737625416916
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "9E",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        36.39878977104498,
+        41.400737625416916
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "9F",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        44.40190633804008,
+        41.400737625416916
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "A0",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        52.40502290503517,
+        41.400737625416916
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "A1",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        60.40813947203026,
+        41.400737625416916
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "A2",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        68.41125603902535,
+        41.400737625416916
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "A3",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        75.49093607905947,
+        41.400737625416916
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "A4",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        4.463276546978032,
+        33.936292365815724
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "A5",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        28.395673204049892,
+        33.936292365815724
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "A6",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        35.860118463651084,
+        33.936292365815724
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "A7",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        36.39878977104498,
+        33.936292365815724
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "A8",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        44.40190633804008,
+        33.936292365815724
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "A9",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        52.328069861121755,
+        33.936292365815724
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "AA",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        60.331186428116844,
+        33.936292365815724
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "AB",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        68.33430299511194,
+        33.936292365815724
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "AC",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        4.3863235030646175,
+        26.39489406230112
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "AD",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        12.38944007005971,
+        26.39489406230112
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "AE",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        20.392556637054803,
+        26.39489406230112
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "AF",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        28.395673204049892,
+        26.39489406230112
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "B0",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        35.860118463651084,
+        26.39489406230112
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "B1",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        36.39878977104498,
+        26.39489406230112
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "B2",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        44.40190633804008,
+        26.39489406230112
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "B3",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        52.40502290503517,
+        26.39489406230112
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "B4",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        4.3863235030646175,
+        18.930448802699928
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "B5",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        12.38944007005971,
+        18.930448802699928
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "B6",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        20.392556637054803,
+        18.930448802699928
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "B7",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        28.395673204049892,
+        18.930448802699928
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "B8",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        35.860118463651084,
+        18.930448802699928
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "B9",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        36.39878977104498,
+        18.930448802699928
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "BA",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        44.40190633804008,
+        18.930448802699928
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "BB",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        52.328069861121755,
+        18.930448802699928
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "BC",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        60.40813947203026,
+        18.930448802699928
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "BD",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        68.41125603902535,
+        18.930448802699928
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "BE",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        4.3863235030646175,
+        11.389050499185323
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "BF",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        12.38944007005971,
+        11.389050499185323
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "C0",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        20.392556637054803,
+        11.389050499185323
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "C1",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        28.395673204049892,
+        11.389050499185323
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "C2",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        35.860118463651084,
+        11.389050499185323
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "C3",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        36.39878977104498,
+        11.389050499185323
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "C4",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        44.40190633804008,
+        11.389050499185323
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "C5",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        52.40502290503517,
+        11.389050499185323
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "C6",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        60.40813947203026,
+        11.389050499185323
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "C7",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        68.41125603902535,
+        11.389050499185323
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "C8",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        12.466393113973124,
+        3.9246052395841313
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "C9",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        20.469509680968216,
+        3.9246052395841313
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "CA",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        28.395673204049892,
+        3.9246052395841313
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "CB",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        35.860118463651084,
+        3.9246052395841313
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "CC",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        36.39878977104498,
+        3.9246052395841313
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "CD",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        44.32495329412666,
+        3.9246052395841313
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "CE",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        52.328069861121755,
+        3.9246052395841313
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "CF",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        60.40813947203026,
+        3.9246052395841313
+      ],
+      "rayon_m": 0.26933565369695023
+    },
+    {
+      "handle": "D0",
+      "calque": "A_POTEAU",
+      "description": "Poteau présumé",
+      "centre_m": [
+        68.41125603902535,
+        3.9246052395841313
+      ],
+      "rayon_m": 0.26933565369695023
+    }
+  ]
+}

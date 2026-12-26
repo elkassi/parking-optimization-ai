@@ -1,0 +1,5 @@
+outs:
+- md5: 02df61300f17b002c6130bfae8b8a7cd
+  size: 51456
+  hash: md5
+  path: garage.json

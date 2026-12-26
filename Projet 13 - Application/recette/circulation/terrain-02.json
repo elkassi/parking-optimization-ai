@@ -1,0 +1,122 @@
+{
+  "plan": "terrain-02_hypothese_m.dxf",
+  "sha256": "cc421c9e3f135debf66adda68a7aeecd057d16fe4bc6aebb3595df9367585b6c",
+  "options": {
+    "units": "auto",
+    "layer_overrides": {},
+    "angle": "auto",
+    "vision": false,
+    "width": 2.5,
+    "depth": 5.0,
+    "pmr_width": 3.3,
+    "transfer_width": 0.8,
+    "pedestrian_width": 1.5,
+    "multi_aisle": true,
+    "circulation_retention": 95,
+    "aisle_width": 6.0,
+    "clearance": 0.2,
+    "min_pmr": 2,
+    "variants": 4,
+    "solve_seconds": 3.0
+  },
+  "temps_s": 2.251881100004539,
+  "mesures": {
+    "A": {
+      "total": 4,
+      "standard": 2,
+      "pmr": 2,
+      "m2_par_place": 65.19,
+      "nb_allees": 1,
+      "voie_m": 13.17,
+      "marche_pmr_m": 3.84,
+      "degagement_min_m": 1.14,
+      "angle_deg": 90,
+      "surface_libre_m2": 105.8,
+      "virages": 0,
+      "largeur_voie_m": 6.0,
+      "recul_m": 0.0,
+      "marge_voie_m": 1.63,
+      "circulation_sur_100": 50.0,
+      "score_sur_100": 72.9
+    },
+    "B": {
+      "total": 4,
+      "standard": 2,
+      "pmr": 2,
+      "m2_par_place": 65.19,
+      "nb_allees": 1,
+      "voie_m": 13.17,
+      "marche_pmr_m": 3.48,
+      "degagement_min_m": 1.3,
+      "angle_deg": 90,
+      "surface_libre_m2": 104.89,
+      "virages": 0,
+      "largeur_voie_m": 6.0,
+      "recul_m": 0.62,
+      "marge_voie_m": 1.63,
+      "circulation_sur_100": 60.36,
+      "score_sur_100": 75.98
+    },
+    "C": {
+      "total": 4,
+      "standard": 2,
+      "pmr": 2,
+      "m2_par_place": 65.19,
+      "nb_allees": 1,
+      "voie_m": 13.17,
+      "marche_pmr_m": 3.41,
+      "degagement_min_m": 0.81,
+      "angle_deg": 90,
+      "surface_libre_m2": 105.09,
+      "virages": 0,
+      "largeur_voie_m": 6.0,
+      "recul_m": 0.25,
+      "marge_voie_m": 1.63,
+      "circulation_sur_100": 54.17,
+      "score_sur_100": 74.52
+    },
+    "D": {
+      "total": 4,
+      "standard": 2,
+      "pmr": 2,
+      "m2_par_place": 65.19,
+      "nb_allees": 1,
+      "voie_m": 13.17,
+      "marche_pmr_m": 4.25,
+      "degagement_min_m": 1.3,
+      "angle_deg": 90,
+      "surface_libre_m2": 102.58,
+      "virages": 0,
+      "largeur_voie_m": 6.0,
+      "recul_m": 0.62,
+      "marge_voie_m": 1.63,
+      "circulation_sur_100": 60.36,
+      "score_sur_100": 74.98
+    }
+  },
+  "essais": [
+    {
+      "angle_deg": 90,
+      "meilleure_capacite": 4,
+      "voies_testees": 5,
+      "statut": "OPTIMAL"
+    },
+    {
+      "angle_deg": 60,
+      "meilleure_capacite": 4,
+      "voies_testees": 5,
+      "statut": "OPTIMAL"
+    },
+    {
+      "angle_deg": 45,
+      "meilleure_capacite": 3,
+      "voies_testees": 5,
+      "statut": "OPTIMAL"
+    }
+  ],
+  "notes": [
+    "Accès piétons proposés à partir de l’emprise. Confirmez leur position sur le plan réel.",
+    "D · Compromis retient la meilleure solution distincte restante pour cet objectif.",
+    "Accès véhicules et voie proposés à partir du contour. Confirmez-les sur le plan réel."
+  ]
+}

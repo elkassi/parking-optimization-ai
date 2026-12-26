@@ -1,0 +1,118 @@
+{
+  "plan": "S02_aile_L.dxf",
+  "sha256": "594cf8e2ea926f8fc9cfcc145c9d16ea3b3f2b140018a34a7484b0208cc8966c",
+  "options": {
+    "units": "auto",
+    "layer_overrides": {},
+    "angle": "auto",
+    "vision": false,
+    "width": 2.5,
+    "depth": 5.0,
+    "pmr_width": 3.3,
+    "transfer_width": 0.8,
+    "pedestrian_width": 1.5,
+    "multi_aisle": true,
+    "circulation_retention": 95,
+    "aisle_width": 6.0,
+    "clearance": 0.2,
+    "min_pmr": 2,
+    "variants": 4,
+    "solve_seconds": 3.0
+  },
+  "temps_s": 1.466562999994494,
+  "mesures": {
+    "A": {
+      "total": 13,
+      "standard": 11,
+      "pmr": 2,
+      "m2_par_place": 44.54,
+      "nb_allees": 1,
+      "voie_m": 27.0,
+      "marche_pmr_m": 6.07,
+      "degagement_min_m": 0.25,
+      "angle_deg": 90,
+      "surface_libre_m2": 198.44,
+      "virages": 0,
+      "largeur_voie_m": 6.0,
+      "recul_m": 0.25,
+      "marge_voie_m": 1.5,
+      "circulation_sur_100": 54.17,
+      "score_sur_100": 72.23
+    },
+    "B": {
+      "total": 12,
+      "standard": 10,
+      "pmr": 2,
+      "m2_par_place": 48.25,
+      "nb_allees": 1,
+      "voie_m": 27.0,
+      "marche_pmr_m": 9.9,
+      "degagement_min_m": 0.25,
+      "angle_deg": 90,
+      "surface_libre_m2": 199.48,
+      "virages": 0,
+      "largeur_voie_m": 6.0,
+      "recul_m": 0.75,
+      "marge_voie_m": 1.5,
+      "circulation_sur_100": 62.5,
+      "score_sur_100": 68.01
+    },
+    "C": {
+      "total": 12,
+      "standard": 10,
+      "pmr": 2,
+      "m2_par_place": 48.25,
+      "nb_allees": 1,
+      "voie_m": 27.0,
+      "marche_pmr_m": 3.65,
+      "degagement_min_m": 0.25,
+      "angle_deg": 90,
+      "surface_libre_m2": 218.15,
+      "virages": 0,
+      "largeur_voie_m": 6.0,
+      "recul_m": 0.25,
+      "marge_voie_m": 1.5,
+      "circulation_sur_100": 54.17,
+      "score_sur_100": 71.69
+    },
+    "D": {
+      "total": 13,
+      "standard": 11,
+      "pmr": 2,
+      "m2_par_place": 44.54,
+      "nb_allees": 1,
+      "voie_m": 27.0,
+      "marche_pmr_m": 3.66,
+      "degagement_min_m": 0.25,
+      "angle_deg": 90,
+      "surface_libre_m2": 205.61,
+      "virages": 0,
+      "largeur_voie_m": 6.0,
+      "recul_m": 0.25,
+      "marge_voie_m": 1.5,
+      "circulation_sur_100": 54.17,
+      "score_sur_100": 74.97
+    }
+  },
+  "essais": [
+    {
+      "angle_deg": 90,
+      "meilleure_capacite": 13,
+      "voies_testees": 1,
+      "statut": "OPTIMAL"
+    },
+    {
+      "angle_deg": 60,
+      "meilleure_capacite": 9,
+      "voies_testees": 1,
+      "statut": "OPTIMAL"
+    },
+    {
+      "angle_deg": 45,
+      "meilleure_capacite": 7,
+      "voies_testees": 1,
+      "statut": "OPTIMAL"
+    }
+  ],
+  "notes": []
+}

@@ -1,0 +1,966 @@
+[
+  {
+    "fichier": "Agadir_parking_2_OSM.dxf",
+    "origine": "apres",
+    "sortie": "Agadir_parking_2_OSM.zip",
+    "surface": 4817.58,
+    "features": {
+      "emprise": 1
+    },
+    "calcul_s": 67.81,
+    "variantes": [
+      {
+        "fichier": "Agadir_parking_2_OSM.dxf",
+        "profil": "A",
+        "places": 176,
+        "pmr": 2,
+        "acces": "proposés",
+        "dxf": "variante-01",
+        "anomalies": []
+      },
+      {
+        "fichier": "Agadir_parking_2_OSM.dxf",
+        "profil": "B",
+        "places": 168,
+        "pmr": 2,
+        "acces": "proposés",
+        "dxf": "variante-02",
+        "anomalies": []
+      },
+      {
+        "fichier": "Agadir_parking_2_OSM.dxf",
+        "profil": "C",
+        "places": 172,
+        "pmr": 2,
+        "acces": "proposés",
+        "dxf": "variante-03",
+        "anomalies": []
+      },
+      {
+        "fichier": "Agadir_parking_2_OSM.dxf",
+        "profil": "D",
+        "places": 171,
+        "pmr": 2,
+        "acces": "proposés",
+        "dxf": "variante-04",
+        "anomalies": []
+      }
+    ]
+  },
+  {
+    "fichier": "banc_142m.dxf",
+    "origine": "apres",
+    "sortie": "banc_142m.zip",
+    "surface": 3124.0,
+    "features": {
+      "emprise": 1,
+      "acces_vehicule": 2,
+      "acces_pieton": 2
+    },
+    "calcul_s": 24.62,
+    "variantes": [
+      {
+        "fichier": "banc_142m.dxf",
+        "profil": "A",
+        "places": 94,
+        "pmr": 2,
+        "acces": "dessin",
+        "dxf": "variante-01",
+        "anomalies": []
+      },
+      {
+        "fichier": "banc_142m.dxf",
+        "profil": "B",
+        "places": 90,
+        "pmr": 2,
+        "acces": "dessin",
+        "dxf": "variante-02",
+        "anomalies": []
+      },
+      {
+        "fichier": "banc_142m.dxf",
+        "profil": "C",
+        "places": 92,
+        "pmr": 2,
+        "acces": "dessin",
+        "dxf": "variante-03",
+        "anomalies": []
+      },
+      {
+        "fichier": "banc_142m.dxf",
+        "profil": "D",
+        "places": 88,
+        "pmr": 2,
+        "acces": "dessin",
+        "dxf": "variante-04",
+        "anomalies": []
+      }
+    ]
+  },
+  {
+    "fichier": "banc_220m.dxf",
+    "origine": "apres",
+    "sortie": "banc_220m.zip",
+    "surface": 4840.0,
+    "features": {
+      "emprise": 1,
+      "acces_vehicule": 2,
+      "acces_pieton": 2
+    },
+    "calcul_s": 14.795,
+    "variantes": [
+      {
+        "fichier": "banc_220m.dxf",
+        "profil": "A",
+        "places": 158,
+        "pmr": 2,
+        "acces": "dessin",
+        "dxf": "variante-01",
+        "anomalies": []
+      },
+      {
+        "fichier": "banc_220m.dxf",
+        "profil": "B",
+        "places": 154,
+        "pmr": 2,
+        "acces": "dessin",
+        "dxf": "variante-02",
+        "anomalies": []
+      },
+      {
+        "fichier": "banc_220m.dxf",
+        "profil": "C",
+        "places": 156,
+        "pmr": 2,
+        "acces": "dessin",
+        "dxf": "variante-03",
+        "anomalies": []
+      },
+      {
+        "fichier": "banc_220m.dxf",
+        "profil": "D",
+        "places": 154,
+        "pmr": 2,
+        "acces": "dessin",
+        "dxf": "variante-04",
+        "anomalies": []
+      }
+    ]
+  },
+  {
+    "fichier": "terrain-exemple.dxf",
+    "origine": "apres",
+    "sortie": "contour.zip",
+    "surface": 2262.75,
+    "features": {
+      "emprise": 1
+    },
+    "calcul_s": 78.061,
+    "variantes": [
+      {
+        "fichier": "terrain-exemple.dxf",
+        "profil": "A",
+        "places": 76,
+        "pmr": 2,
+        "acces": "proposés",
+        "dxf": "variante-01",
+        "anomalies": []
+      },
+      {
+        "fichier": "terrain-exemple.dxf",
+        "profil": "B",
+        "places": 73,
+        "pmr": 2,
+        "acces": "proposés",
+        "dxf": "variante-02",
+        "anomalies": []
+      },
+      {
+        "fichier": "terrain-exemple.dxf",
+        "profil": "C",
+        "places": 76,
+        "pmr": 2,
+        "acces": "proposés",
+        "dxf": "variante-03",
+        "anomalies": []
+      },
+      {
+        "fichier": "terrain-exemple.dxf",
+        "profil": "D",
+        "places": 69,
+        "pmr": 2,
+        "acces": "proposés",
+        "dxf": "variante-04",
+        "anomalies": []
+      }
+    ]
+  },
+  {
+    "fichier": "Oviedo_HUCA_N2_approximation.dxf",
+    "origine": "apres",
+    "sortie": "essai_oviedo.zip",
+    "surface": 9643.0,
+    "features": {
+      "emprise": 1,
+      "exclusion": 7,
+      "rampe": 2,
+      "poteau": 148
+    },
+    "calcul_s": 42.617,
+    "variantes": [
+      {
+        "fichier": "Oviedo_HUCA_N2_approximation.dxf",
+        "profil": "A",
+        "places": 226,
+        "pmr": 2,
+        "acces": "proposés",
+        "dxf": "variante-01",
+        "anomalies": []
+      },
+      {
+        "fichier": "Oviedo_HUCA_N2_approximation.dxf",
+        "profil": "B",
+        "places": 219,
+        "pmr": 2,
+        "acces": "proposés",
+        "dxf": "variante-02",
+        "anomalies": []
+      },
+      {
+        "fichier": "Oviedo_HUCA_N2_approximation.dxf",
+        "profil": "C",
+        "places": 220,
+        "pmr": 2,
+        "acces": "proposés",
+        "dxf": "variante-03",
+        "anomalies": []
+      },
+      {
+        "fichier": "Oviedo_HUCA_N2_approximation.dxf",
+        "profil": "D",
+        "places": 204,
+        "pmr": 2,
+        "acces": "proposés",
+        "dxf": "variante-04",
+        "anomalies": []
+      }
+    ]
+  },
+  {
+    "fichier": "01_plan_test_m.dxf",
+    "origine": "apres",
+    "sortie": "garage.zip",
+    "surface": 748.0,
+    "features": {
+      "emprise": 1,
+      "mur": 7,
+      "poteau": 3,
+      "escalier": 1,
+      "porte": 2,
+      "acces_vehicule": 2,
+      "acces_pieton": 1
+    },
+    "calcul_s": 3.372,
+    "variantes": [
+      {
+        "fichier": "01_plan_test_m.dxf",
+        "profil": "A",
+        "places": 24,
+        "pmr": 2,
+        "acces": "dessin",
+        "dxf": "variante-01",
+        "anomalies": []
+      },
+      {
+        "fichier": "01_plan_test_m.dxf",
+        "profil": "B",
+        "places": 22,
+        "pmr": 2,
+        "acces": "dessin",
+        "dxf": "variante-02",
+        "anomalies": []
+      },
+      {
+        "fichier": "01_plan_test_m.dxf",
+        "profil": "C",
+        "places": 23,
+        "pmr": 2,
+        "acces": "dessin",
+        "dxf": "variante-03",
+        "anomalies": []
+      },
+      {
+        "fichier": "01_plan_test_m.dxf",
+        "profil": "D",
+        "places": 24,
+        "pmr": 2,
+        "acces": "dessin",
+        "dxf": "variante-04",
+        "anomalies": []
+      }
+    ]
+  },
+  {
+    "fichier": "parking_amenagement.dxf",
+    "origine": "apres",
+    "sortie": "parking_amenagement.zip",
+    "surface": 1750.0,
+    "features": {
+      "emprise": 1,
+      "exclusion": 4
+    },
+    "calcul_s": 27.175,
+    "variantes": [
+      {
+        "fichier": "parking_amenagement.dxf",
+        "profil": "A",
+        "places": 60,
+        "pmr": 2,
+        "acces": "proposés",
+        "dxf": "variante-01",
+        "anomalies": []
+      },
+      {
+        "fichier": "parking_amenagement.dxf",
+        "profil": "B",
+        "places": 59,
+        "pmr": 2,
+        "acces": "proposés",
+        "dxf": "variante-02",
+        "anomalies": []
+      },
+      {
+        "fichier": "parking_amenagement.dxf",
+        "profil": "C",
+        "places": 59,
+        "pmr": 2,
+        "acces": "proposés",
+        "dxf": "variante-03",
+        "anomalies": []
+      },
+      {
+        "fichier": "parking_amenagement.dxf",
+        "profil": "D",
+        "places": 59,
+        "pmr": 2,
+        "acces": "proposés",
+        "dxf": "variante-04",
+        "anomalies": []
+      }
+    ]
+  },
+  {
+    "fichier": "S01_traversee.dxf",
+    "origine": "apres",
+    "sortie": "S01_traversee.zip",
+    "surface": 520.0,
+    "features": {
+      "emprise": 1,
+      "acces_vehicule": 2,
+      "acces_pieton": 1,
+      "poteau": 2,
+      "escalier": 1,
+      "porte": 1
+    },
+    "calcul_s": 2.105,
+    "variantes": [
+      {
+        "fichier": "S01_traversee.dxf",
+        "profil": "A",
+        "places": 15,
+        "pmr": 2,
+        "acces": "dessin",
+        "dxf": "variante-01",
+        "anomalies": []
+      },
+      {
+        "fichier": "S01_traversee.dxf",
+        "profil": "B",
+        "places": 15,
+        "pmr": 2,
+        "acces": "dessin",
+        "dxf": "variante-02",
+        "anomalies": []
+      },
+      {
+        "fichier": "S01_traversee.dxf",
+        "profil": "C",
+        "places": 15,
+        "pmr": 2,
+        "acces": "dessin",
+        "dxf": "variante-03",
+        "anomalies": []
+      },
+      {
+        "fichier": "S01_traversee.dxf",
+        "profil": "D",
+        "places": 15,
+        "pmr": 2,
+        "acces": "dessin",
+        "dxf": "variante-04",
+        "anomalies": []
+      }
+    ]
+  },
+  {
+    "fichier": "S02_aile_L.dxf",
+    "origine": "apres",
+    "sortie": "S02_aile_L.zip",
+    "surface": 579.0,
+    "features": {
+      "emprise": 1,
+      "acces_vehicule": 2,
+      "acces_pieton": 1,
+      "ascenseur": 1,
+      "poteau": 2,
+      "mur": 1
+    },
+    "calcul_s": 1.467,
+    "variantes": [
+      {
+        "fichier": "S02_aile_L.dxf",
+        "profil": "A",
+        "places": 13,
+        "pmr": 2,
+        "acces": "dessin",
+        "dxf": "variante-01",
+        "anomalies": []
+      },
+      {
+        "fichier": "S02_aile_L.dxf",
+        "profil": "B",
+        "places": 12,
+        "pmr": 2,
+        "acces": "dessin",
+        "dxf": "variante-02",
+        "anomalies": []
+      },
+      {
+        "fichier": "S02_aile_L.dxf",
+        "profil": "C",
+        "places": 12,
+        "pmr": 2,
+        "acces": "dessin",
+        "dxf": "variante-03",
+        "anomalies": []
+      },
+      {
+        "fichier": "S02_aile_L.dxf",
+        "profil": "D",
+        "places": 13,
+        "pmr": 2,
+        "acces": "dessin",
+        "dxf": "variante-04",
+        "anomalies": []
+      }
+    ]
+  },
+  {
+    "fichier": "S03_trapeze.dxf",
+    "origine": "apres",
+    "sortie": "S03_trapeze.zip",
+    "surface": 528.0,
+    "features": {
+      "emprise": 1,
+      "acces_vehicule": 1,
+      "acces_pieton": 1,
+      "exclusion": 1,
+      "mur": 1,
+      "poteau": 1
+    },
+    "calcul_s": 1.679,
+    "variantes": [
+      {
+        "fichier": "S03_trapeze.dxf",
+        "profil": "A",
+        "places": 12,
+        "pmr": 2,
+        "acces": "dessin",
+        "dxf": "variante-01",
+        "anomalies": []
+      },
+      {
+        "fichier": "S03_trapeze.dxf",
+        "profil": "B",
+        "places": 11,
+        "pmr": 2,
+        "acces": "dessin",
+        "dxf": "variante-02",
+        "anomalies": []
+      },
+      {
+        "fichier": "S03_trapeze.dxf",
+        "profil": "C",
+        "places": 11,
+        "pmr": 2,
+        "acces": "dessin",
+        "dxf": "variante-03",
+        "anomalies": []
+      },
+      {
+        "fichier": "S03_trapeze.dxf",
+        "profil": "D",
+        "places": 12,
+        "pmr": 2,
+        "acces": "dessin",
+        "dxf": "variante-04",
+        "anomalies": []
+      }
+    ]
+  },
+  {
+    "fichier": "S04_cour_U.dxf",
+    "origine": "apres",
+    "sortie": "S04_cour_U.zip",
+    "surface": 648.0,
+    "features": {
+      "emprise": 1,
+      "acces_vehicule": 2,
+      "acces_pieton": 2,
+      "rampe": 1,
+      "escalier": 1,
+      "ascenseur": 1,
+      "poteau": 1
+    },
+    "calcul_s": 0.992,
+    "variantes": [
+      {
+        "fichier": "S04_cour_U.dxf",
+        "profil": "A",
+        "places": 13,
+        "pmr": 2,
+        "acces": "dessin",
+        "dxf": "variante-01",
+        "anomalies": []
+      },
+      {
+        "fichier": "S04_cour_U.dxf",
+        "profil": "B",
+        "places": 12,
+        "pmr": 2,
+        "acces": "dessin",
+        "dxf": "variante-02",
+        "anomalies": []
+      },
+      {
+        "fichier": "S04_cour_U.dxf",
+        "profil": "C",
+        "places": 12,
+        "pmr": 2,
+        "acces": "dessin",
+        "dxf": "variante-03",
+        "anomalies": []
+      },
+      {
+        "fichier": "S04_cour_U.dxf",
+        "profil": "D",
+        "places": 12,
+        "pmr": 2,
+        "acces": "dessin",
+        "dxf": "variante-04",
+        "anomalies": []
+      }
+    ]
+  },
+  {
+    "fichier": "S05_portails_decales.dxf",
+    "origine": "apres",
+    "sortie": "S05_portails_decales.zip",
+    "surface": 646.5,
+    "features": {
+      "emprise": 1,
+      "acces_vehicule": 2,
+      "acces_pieton": 2,
+      "exclusion": 1,
+      "mur": 1,
+      "poteau": 1
+    },
+    "calcul_s": 2.87,
+    "variantes": [
+      {
+        "fichier": "S05_portails_decales.dxf",
+        "profil": "A",
+        "places": 15,
+        "pmr": 2,
+        "acces": "dessin",
+        "dxf": "variante-01",
+        "anomalies": []
+      },
+      {
+        "fichier": "S05_portails_decales.dxf",
+        "profil": "B",
+        "places": 15,
+        "pmr": 2,
+        "acces": "dessin",
+        "dxf": "variante-02",
+        "anomalies": []
+      },
+      {
+        "fichier": "S05_portails_decales.dxf",
+        "profil": "C",
+        "places": 15,
+        "pmr": 2,
+        "acces": "dessin",
+        "dxf": "variante-03",
+        "anomalies": []
+      },
+      {
+        "fichier": "S05_portails_decales.dxf",
+        "profil": "D",
+        "places": 15,
+        "pmr": 2,
+        "acces": "dessin",
+        "dxf": "variante-04",
+        "anomalies": []
+      }
+    ]
+  },
+  {
+    "fichier": "S06_t_decentre.dxf",
+    "origine": "apres",
+    "sortie": "S06_t_decentre.zip",
+    "surface": 603.0,
+    "features": {
+      "emprise": 1,
+      "acces_vehicule": 1,
+      "acces_pieton": 1,
+      "escalier": 1,
+      "porte": 1,
+      "exclusion": 1,
+      "poteau": 1,
+      "mur": 1
+    },
+    "calcul_s": 0.939,
+    "variantes": [
+      {
+        "fichier": "S06_t_decentre.dxf",
+        "profil": "A",
+        "places": 17,
+        "pmr": 2,
+        "acces": "dessin",
+        "dxf": "variante-01",
+        "anomalies": []
+      },
+      {
+        "fichier": "S06_t_decentre.dxf",
+        "profil": "B",
+        "places": 16,
+        "pmr": 2,
+        "acces": "dessin",
+        "dxf": "variante-02",
+        "anomalies": []
+      },
+      {
+        "fichier": "S06_t_decentre.dxf",
+        "profil": "C",
+        "places": 16,
+        "pmr": 2,
+        "acces": "dessin",
+        "dxf": "variante-03",
+        "anomalies": []
+      },
+      {
+        "fichier": "S06_t_decentre.dxf",
+        "profil": "D",
+        "places": 17,
+        "pmr": 2,
+        "acces": "dessin",
+        "dxf": "variante-04",
+        "anomalies": []
+      }
+    ]
+  },
+  {
+    "fichier": "T01_Rue_Angleterre.dxf",
+    "origine": "apres",
+    "sortie": "T01_Rue_Angleterre.zip",
+    "surface": 1585.244,
+    "features": {
+      "emprise": 1
+    },
+    "calcul_s": 47.164,
+    "variantes": [
+      {
+        "fichier": "T01_Rue_Angleterre.dxf",
+        "profil": "A",
+        "places": 51,
+        "pmr": 2,
+        "acces": "proposés",
+        "dxf": "variante-01",
+        "anomalies": []
+      },
+      {
+        "fichier": "T01_Rue_Angleterre.dxf",
+        "profil": "B",
+        "places": 49,
+        "pmr": 2,
+        "acces": "proposés",
+        "dxf": "variante-02",
+        "anomalies": []
+      },
+      {
+        "fichier": "T01_Rue_Angleterre.dxf",
+        "profil": "C",
+        "places": 51,
+        "pmr": 2,
+        "acces": "proposés",
+        "dxf": "variante-03",
+        "anomalies": []
+      },
+      {
+        "fichier": "T01_Rue_Angleterre.dxf",
+        "profil": "D",
+        "places": 51,
+        "pmr": 2,
+        "acces": "proposés",
+        "dxf": "variante-04",
+        "anomalies": []
+      }
+    ]
+  },
+  {
+    "fichier": "T02_Malabata.dxf",
+    "origine": "apres",
+    "sortie": "T02_Malabata.zip",
+    "surface": 4588.019,
+    "features": {
+      "emprise": 1
+    },
+    "calcul_s": 69.882,
+    "variantes": [
+      {
+        "fichier": "T02_Malabata.dxf",
+        "profil": "A",
+        "places": 191,
+        "pmr": 2,
+        "acces": "proposés",
+        "dxf": "variante-01",
+        "anomalies": []
+      },
+      {
+        "fichier": "T02_Malabata.dxf",
+        "profil": "B",
+        "places": 183,
+        "pmr": 2,
+        "acces": "proposés",
+        "dxf": "variante-02",
+        "anomalies": []
+      },
+      {
+        "fichier": "T02_Malabata.dxf",
+        "profil": "C",
+        "places": 190,
+        "pmr": 2,
+        "acces": "proposés",
+        "dxf": "variante-03",
+        "anomalies": []
+      },
+      {
+        "fichier": "T02_Malabata.dxf",
+        "profil": "D",
+        "places": 179,
+        "pmr": 2,
+        "acces": "proposés",
+        "dxf": "variante-04",
+        "anomalies": []
+      }
+    ]
+  },
+  {
+    "fichier": "T03_Zone_sportive.dxf",
+    "origine": "apres",
+    "sortie": "T03_Zone_sportive.zip",
+    "surface": 6218.183,
+    "features": {
+      "emprise": 1
+    },
+    "calcul_s": 113.818,
+    "variantes": [
+      {
+        "fichier": "T03_Zone_sportive.dxf",
+        "profil": "A",
+        "places": 229,
+        "pmr": 2,
+        "acces": "proposés",
+        "dxf": "variante-01",
+        "anomalies": []
+      },
+      {
+        "fichier": "T03_Zone_sportive.dxf",
+        "profil": "B",
+        "places": 219,
+        "pmr": 2,
+        "acces": "proposés",
+        "dxf": "variante-02",
+        "anomalies": []
+      },
+      {
+        "fichier": "T03_Zone_sportive.dxf",
+        "profil": "C",
+        "places": 228,
+        "pmr": 2,
+        "acces": "proposés",
+        "dxf": "variante-03",
+        "anomalies": []
+      },
+      {
+        "fichier": "T03_Zone_sportive.dxf",
+        "profil": "D",
+        "places": 221,
+        "pmr": 2,
+        "acces": "proposés",
+        "dxf": "variante-04",
+        "anomalies": []
+      }
+    ]
+  },
+  {
+    "fichier": "terrain-02_hypothese_m.dxf",
+    "origine": "apres",
+    "sortie": "terrain-02.zip",
+    "surface": 260.779,
+    "features": {
+      "emprise": 1
+    },
+    "calcul_s": 2.252,
+    "variantes": [
+      {
+        "fichier": "terrain-02_hypothese_m.dxf",
+        "profil": "A",
+        "places": 4,
+        "pmr": 2,
+        "acces": "proposés",
+        "dxf": "variante-01",
+        "anomalies": []
+      },
+      {
+        "fichier": "terrain-02_hypothese_m.dxf",
+        "profil": "B",
+        "places": 4,
+        "pmr": 2,
+        "acces": "proposés",
+        "dxf": "variante-02",
+        "anomalies": []
+      },
+      {
+        "fichier": "terrain-02_hypothese_m.dxf",
+        "profil": "C",
+        "places": 4,
+        "pmr": 2,
+        "acces": "proposés",
+        "dxf": "variante-03",
+        "anomalies": []
+      },
+      {
+        "fichier": "terrain-02_hypothese_m.dxf",
+        "profil": "D",
+        "places": 4,
+        "pmr": 2,
+        "acces": "proposés",
+        "dxf": "variante-04",
+        "anomalies": []
+      }
+    ]
+  },
+  {
+    "fichier": "terrain-01.dwg",
+    "origine": "apres",
+    "sortie": "terrain.zip",
+    "surface": 774.45,
+    "features": {},
+    "calcul_s": 15.436,
+    "variantes": [
+      {
+        "fichier": "terrain-01.dwg",
+        "profil": "A",
+        "places": 22,
+        "pmr": 2,
+        "acces": "proposés",
+        "dxf": "variante-01",
+        "anomalies": []
+      },
+      {
+        "fichier": "terrain-01.dwg",
+        "profil": "B",
+        "places": 20,
+        "pmr": 2,
+        "acces": "proposés",
+        "dxf": "variante-02",
+        "anomalies": []
+      },
+      {
+        "fichier": "terrain-01.dwg",
+        "profil": "C",
+        "places": 21,
+        "pmr": 2,
+        "acces": "proposés",
+        "dxf": "variante-03",
+        "anomalies": []
+      },
+      {
+        "fichier": "terrain-01.dwg",
+        "profil": "D",
+        "places": 20,
+        "pmr": 2,
+        "acces": "proposés",
+        "dxf": "variante-04",
+        "anomalies": []
+      }
+    ]
+  },
+  {
+    "fichier": "plan_vision.dxf",
+    "origine": "apres",
+    "sortie": "vision.zip",
+    "surface": 988.0,
+    "features": {
+      "emprise": 1,
+      "rampe": 1,
+      "acces_vehicule": 2,
+      "acces_pieton": 1,
+      "mur": 7,
+      "poteau": 3,
+      "escalier": 1,
+      "porte": 1
+    },
+    "calcul_s": 6.533,
+    "variantes": [
+      {
+        "fichier": "plan_vision.dxf",
+        "profil": "A",
+        "places": 26,
+        "pmr": 2,
+        "acces": "dessin",
+        "dxf": "variante-01",
+        "anomalies": []
+      },
+      {
+        "fichier": "plan_vision.dxf",
+        "profil": "B",
+        "places": 24,
+        "pmr": 2,
+        "acces": "dessin",
+        "dxf": "variante-02",
+        "anomalies": []
+      },
+      {
+        "fichier": "plan_vision.dxf",
+        "profil": "C",
+        "places": 26,
+        "pmr": 2,
+        "acces": "dessin",
+        "dxf": "variante-03",
+        "anomalies": []
+      },
+      {
+        "fichier": "plan_vision.dxf",
+        "profil": "D",
+        "places": 25,
+        "pmr": 2,
+        "acces": "dessin",
+        "dxf": "variante-04",
+        "anomalies": []
+      }
+    ]
+  }
+]

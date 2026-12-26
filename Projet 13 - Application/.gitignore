@@ -3,3 +3,4 @@
 .runtime/
 __pycache__/
 .pytest_cache/
+studio_src/node_modules/

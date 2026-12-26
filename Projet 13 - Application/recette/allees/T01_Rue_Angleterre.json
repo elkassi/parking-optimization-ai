@@ -1,0 +1,124 @@
+{
+  "plan": "T01_Rue_Angleterre.dxf",
+  "sha256": "cde4a78fcf8a3babb5f22c15692049b9b1fb4f257ae7d321d10e8517726bedff",
+  "options": {
+    "units": "auto",
+    "layer_overrides": {},
+    "angle": "auto",
+    "vision": false,
+    "width": 2.5,
+    "depth": 5.0,
+    "pmr_width": 3.3,
+    "transfer_width": 0.8,
+    "pedestrian_width": 1.5,
+    "multi_aisle": true,
+    "aisle_width": 6.0,
+    "clearance": 0.2,
+    "min_pmr": 2,
+    "variants": 4,
+    "solve_seconds": 3.0
+  },
+  "temps_s": 87.87177050003083,
+  "import_s": 0.101884700008668,
+  "export_s": 1.3265452000196092,
+  "mesures": {
+    "A": {
+      "total": 51,
+      "standard": 49,
+      "pmr": 2,
+      "m2_par_place": 31.08,
+      "nb_allees": 2,
+      "voie_m": 115.53,
+      "marche_pmr_m": 6.77,
+      "degagement_min_m": 0.2,
+      "angle_deg": 90,
+      "surface_libre_m2": 276.06,
+      "virages": 2,
+      "largeur_voie_m": 6.0,
+      "recul_m": 0.01,
+      "marge_voie_m": 1.0,
+      "circulation_sur_100": 33.57,
+      "score_sur_100": 67.46
+    },
+    "B": {
+      "total": 46,
+      "standard": 44,
+      "pmr": 2,
+      "m2_par_place": 34.46,
+      "nb_allees": 2,
+      "voie_m": 115.53,
+      "marche_pmr_m": 8.09,
+      "degagement_min_m": 0.2,
+      "angle_deg": 90,
+      "surface_libre_m2": 327.76,
+      "virages": 2,
+      "largeur_voie_m": 6.0,
+      "recul_m": 0.57,
+      "marge_voie_m": 1.0,
+      "circulation_sur_100": 42.87,
+      "score_sur_100": 64.37
+    },
+    "C": {
+      "total": 51,
+      "standard": 49,
+      "pmr": 2,
+      "m2_par_place": 31.08,
+      "nb_allees": 2,
+      "voie_m": 115.53,
+      "marche_pmr_m": 6.4,
+      "degagement_min_m": 0.2,
+      "angle_deg": 90,
+      "surface_libre_m2": 276.62,
+      "virages": 2,
+      "largeur_voie_m": 6.0,
+      "recul_m": 0.01,
+      "marge_voie_m": 1.0,
+      "circulation_sur_100": 33.57,
+      "score_sur_100": 67.8
+    },
+    "D": {
+      "total": 51,
+      "standard": 49,
+      "pmr": 2,
+      "m2_par_place": 31.08,
+      "nb_allees": 2,
+      "voie_m": 115.53,
+      "marche_pmr_m": 6.4,
+      "degagement_min_m": 0.2,
+      "angle_deg": 90,
+      "surface_libre_m2": 276.62,
+      "virages": 2,
+      "largeur_voie_m": 6.0,
+      "recul_m": 0.01,
+      "marge_voie_m": 1.0,
+      "circulation_sur_100": 33.57,
+      "score_sur_100": 67.8
+    }
+  },
+  "essais": [
+    {
+      "angle_deg": 90,
+      "meilleure_capacite": 51,
+      "voies_testees": 8,
+      "statut": "OPTIMAL"
+    },
+    {
+      "angle_deg": 60,
+      "meilleure_capacite": 34,
+      "voies_testees": 8,
+      "statut": "OPTIMAL"
+    },
+    {
+      "angle_deg": 45,
+      "meilleure_capacite": 29,
+      "voies_testees": 8,
+      "statut": "FEASIBLE"
+    }
+  ],
+  "notes": [
+    "Accès piétons proposés à partir de l’emprise. Confirmez leur position sur le plan réel.",
+    "Les allées sont reliées par une voie transversale. Vérifiez les virages et les manœuvres en bout d’allée.",
+    "Accès véhicules et voie proposés à partir du contour. Confirmez-les sur le plan réel.",
+    "Temps de recherche limité pour certains essais. Les résultats sont les meilleurs trouvés."
+  ]
+}
