@@ -102,8 +102,12 @@ def infer_shapes(
     boundary,
     *,
     use_model: bool = True,
+    stats: dict | None = None,
 ) -> tuple[list[Feature], list[Feature]]:
     """Return tentative obstacles and the unexplained entities, retaining source layers."""
+    model_available = load_shape_classifier() is not None
+    calls = 0
+    retained = 0
     segments = [i for i, item in enumerate(unknown)
                 if item.geometry.geom_type == "LineString" and len(item.geometry.coords) == 2]
     tree = STRtree([unknown[i].geometry for i in segments])
@@ -129,10 +133,13 @@ def infer_shapes(
                 # Repli / assistance par le modèle RandomForest si disponible
                 feats = _extract_polygon_features(shape)
                 if feats is not None:
+                    if model_available:
+                        calls += 1
                     ml_label, ml_conf = predict_shape_features(feats)
                     if ml_label in {"mur", "poteau", "porte", "escalier"} and ml_conf is not None and ml_conf >= 0.80:
                         kind, evidence = ml_label, set()
                         source, confidence = "modele", ml_conf
+                        retained += 1
             if kind is None:
                 continue
             if kind == "grand_cercle":
@@ -160,6 +167,20 @@ def infer_shapes(
         if circular is not None and any(p.disjoint(circular) and p.disjoint(item.geometry) for p in peers):
             inferred.append(replace(item, kind="poteau", inferred=True, source="regle", confidence=None))
             used.add(index)
+    if stats is not None:
+        if not model_available:
+            status = "absent"
+        elif calls > 0:
+            status = "utilise"
+        else:
+            status = "disponible_non_appele"
+        stats.update({
+            "mode_actif": "modele" if use_model else "regles",
+            "modele_disponible": model_available,
+            "modele_statut": status,
+            "appels_modele": calls,
+            "predictions_retenues": retained,
+        })
     return inferred, [item for i, item in enumerate(unknown) if i not in used]
 
 def load_shape_classifier(model_path: str | Path | None = None):

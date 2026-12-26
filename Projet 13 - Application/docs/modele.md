@@ -1,4 +1,4 @@
-﻿# Modèle de classification de formes (`shape_classifier`)
+# Modèle de classification de formes (`shape_classifier`)
 
 ## Objectif
 Classer automatiquement les formes géométriques issues de la détection OpenCV dans les 5 catégories : `mur`, `poteau`, `porte`, `escalier`, `autre`.
@@ -29,6 +29,8 @@ Chaque forme est représentée par 8 caractéristiques géométriques en mètres
 - Les formes ambiguës (ex. grand cercle isolé > 1,00 m) ne sont pas forcées et restent signalées pour revue manuelle.
 
 ## Limites connues
-- Le score parfait (`F1 = 1.0`) est obtenu sur des **données synthétiques bien séparées** : il ne garantit pas les mêmes performances sur des plans CAO réels bruités, incomplets ou atypiques.
+- **Données synthétiques** : le classifieur (`RandomForestClassifier`) est entraîné et évalué sur des formes géométriques synthétiques (450 entraînement / 150 test). Les scores de la fiche du modèle (`F1 = 1.0` sur ce jeu synthétique bien séparé) ne représentent ni la confiance d’un objet détecté, ni une performance garantie sur des plans réels bruités, incomplets ou atypiques.
+- **Validation par plan** : les résultats (`correctes`, `erronées`, `manquées`) sont mesurés sur un plan annoté de référence et ne se généralisent pas automatiquement aux conventions de calques d’autres architectes.
+- **Environnement** : `scikit-learn==1.10.0` est figé dans `requirements.txt` pour garantir la reproductibilité du chargement `.joblib`.
 - Aucun accès ni règle de sécurité incendie n'est déduit de cette classification.
 - Validation professionnelle requise avant usage en production.

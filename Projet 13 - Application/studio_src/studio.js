@@ -534,6 +534,9 @@ function advanced() {
     (kind === 'history' ? 'disabled' : '') +
     '><h3>Lecture du dessin</h3>' +
     toggle('vision', 'Détecter les formes avec OpenCV') +
+    (settings.vision
+      ? toggle('vision_model', 'Utiliser le modèle ML (repli sur les règles)')
+      : '') +
     '<label class="row">Unité source<select data-setting="units">' +
     ['auto', 'm', 'cm', 'mm', 'po', 'pi']
       .map((u) => option(u, u === 'auto' ? 'Automatique' : u, settings.units))
@@ -1101,7 +1104,14 @@ function analysis() {
     ic('layers') +
     'Éléments identifiés</h3>' +
     facts +
-    row('Détection OpenCV', study.parametres.vision ? 'Activée' : 'Désactivée') +
+    row(
+      'Détection OpenCV',
+      !study.parametres.vision
+        ? 'Calques seuls'
+        : study.parametres.vision_model === false
+          ? 'Règles seules'
+          : 'Règles + modèle'
+    ) +
     row('Mode accès adaptatif', study.parametres.adaptive_access ? 'Activé' : 'Désactivé') +
     (unknown.length ? '<p>Calques à vérifier · ' + unknown.map(html).join(', ') + '</p>' : '') +
     (hyp.length
@@ -1140,7 +1150,29 @@ function analysis() {
     ic('arrow-right') +
     '</button></section></div>' +
     '<div id="vision-details-slot"></div>';
-  renderVisionDetails($('#vision-details-slot'), study.features || []);
+  const visionItems =
+    study.features ||
+    (study.plan?.objets || []).map((o) => ({
+      id: o.id,
+      kind: o.classe,
+      layer: o.calque,
+      source: o.source || 'non renseignée',
+      confidence: o.confiance ?? null,
+    })) ||
+    [];
+  const fallbackItems =
+    !visionItems.length && Array.isArray(study.plan?.hypotheses_opencv)
+      ? study.plan.hypotheses_opencv.map((h) => ({
+          id: h.id,
+          kind: h.categorie,
+          layer: h.calque,
+          source: h.source || 'non renseignée',
+          confidence: h.confiance ?? null,
+        }))
+      : visionItems;
+  renderVisionDetails($('#vision-details-slot'), fallbackItems, {
+    stats: study.plan?.vision_stats || null,
+  });
   drawAnalysis(true);
 }
 function drawAnalysis(show) {

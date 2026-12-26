@@ -60,10 +60,21 @@ export function renderVisionDetails(container, features = [], options = {}) {
             .join("")
         : `<tr><td colspan="5" class="empty">Aucun objet détecté pour cette étude.</td></tr>`;
 
-    const modelSummary =
-        counts.modele > 0
-            ? `Modèle sollicité : <strong>${counts.modele}</strong> prédiction(s) retenue(s).`
+    const stats = options.stats || null;
+    let modelSummary = "";
+    if (stats) {
+        const statusLabels = {
+            absent: "Modèle absent (repli sur les règles)",
+            utilise: `Modèle utilisé : ${stats.appels_modele ?? 0} appel(s), ${stats.predictions_retenues ?? 0} prédiction(s) retenue(s)`,
+            disponible_non_appele: "Modèle disponible, non sollicité sur ce plan",
+            non_sollicite: "Modèle non sollicité (mode calques seuls)",
+        };
+        modelSummary = statusLabels[stats.modele_statut] || "Statut du modèle non renseigné";
+    } else {
+        modelSummary = counts.modele > 0
+            ? `Modèle sollicité : ${counts.modele} prédiction(s) retenue(s).`
             : "Aucune prédiction du modèle retenue sur ce plan (modèle absent ou non sollicité).";
+    }
 
     container.innerHTML = `
     <section class="vision-details">

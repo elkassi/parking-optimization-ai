@@ -565,3 +565,49 @@ def test_shape_classifier_fallback_on_missing_model_and_invalid_input(tmp_path):
     # Entrées invalides (mauvaise taille, NaN)
     assert predict_shape_features([1.0, 2.0]) == (None, None)
     assert predict_shape_features([float("nan")] * 8) == (None, None)
+
+
+def test_modele_seuil_080_et_classe_autre(monkeypatch):
+    """Une prédiction < 0.80 ou de classe 'autre' ne doit pas être retenue."""
+    from shapely.geometry import Polygon
+    from parking.models import Feature
+    from parking import vision
+
+    # Rectangle simple non reconnu par les règles strictes
+    poly = Polygon([(0, 0), (1.0, 0), (1.0, 0.5), (0, 0.5)])
+    boundary = Polygon([(-5, -5), (10, -5), (10, 10), (-5, 10)])
+    unknown = [Feature("u1", "SYMBOLES", "inconnu", poly)]
+
+    monkeypatch.setattr(vision, "load_shape_classifier", lambda *a, **k: object())
+
+    # 1) Sous le seuil (0.79) -> rejeté
+    monkeypatch.setattr(vision, "predict_shape_features", lambda *a, **k: ("poteau", 0.79))
+    stats_low = {}
+    inferred_low, rest_low = vision.infer_shapes(unknown, boundary, use_model=True, stats=stats_low)
+    assert inferred_low == []
+    assert len(rest_low) == 1
+    assert stats_low.get("appels_modele") == 1
+    assert stats_low.get("predictions_retenues") == 0
+
+    # 2) Classe "autre" même avec confiance élevée -> rejeté
+    monkeypatch.setattr(vision, "predict_shape_features", lambda *a, **k: ("autre", 0.99))
+    stats_autre = {}
+    inferred_autre, rest_autre = vision.infer_shapes(unknown, boundary, use_model=True, stats=stats_autre)
+    assert inferred_autre == []
+    assert len(rest_autre) == 1
+    assert stats_autre.get("predictions_retenues") == 0
+
+
+def test_modele_entrees_invalides_et_repli(monkeypatch):
+    """Des entrées invalides ou un modèle absent déclenchent un repli propre (None, None)."""
+    from parking import vision
+
+    # Entrées invalides (mauvaise taille, NaN, inf, type incorrect)
+    assert vision.predict_shape_features([1.0, 2.0]) == (None, None)
+    assert vision.predict_shape_features([float("nan")] * 8) == (None, None)
+    assert vision.predict_shape_features([float("inf")] * 8) == (None, None)
+    assert vision.predict_shape_features(None) == (None, None)
+
+    # Modèle absent -> repli sans exception
+    assert vision.load_shape_classifier("modele_inexistant.joblib") is None
+    assert vision.predict_shape_features([1.0] * 8, model_path="modele_inexistant.joblib") == (None, None)
