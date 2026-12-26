@@ -1,5 +1,6 @@
 import './style.css';
 import { apiFetch } from './access.js';
+import { renderBenchmarks } from './benchmarks.js';
 import { catalogView } from './catalog.js';
 import { renderVisionDetails } from './vision-details.js';
 import { Viewer, preview } from './map.js';
@@ -846,7 +847,12 @@ function comparison() {
     study.plan.fichier + (rankLimit ? ' · Classement par score global' : ''),
   );
   if (!list.length) {
-    $('#report').innerHTML += '<p>Générez des variantes pour les comparer.</p>';
+    $('#report').innerHTML +=
+      '<p>Générez des variantes pour les comparer.</p>' +
+      (study.token || study.analyse_id ? '<div id="ortools-benchmarks"></div>' : '');
+    if (study.token || study.analyse_id) {
+      renderBenchmarks($('#ortools-benchmarks'), study, { apiBase: api, onIcons: icons });
+    }
     return;
   }
   const indicators = [
@@ -980,8 +986,10 @@ function comparison() {
       .filter((v) => typeof v === 'string')
       .map((v) => '<p>' + html(v) + '</p>')
       .join('') +
-    '</details></section></div>';
+    '</details></section></div>' +
+    '<div id="ortools-benchmarks"></div>';
   all('.variant canvas').forEach((c, i) => preview(c, study, list[i], true));
+  renderBenchmarks($('#ortools-benchmarks'), study, { apiBase: api, onIcons: icons });
 }
 function visionCompare() {
   const params = { ...study.parametres, vision: !study.parametres.vision };

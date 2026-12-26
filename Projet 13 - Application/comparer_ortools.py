@@ -15,6 +15,7 @@ from datetime import datetime, timezone
 import hashlib
 import json
 from pathlib import Path
+import subprocess
 from typing import Iterable
 
 from parking.cad import load_plan
@@ -48,6 +49,20 @@ CSV_COLUMNS = (
 
 def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
+
+def _git_commit() -> str:
+    try:
+        out = subprocess.run(
+            ["git", "-C", str(Path(__file__).resolve().parent), "rev-parse", "HEAD"],
+            check=True,
+            capture_output=True,
+            text=True,
+            timeout=5,
+        )
+        return out.stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return "inconnu"
 
 
 def _serialize_variant(analysis: Analysis, layout) -> dict:
@@ -175,6 +190,7 @@ def comparer_angles(
     return {
         "schema_version": "1.1",
         "source": "ortools",
+        "code_version": _git_commit(),
         "genere_le": datetime.now(timezone.utc).isoformat(),
         "fichier": plan_path.name,
         "plan_sha256": plan_hash,
@@ -268,6 +284,7 @@ def comparer_v2_vs_ameliore(
 
     return {
         "schema_version": "1.0",
+        "code_version": improved.get("code_version", "inconnu"),
         "fichier": Path(plan_path).name,
         "plan_sha256": improved["plan_sha256"],
         "parametres_communs": {

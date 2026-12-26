@@ -24,6 +24,7 @@ from parking.exports import dxf_export, pdf_export, result_data, results_zip
 from parking.models import Analysis, PlanError, Settings
 from parking.optimize import analyse
 from parking.samples import MOROCCO
+from parking.studio_benchmarks import archived_study_benchmarks, study_benchmarks
 from parking.studio_catalog import router as catalog_router
 from parking.suivi_application import EXPERIMENT, _disabled
 from parking_api import history_error, install_api
@@ -315,6 +316,24 @@ def data():
         status = "désactivé"
     return dict(dvc=dataset_status(), versions=versions, sqlite=db, history=recent,
                 mlflow=dict(status=status, experiment=EXPERIMENT))
+
+
+@studio_router.get("/benchmarks/{token}")
+def benchmarks(token: str, response: Response):
+    """Mesures OR-Tools rattachées à l’étude côté serveur, sans chemin fourni par le client."""
+    study = _study(token)
+    response.headers["Cache-Control"] = "no-store"
+    return study_benchmarks(study.analysis, study.raw)
+
+
+@studio_router.get("/benchmarks/archive/{analyse_id}")
+def archived_benchmarks(analyse_id: str, response: Response):
+    """Mesures OR-Tools pour une étude réouverte depuis l’historique SQLite."""
+    saved = history.get_analysis(analyse_id)
+    if saved is None:
+        raise HTTPException(404, "Analyse introuvable.")
+    response.headers["Cache-Control"] = "no-store"
+    return archived_study_benchmarks(saved)
 
 
 studio_router.include_router(catalog_router)

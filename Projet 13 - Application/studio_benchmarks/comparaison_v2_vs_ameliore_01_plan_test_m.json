@@ -1,0 +1,1999 @@
+{
+  "schema_version": "1.0",
+  "code_version": "e27adce50c1098d2f9f82c9c3934b10808701570",
+  "fichier": "01_plan_test_m.dxf",
+  "plan_sha256": "dd8a320ad2ce9f493a14c47346c8ad82c8b14637c3b5ef71b9010e7854dba665",
+  "parametres_communs": {
+    "min_pmr": 2,
+    "solve_seconds": 3.0,
+    "angles": [
+      45,
+      60,
+      90
+    ]
+  },
+  "v2": {
+    "schema_version": "1.1",
+    "source": "ortools",
+    "code_version": "e27adce50c1098d2f9f82c9c3934b10808701570",
+    "genere_le": "2026-12-26T15:41:51.039768+00:00",
+    "fichier": "01_plan_test_m.dxf",
+    "plan_sha256": "dd8a320ad2ce9f493a14c47346c8ad82c8b14637c3b5ef71b9010e7854dba665",
+    "grid_step_m": 0.5,
+    "parametres_communs": {
+      "min_pmr": 2,
+      "solve_seconds": 3.0,
+      "angles": [
+        45,
+        60,
+        90
+      ],
+      "grid_step_m": 0.5
+    },
+    "essais": [
+      {
+        "fichier": "01_plan_test_m.dxf",
+        "plan_sha256": "dd8a320ad2ce9f493a14c47346c8ad82c8b14637c3b5ef71b9010e7854dba665",
+        "angle_deg": 45,
+        "grid_step_m": 0.5,
+        "parametres": {
+          "units": "auto",
+          "layer_overrides": {},
+          "angle": 45,
+          "vision": false,
+          "width": 2.5,
+          "depth": 5.0,
+          "pmr_width": 3.3,
+          "transfer_width": 0.8,
+          "pedestrian_width": 1.5,
+          "multi_aisle": true,
+          "adaptive_access": false,
+          "circulation_retention": 95,
+          "aisle_width": 6.0,
+          "clearance": 0.2,
+          "min_pmr": 2,
+          "variants": 4,
+          "solve_seconds": 3.0
+        },
+        "temps_calcul_s": 0.2432,
+        "faisable": true,
+        "statut": "Réalisable",
+        "meilleure_capacite": 14,
+        "meilleure_capacite_profils": [
+          "A"
+        ],
+        "meilleur_score_sur_100": 76.31,
+        "meilleur_score_profils": [
+          "B"
+        ],
+        "nb_variantes": 4,
+        "notes": [
+          "D · Compromis retient la meilleure solution distincte restante pour cet objectif."
+        ],
+        "variantes": [
+          {
+            "id": "variante-01",
+            "profil": "A",
+            "titre": "A · Capacité",
+            "statut_solveur": "OPTIMAL",
+            "capacite": 14,
+            "pmr": 4,
+            "circulation_sur_100": 58.42,
+            "marche_pmr_m": 6.26,
+            "score_sur_100": 73.18,
+            "indicateurs": {
+              "total": 14,
+              "standard": 10,
+              "pmr": 4,
+              "m2_par_place": 53.43,
+              "nb_allees": 1,
+              "voie_m": 34.0,
+              "marche_pmr_m": 6.26,
+              "degagement_min_m": 0.26,
+              "angle_deg": 45,
+              "surface_libre_m2": 247.19,
+              "virages": 0,
+              "largeur_voie_m": 6,
+              "recul_m": 0.51,
+              "marge_voie_m": 2.2,
+              "circulation_sur_100": 58.42,
+              "score_sur_100": 73.18
+            }
+          },
+          {
+            "id": "variante-02",
+            "profil": "B",
+            "titre": "B · Circulation",
+            "statut_solveur": "OPTIMAL",
+            "capacite": 13,
+            "pmr": 7,
+            "circulation_sur_100": 100.0,
+            "marche_pmr_m": 12.42,
+            "score_sur_100": 76.31,
+            "indicateurs": {
+              "total": 13,
+              "standard": 6,
+              "pmr": 7,
+              "m2_par_place": 57.54,
+              "nb_allees": 1,
+              "voie_m": 34.0,
+              "marche_pmr_m": 12.42,
+              "degagement_min_m": 0.68,
+              "angle_deg": 45,
+              "surface_libre_m2": 240.59,
+              "virages": 0,
+              "largeur_voie_m": 6,
+              "recul_m": 3.03,
+              "marge_voie_m": 2.2,
+              "circulation_sur_100": 100.0,
+              "score_sur_100": 76.31
+            }
+          },
+          {
+            "id": "variante-03",
+            "profil": "C",
+            "titre": "C · Accès PMR",
+            "statut_solveur": "OPTIMAL",
+            "capacite": 13,
+            "pmr": 2,
+            "circulation_sur_100": 58.42,
+            "marche_pmr_m": 3.9,
+            "score_sur_100": 72.69,
+            "indicateurs": {
+              "total": 13,
+              "standard": 11,
+              "pmr": 2,
+              "m2_par_place": 57.54,
+              "nb_allees": 1,
+              "voie_m": 34.0,
+              "marche_pmr_m": 3.9,
+              "degagement_min_m": 0.26,
+              "angle_deg": 45,
+              "surface_libre_m2": 278.2,
+              "virages": 0,
+              "largeur_voie_m": 6,
+              "recul_m": 0.51,
+              "marge_voie_m": 2.2,
+              "circulation_sur_100": 58.42,
+              "score_sur_100": 72.69
+            }
+          },
+          {
+            "id": "variante-04",
+            "profil": "D",
+            "titre": "D · Compromis",
+            "statut_solveur": "OPTIMAL",
+            "capacite": 13,
+            "pmr": 2,
+            "circulation_sur_100": 58.42,
+            "marche_pmr_m": 3.9,
+            "score_sur_100": 72.69,
+            "indicateurs": {
+              "total": 13,
+              "standard": 11,
+              "pmr": 2,
+              "m2_par_place": 57.54,
+              "nb_allees": 1,
+              "voie_m": 34.0,
+              "marche_pmr_m": 3.9,
+              "degagement_min_m": 0.26,
+              "angle_deg": 45,
+              "surface_libre_m2": 278.2,
+              "virages": 0,
+              "largeur_voie_m": 6,
+              "recul_m": 0.51,
+              "marge_voie_m": 2.2,
+              "circulation_sur_100": 58.42,
+              "score_sur_100": 72.69
+            }
+          }
+        ]
+      },
+      {
+        "fichier": "01_plan_test_m.dxf",
+        "plan_sha256": "dd8a320ad2ce9f493a14c47346c8ad82c8b14637c3b5ef71b9010e7854dba665",
+        "angle_deg": 60,
+        "grid_step_m": 0.5,
+        "parametres": {
+          "units": "auto",
+          "layer_overrides": {},
+          "angle": 60,
+          "vision": false,
+          "width": 2.5,
+          "depth": 5.0,
+          "pmr_width": 3.3,
+          "transfer_width": 0.8,
+          "pedestrian_width": 1.5,
+          "multi_aisle": true,
+          "adaptive_access": false,
+          "circulation_retention": 95,
+          "aisle_width": 6.0,
+          "clearance": 0.2,
+          "min_pmr": 2,
+          "variants": 4,
+          "solve_seconds": 3.0
+        },
+        "temps_calcul_s": 0.323,
+        "faisable": true,
+        "statut": "Réalisable",
+        "meilleure_capacite": 17,
+        "meilleure_capacite_profils": [
+          "A"
+        ],
+        "meilleur_score_sur_100": 79.5,
+        "meilleur_score_profils": [
+          "B"
+        ],
+        "nb_variantes": 4,
+        "notes": [
+          "D · Compromis retient la meilleure solution distincte restante pour cet objectif."
+        ],
+        "variantes": [
+          {
+            "id": "variante-01",
+            "profil": "A",
+            "titre": "A · Capacité",
+            "statut_solveur": "OPTIMAL",
+            "capacite": 17,
+            "pmr": 4,
+            "circulation_sur_100": 66.04,
+            "marche_pmr_m": 6.26,
+            "score_sur_100": 75.51,
+            "indicateurs": {
+              "total": 17,
+              "standard": 13,
+              "pmr": 4,
+              "m2_par_place": 44.0,
+              "nb_allees": 1,
+              "voie_m": 34.0,
+              "marche_pmr_m": 6.26,
+              "degagement_min_m": 0.39,
+              "angle_deg": 60,
+              "surface_libre_m2": 217.48,
+              "virages": 0,
+              "largeur_voie_m": 6,
+              "recul_m": 0.96,
+              "marge_voie_m": 2.2,
+              "circulation_sur_100": 66.04,
+              "score_sur_100": 75.51
+            }
+          },
+          {
+            "id": "variante-02",
+            "profil": "B",
+            "titre": "B · Circulation",
+            "statut_solveur": "OPTIMAL",
+            "capacite": 16,
+            "pmr": 2,
+            "circulation_sur_100": 82.08,
+            "marche_pmr_m": 3.91,
+            "score_sur_100": 79.5,
+            "indicateurs": {
+              "total": 16,
+              "standard": 14,
+              "pmr": 2,
+              "m2_par_place": 46.75,
+              "nb_allees": 1,
+              "voie_m": 34.0,
+              "marche_pmr_m": 3.91,
+              "degagement_min_m": 0.26,
+              "angle_deg": 60,
+              "surface_libre_m2": 249.79,
+              "virages": 0,
+              "largeur_voie_m": 6,
+              "recul_m": 1.92,
+              "marge_voie_m": 2.2,
+              "circulation_sur_100": 82.08,
+              "score_sur_100": 79.5
+            }
+          },
+          {
+            "id": "variante-03",
+            "profil": "C",
+            "titre": "C · Accès PMR",
+            "statut_solveur": "OPTIMAL",
+            "capacite": 16,
+            "pmr": 2,
+            "circulation_sur_100": 66.04,
+            "marche_pmr_m": 3.9,
+            "score_sur_100": 75.51,
+            "indicateurs": {
+              "total": 16,
+              "standard": 14,
+              "pmr": 2,
+              "m2_par_place": 46.75,
+              "nb_allees": 1,
+              "voie_m": 34.0,
+              "marche_pmr_m": 3.9,
+              "degagement_min_m": 0.39,
+              "angle_deg": 60,
+              "surface_libre_m2": 249.82,
+              "virages": 0,
+              "largeur_voie_m": 6,
+              "recul_m": 0.96,
+              "marge_voie_m": 2.2,
+              "circulation_sur_100": 66.04,
+              "score_sur_100": 75.51
+            }
+          },
+          {
+            "id": "variante-04",
+            "profil": "D",
+            "titre": "D · Compromis",
+            "statut_solveur": "OPTIMAL",
+            "capacite": 16,
+            "pmr": 4,
+            "circulation_sur_100": 82.08,
+            "marche_pmr_m": 6.26,
+            "score_sur_100": 76.96,
+            "indicateurs": {
+              "total": 16,
+              "standard": 12,
+              "pmr": 4,
+              "m2_par_place": 46.75,
+              "nb_allees": 1,
+              "voie_m": 34.0,
+              "marche_pmr_m": 6.26,
+              "degagement_min_m": 0.43,
+              "angle_deg": 60,
+              "surface_libre_m2": 231.79,
+              "virages": 0,
+              "largeur_voie_m": 6,
+              "recul_m": 1.92,
+              "marge_voie_m": 2.2,
+              "circulation_sur_100": 82.08,
+              "score_sur_100": 76.96
+            }
+          }
+        ]
+      },
+      {
+        "fichier": "01_plan_test_m.dxf",
+        "plan_sha256": "dd8a320ad2ce9f493a14c47346c8ad82c8b14637c3b5ef71b9010e7854dba665",
+        "angle_deg": 90,
+        "grid_step_m": 0.5,
+        "parametres": {
+          "units": "auto",
+          "layer_overrides": {},
+          "angle": 90,
+          "vision": false,
+          "width": 2.5,
+          "depth": 5.0,
+          "pmr_width": 3.3,
+          "transfer_width": 0.8,
+          "pedestrian_width": 1.5,
+          "multi_aisle": true,
+          "adaptive_access": false,
+          "circulation_retention": 95,
+          "aisle_width": 6.0,
+          "clearance": 0.2,
+          "min_pmr": 2,
+          "variants": 4,
+          "solve_seconds": 3.0
+        },
+        "temps_calcul_s": 0.1627,
+        "faisable": true,
+        "statut": "Réalisable",
+        "meilleure_capacite": 24,
+        "meilleure_capacite_profils": [
+          "A",
+          "D"
+        ],
+        "meilleur_score_sur_100": 77.0,
+        "meilleur_score_profils": [
+          "D"
+        ],
+        "nb_variantes": 4,
+        "notes": [],
+        "variantes": [
+          {
+            "id": "variante-01",
+            "profil": "A",
+            "titre": "A · Capacité",
+            "statut_solveur": "OPTIMAL",
+            "capacite": 24,
+            "pmr": 2,
+            "circulation_sur_100": 58.33,
+            "marche_pmr_m": 8.04,
+            "score_sur_100": 72.88,
+            "indicateurs": {
+              "total": 24,
+              "standard": 22,
+              "pmr": 2,
+              "m2_par_place": 31.17,
+              "nb_allees": 1,
+              "voie_m": 34.0,
+              "marche_pmr_m": 8.04,
+              "degagement_min_m": 0.2,
+              "angle_deg": 90,
+              "surface_libre_m2": 162.97,
+              "virages": 0,
+              "largeur_voie_m": 6,
+              "recul_m": 0.5,
+              "marge_voie_m": 2.2,
+              "circulation_sur_100": 58.33,
+              "score_sur_100": 72.88
+            }
+          },
+          {
+            "id": "variante-02",
+            "profil": "B",
+            "titre": "B · Circulation",
+            "statut_solveur": "OPTIMAL",
+            "capacite": 22,
+            "pmr": 2,
+            "circulation_sur_100": 75.0,
+            "marche_pmr_m": 13.65,
+            "score_sur_100": 70.07,
+            "indicateurs": {
+              "total": 22,
+              "standard": 20,
+              "pmr": 2,
+              "m2_par_place": 34.0,
+              "nb_allees": 1,
+              "voie_m": 34.0,
+              "marche_pmr_m": 13.65,
+              "degagement_min_m": 0.2,
+              "angle_deg": 90,
+              "surface_libre_m2": 171.61,
+              "virages": 0,
+              "largeur_voie_m": 6,
+              "recul_m": 1.5,
+              "marge_voie_m": 2.2,
+              "circulation_sur_100": 75.0,
+              "score_sur_100": 70.07
+            }
+          },
+          {
+            "id": "variante-03",
+            "profil": "C",
+            "titre": "C · Accès PMR",
+            "statut_solveur": "OPTIMAL",
+            "capacite": 23,
+            "pmr": 2,
+            "circulation_sur_100": 58.33,
+            "marche_pmr_m": 3.9,
+            "score_sur_100": 75.17,
+            "indicateurs": {
+              "total": 23,
+              "standard": 21,
+              "pmr": 2,
+              "m2_par_place": 32.52,
+              "nb_allees": 1,
+              "voie_m": 34.0,
+              "marche_pmr_m": 3.9,
+              "degagement_min_m": 0.2,
+              "angle_deg": 90,
+              "surface_libre_m2": 187.58,
+              "virages": 0,
+              "largeur_voie_m": 6,
+              "recul_m": 0.5,
+              "marge_voie_m": 2.2,
+              "circulation_sur_100": 58.33,
+              "score_sur_100": 75.17
+            }
+          },
+          {
+            "id": "variante-04",
+            "profil": "D",
+            "titre": "D · Compromis",
+            "statut_solveur": "OPTIMAL",
+            "capacite": 24,
+            "pmr": 2,
+            "circulation_sur_100": 58.33,
+            "marche_pmr_m": 3.91,
+            "score_sur_100": 77.0,
+            "indicateurs": {
+              "total": 24,
+              "standard": 22,
+              "pmr": 2,
+              "m2_par_place": 31.17,
+              "nb_allees": 1,
+              "voie_m": 34.0,
+              "marche_pmr_m": 3.91,
+              "degagement_min_m": 0.2,
+              "angle_deg": 90,
+              "surface_libre_m2": 175.05,
+              "virages": 0,
+              "largeur_voie_m": 6,
+              "recul_m": 0.5,
+              "marge_voie_m": 2.2,
+              "circulation_sur_100": 58.33,
+              "score_sur_100": 77.0
+            }
+          }
+        ]
+      }
+    ],
+    "classement": [
+      {
+        "rang": 1,
+        "angle_deg": 90,
+        "meilleure_capacite": 24,
+        "meilleure_capacite_profils": [
+          "A",
+          "D"
+        ],
+        "meilleur_score_sur_100": 77.0,
+        "meilleur_score_profils": [
+          "D"
+        ],
+        "nb_variantes": 4,
+        "temps_calcul_s": 0.1627
+      },
+      {
+        "rang": 2,
+        "angle_deg": 60,
+        "meilleure_capacite": 17,
+        "meilleure_capacite_profils": [
+          "A"
+        ],
+        "meilleur_score_sur_100": 79.5,
+        "meilleur_score_profils": [
+          "B"
+        ],
+        "nb_variantes": 4,
+        "temps_calcul_s": 0.323
+      },
+      {
+        "rang": 3,
+        "angle_deg": 45,
+        "meilleure_capacite": 14,
+        "meilleure_capacite_profils": [
+          "A"
+        ],
+        "meilleur_score_sur_100": 76.31,
+        "meilleur_score_profils": [
+          "B"
+        ],
+        "nb_variantes": 4,
+        "temps_calcul_s": 0.2432
+      }
+    ],
+    "essais_sans_solution": []
+  },
+  "ameliore": {
+    "schema_version": "1.1",
+    "source": "ortools",
+    "code_version": "e27adce50c1098d2f9f82c9c3934b10808701570",
+    "genere_le": "2026-12-26T15:41:53.383025+00:00",
+    "fichier": "01_plan_test_m.dxf",
+    "plan_sha256": "dd8a320ad2ce9f493a14c47346c8ad82c8b14637c3b5ef71b9010e7854dba665",
+    "grid_step_m": 0.25,
+    "parametres_communs": {
+      "min_pmr": 2,
+      "solve_seconds": 3.0,
+      "angles": [
+        45,
+        60,
+        90
+      ],
+      "grid_step_m": 0.25
+    },
+    "essais": [
+      {
+        "fichier": "01_plan_test_m.dxf",
+        "plan_sha256": "dd8a320ad2ce9f493a14c47346c8ad82c8b14637c3b5ef71b9010e7854dba665",
+        "angle_deg": 45,
+        "grid_step_m": 0.25,
+        "parametres": {
+          "units": "auto",
+          "layer_overrides": {},
+          "angle": 45,
+          "vision": false,
+          "width": 2.5,
+          "depth": 5.0,
+          "pmr_width": 3.3,
+          "transfer_width": 0.8,
+          "pedestrian_width": 1.5,
+          "multi_aisle": true,
+          "adaptive_access": false,
+          "circulation_retention": 95,
+          "aisle_width": 6.0,
+          "clearance": 0.2,
+          "min_pmr": 2,
+          "variants": 4,
+          "solve_seconds": 3.0
+        },
+        "temps_calcul_s": 0.6447,
+        "faisable": true,
+        "statut": "Réalisable",
+        "meilleure_capacite": 14,
+        "meilleure_capacite_profils": [
+          "A"
+        ],
+        "meilleur_score_sur_100": 76.31,
+        "meilleur_score_profils": [
+          "B"
+        ],
+        "nb_variantes": 4,
+        "notes": [
+          "D · Compromis retient la meilleure solution distincte restante pour cet objectif."
+        ],
+        "variantes": [
+          {
+            "id": "variante-01",
+            "profil": "A",
+            "titre": "A · Capacité",
+            "statut_solveur": "OPTIMAL",
+            "capacite": 14,
+            "pmr": 4,
+            "circulation_sur_100": 62.63,
+            "marche_pmr_m": 6.17,
+            "score_sur_100": 74.33,
+            "indicateurs": {
+              "total": 14,
+              "standard": 10,
+              "pmr": 4,
+              "m2_par_place": 53.43,
+              "nb_allees": 1,
+              "voie_m": 34.0,
+              "marche_pmr_m": 6.17,
+              "degagement_min_m": 0.33,
+              "angle_deg": 45,
+              "surface_libre_m2": 247.37,
+              "virages": 0,
+              "largeur_voie_m": 6,
+              "recul_m": 0.76,
+              "marge_voie_m": 2.2,
+              "circulation_sur_100": 62.63,
+              "score_sur_100": 74.33
+            }
+          },
+          {
+            "id": "variante-02",
+            "profil": "B",
+            "titre": "B · Circulation",
+            "statut_solveur": "OPTIMAL",
+            "capacite": 13,
+            "pmr": 7,
+            "circulation_sur_100": 100.0,
+            "marche_pmr_m": 12.42,
+            "score_sur_100": 76.31,
+            "indicateurs": {
+              "total": 13,
+              "standard": 6,
+              "pmr": 7,
+              "m2_par_place": 57.54,
+              "nb_allees": 1,
+              "voie_m": 34.0,
+              "marche_pmr_m": 12.42,
+              "degagement_min_m": 0.68,
+              "angle_deg": 45,
+              "surface_libre_m2": 240.59,
+              "virages": 0,
+              "largeur_voie_m": 6,
+              "recul_m": 3.03,
+              "marge_voie_m": 2.2,
+              "circulation_sur_100": 100.0,
+              "score_sur_100": 76.31
+            }
+          },
+          {
+            "id": "variante-03",
+            "profil": "C",
+            "titre": "C · Accès PMR",
+            "statut_solveur": "OPTIMAL",
+            "capacite": 13,
+            "pmr": 2,
+            "circulation_sur_100": 62.63,
+            "marche_pmr_m": 3.9,
+            "score_sur_100": 73.74,
+            "indicateurs": {
+              "total": 13,
+              "standard": 11,
+              "pmr": 2,
+              "m2_par_place": 57.54,
+              "nb_allees": 1,
+              "voie_m": 34.0,
+              "marche_pmr_m": 3.9,
+              "degagement_min_m": 0.33,
+              "angle_deg": 45,
+              "surface_libre_m2": 278.2,
+              "virages": 0,
+              "largeur_voie_m": 6,
+              "recul_m": 0.76,
+              "marge_voie_m": 2.2,
+              "circulation_sur_100": 62.63,
+              "score_sur_100": 73.74
+            }
+          },
+          {
+            "id": "variante-04",
+            "profil": "D",
+            "titre": "D · Compromis",
+            "statut_solveur": "OPTIMAL",
+            "capacite": 13,
+            "pmr": 2,
+            "circulation_sur_100": 62.63,
+            "marche_pmr_m": 3.9,
+            "score_sur_100": 73.74,
+            "indicateurs": {
+              "total": 13,
+              "standard": 11,
+              "pmr": 2,
+              "m2_par_place": 57.54,
+              "nb_allees": 1,
+              "voie_m": 34.0,
+              "marche_pmr_m": 3.9,
+              "degagement_min_m": 0.23,
+              "angle_deg": 45,
+              "surface_libre_m2": 278.2,
+              "virages": 0,
+              "largeur_voie_m": 6,
+              "recul_m": 0.76,
+              "marge_voie_m": 2.2,
+              "circulation_sur_100": 62.63,
+              "score_sur_100": 73.74
+            }
+          }
+        ]
+      },
+      {
+        "fichier": "01_plan_test_m.dxf",
+        "plan_sha256": "dd8a320ad2ce9f493a14c47346c8ad82c8b14637c3b5ef71b9010e7854dba665",
+        "angle_deg": 60,
+        "grid_step_m": 0.25,
+        "parametres": {
+          "units": "auto",
+          "layer_overrides": {},
+          "angle": 60,
+          "vision": false,
+          "width": 2.5,
+          "depth": 5.0,
+          "pmr_width": 3.3,
+          "transfer_width": 0.8,
+          "pedestrian_width": 1.5,
+          "multi_aisle": true,
+          "adaptive_access": false,
+          "circulation_retention": 95,
+          "aisle_width": 6.0,
+          "clearance": 0.2,
+          "min_pmr": 2,
+          "variants": 4,
+          "solve_seconds": 3.0
+        },
+        "temps_calcul_s": 1.1237,
+        "faisable": true,
+        "statut": "Réalisable",
+        "meilleure_capacite": 17,
+        "meilleure_capacite_profils": [
+          "A",
+          "C"
+        ],
+        "meilleur_score_sur_100": 80.52,
+        "meilleur_score_profils": [
+          "B"
+        ],
+        "nb_variantes": 4,
+        "notes": [
+          "C · Accès PMR retient la meilleure solution distincte restante pour cet objectif.",
+          "D · Compromis retient la meilleure solution distincte restante pour cet objectif."
+        ],
+        "variantes": [
+          {
+            "id": "variante-01",
+            "profil": "A",
+            "titre": "A · Capacité",
+            "statut_solveur": "OPTIMAL",
+            "capacite": 17,
+            "pmr": 2,
+            "circulation_sur_100": 66.04,
+            "marche_pmr_m": 4.02,
+            "score_sur_100": 77.91,
+            "indicateurs": {
+              "total": 17,
+              "standard": 15,
+              "pmr": 2,
+              "m2_par_place": 44.0,
+              "nb_allees": 1,
+              "voie_m": 34.0,
+              "marche_pmr_m": 4.02,
+              "degagement_min_m": 0.39,
+              "angle_deg": 60,
+              "surface_libre_m2": 235.24,
+              "virages": 0,
+              "largeur_voie_m": 6,
+              "recul_m": 0.96,
+              "marge_voie_m": 2.2,
+              "circulation_sur_100": 66.04,
+              "score_sur_100": 77.91
+            }
+          },
+          {
+            "id": "variante-02",
+            "profil": "B",
+            "titre": "B · Circulation",
+            "statut_solveur": "OPTIMAL",
+            "capacite": 16,
+            "pmr": 2,
+            "circulation_sur_100": 86.08,
+            "marche_pmr_m": 3.9,
+            "score_sur_100": 80.52,
+            "indicateurs": {
+              "total": 16,
+              "standard": 14,
+              "pmr": 2,
+              "m2_par_place": 46.75,
+              "nb_allees": 1,
+              "voie_m": 34.0,
+              "marche_pmr_m": 3.9,
+              "degagement_min_m": 0.21,
+              "angle_deg": 60,
+              "surface_libre_m2": 249.82,
+              "virages": 0,
+              "largeur_voie_m": 6,
+              "recul_m": 2.17,
+              "marge_voie_m": 2.2,
+              "circulation_sur_100": 86.08,
+              "score_sur_100": 80.52
+            }
+          },
+          {
+            "id": "variante-03",
+            "profil": "C",
+            "titre": "C · Accès PMR",
+            "statut_solveur": "OPTIMAL",
+            "capacite": 17,
+            "pmr": 2,
+            "circulation_sur_100": 66.04,
+            "marche_pmr_m": 3.9,
+            "score_sur_100": 78.07,
+            "indicateurs": {
+              "total": 17,
+              "standard": 15,
+              "pmr": 2,
+              "m2_par_place": 44.0,
+              "nb_allees": 1,
+              "voie_m": 34.0,
+              "marche_pmr_m": 3.9,
+              "degagement_min_m": 0.39,
+              "angle_deg": 60,
+              "surface_libre_m2": 235.51,
+              "virages": 0,
+              "largeur_voie_m": 6,
+              "recul_m": 0.96,
+              "marge_voie_m": 2.2,
+              "circulation_sur_100": 66.04,
+              "score_sur_100": 78.07
+            }
+          },
+          {
+            "id": "variante-04",
+            "profil": "D",
+            "titre": "D · Compromis",
+            "statut_solveur": "OPTIMAL",
+            "capacite": 16,
+            "pmr": 2,
+            "circulation_sur_100": 86.08,
+            "marche_pmr_m": 4.02,
+            "score_sur_100": 80.36,
+            "indicateurs": {
+              "total": 16,
+              "standard": 14,
+              "pmr": 2,
+              "m2_par_place": 46.75,
+              "nb_allees": 1,
+              "voie_m": 34.0,
+              "marche_pmr_m": 4.02,
+              "degagement_min_m": 0.22,
+              "angle_deg": 60,
+              "surface_libre_m2": 249.54,
+              "virages": 0,
+              "largeur_voie_m": 6,
+              "recul_m": 2.17,
+              "marge_voie_m": 2.2,
+              "circulation_sur_100": 86.08,
+              "score_sur_100": 80.36
+            }
+          }
+        ]
+      },
+      {
+        "fichier": "01_plan_test_m.dxf",
+        "plan_sha256": "dd8a320ad2ce9f493a14c47346c8ad82c8b14637c3b5ef71b9010e7854dba665",
+        "angle_deg": 90,
+        "grid_step_m": 0.25,
+        "parametres": {
+          "units": "auto",
+          "layer_overrides": {},
+          "angle": 90,
+          "vision": false,
+          "width": 2.5,
+          "depth": 5.0,
+          "pmr_width": 3.3,
+          "transfer_width": 0.8,
+          "pedestrian_width": 1.5,
+          "multi_aisle": true,
+          "adaptive_access": false,
+          "circulation_retention": 95,
+          "aisle_width": 6.0,
+          "clearance": 0.2,
+          "min_pmr": 2,
+          "variants": 4,
+          "solve_seconds": 3.0
+        },
+        "temps_calcul_s": 0.4606,
+        "faisable": true,
+        "statut": "Réalisable",
+        "meilleure_capacite": 24,
+        "meilleure_capacite_profils": [
+          "A",
+          "D"
+        ],
+        "meilleur_score_sur_100": 77.0,
+        "meilleur_score_profils": [
+          "D"
+        ],
+        "nb_variantes": 4,
+        "notes": [],
+        "variantes": [
+          {
+            "id": "variante-01",
+            "profil": "A",
+            "titre": "A · Capacité",
+            "statut_solveur": "OPTIMAL",
+            "capacite": 24,
+            "pmr": 2,
+            "circulation_sur_100": 58.33,
+            "marche_pmr_m": 8.04,
+            "score_sur_100": 72.88,
+            "indicateurs": {
+              "total": 24,
+              "standard": 22,
+              "pmr": 2,
+              "m2_par_place": 31.17,
+              "nb_allees": 1,
+              "voie_m": 34.0,
+              "marche_pmr_m": 8.04,
+              "degagement_min_m": 0.2,
+              "angle_deg": 90,
+              "surface_libre_m2": 162.97,
+              "virages": 0,
+              "largeur_voie_m": 6,
+              "recul_m": 0.5,
+              "marge_voie_m": 2.2,
+              "circulation_sur_100": 58.33,
+              "score_sur_100": 72.88
+            }
+          },
+          {
+            "id": "variante-02",
+            "profil": "B",
+            "titre": "B · Circulation",
+            "statut_solveur": "OPTIMAL",
+            "capacite": 22,
+            "pmr": 2,
+            "circulation_sur_100": 75.0,
+            "marche_pmr_m": 13.65,
+            "score_sur_100": 70.07,
+            "indicateurs": {
+              "total": 22,
+              "standard": 20,
+              "pmr": 2,
+              "m2_par_place": 34.0,
+              "nb_allees": 1,
+              "voie_m": 34.0,
+              "marche_pmr_m": 13.65,
+              "degagement_min_m": 0.2,
+              "angle_deg": 90,
+              "surface_libre_m2": 171.61,
+              "virages": 0,
+              "largeur_voie_m": 6,
+              "recul_m": 1.5,
+              "marge_voie_m": 2.2,
+              "circulation_sur_100": 75.0,
+              "score_sur_100": 70.07
+            }
+          },
+          {
+            "id": "variante-03",
+            "profil": "C",
+            "titre": "C · Accès PMR",
+            "statut_solveur": "OPTIMAL",
+            "capacite": 23,
+            "pmr": 2,
+            "circulation_sur_100": 58.33,
+            "marche_pmr_m": 3.9,
+            "score_sur_100": 75.17,
+            "indicateurs": {
+              "total": 23,
+              "standard": 21,
+              "pmr": 2,
+              "m2_par_place": 32.52,
+              "nb_allees": 1,
+              "voie_m": 34.0,
+              "marche_pmr_m": 3.9,
+              "degagement_min_m": 0.2,
+              "angle_deg": 90,
+              "surface_libre_m2": 187.58,
+              "virages": 0,
+              "largeur_voie_m": 6,
+              "recul_m": 0.5,
+              "marge_voie_m": 2.2,
+              "circulation_sur_100": 58.33,
+              "score_sur_100": 75.17
+            }
+          },
+          {
+            "id": "variante-04",
+            "profil": "D",
+            "titre": "D · Compromis",
+            "statut_solveur": "OPTIMAL",
+            "capacite": 24,
+            "pmr": 2,
+            "circulation_sur_100": 58.33,
+            "marche_pmr_m": 3.91,
+            "score_sur_100": 77.0,
+            "indicateurs": {
+              "total": 24,
+              "standard": 22,
+              "pmr": 2,
+              "m2_par_place": 31.17,
+              "nb_allees": 1,
+              "voie_m": 34.0,
+              "marche_pmr_m": 3.91,
+              "degagement_min_m": 0.2,
+              "angle_deg": 90,
+              "surface_libre_m2": 175.05,
+              "virages": 0,
+              "largeur_voie_m": 6,
+              "recul_m": 0.5,
+              "marge_voie_m": 2.2,
+              "circulation_sur_100": 58.33,
+              "score_sur_100": 77.0
+            }
+          }
+        ]
+      }
+    ],
+    "classement": [
+      {
+        "rang": 1,
+        "angle_deg": 90,
+        "meilleure_capacite": 24,
+        "meilleure_capacite_profils": [
+          "A",
+          "D"
+        ],
+        "meilleur_score_sur_100": 77.0,
+        "meilleur_score_profils": [
+          "D"
+        ],
+        "nb_variantes": 4,
+        "temps_calcul_s": 0.4606
+      },
+      {
+        "rang": 2,
+        "angle_deg": 60,
+        "meilleure_capacite": 17,
+        "meilleure_capacite_profils": [
+          "A",
+          "C"
+        ],
+        "meilleur_score_sur_100": 80.52,
+        "meilleur_score_profils": [
+          "B"
+        ],
+        "nb_variantes": 4,
+        "temps_calcul_s": 1.1237
+      },
+      {
+        "rang": 3,
+        "angle_deg": 45,
+        "meilleure_capacite": 14,
+        "meilleure_capacite_profils": [
+          "A"
+        ],
+        "meilleur_score_sur_100": 76.31,
+        "meilleur_score_profils": [
+          "B"
+        ],
+        "nb_variantes": 4,
+        "temps_calcul_s": 0.6447
+      }
+    ],
+    "essais_sans_solution": []
+  },
+  "deltas": [
+    {
+      "angle_deg": 45,
+      "v2_capacite": 14,
+      "ameliore_capacite": 14,
+      "delta_capacite": 0,
+      "v2_score_max": 76.31,
+      "ameliore_score_max": 76.31,
+      "delta_score_max": 0.0,
+      "v2_surface_libre_m2": 247.19,
+      "ameliore_surface_libre_m2": 247.37,
+      "delta_surface_libre_m2": 0.18,
+      "v2_temps_s": 0.2432,
+      "ameliore_temps_s": 0.6447,
+      "delta_temps_s": 0.4015
+    },
+    {
+      "angle_deg": 60,
+      "v2_capacite": 17,
+      "ameliore_capacite": 17,
+      "delta_capacite": 0,
+      "v2_score_max": 79.5,
+      "ameliore_score_max": 80.52,
+      "delta_score_max": 1.02,
+      "v2_surface_libre_m2": 217.48,
+      "ameliore_surface_libre_m2": 235.51,
+      "delta_surface_libre_m2": 18.03,
+      "v2_temps_s": 0.323,
+      "ameliore_temps_s": 1.1237,
+      "delta_temps_s": 0.8007
+    },
+    {
+      "angle_deg": 90,
+      "v2_capacite": 24,
+      "ameliore_capacite": 24,
+      "delta_capacite": 0,
+      "v2_score_max": 77.0,
+      "ameliore_score_max": 77.0,
+      "delta_score_max": 0.0,
+      "v2_surface_libre_m2": 175.05,
+      "ameliore_surface_libre_m2": 175.05,
+      "delta_surface_libre_m2": 0.0,
+      "v2_temps_s": 0.1627,
+      "ameliore_temps_s": 0.4606,
+      "delta_temps_s": 0.2979
+    }
+  ],
+  "etude_mixte": [
+    {
+      "paire_angles": [
+        90,
+        60
+      ],
+      "rangee_gauche_angle_cible": 90,
+      "rangee_droite_angle_cible": 60,
+      "valide": true,
+      "statut": "OPTIMAL",
+      "erreurs": [],
+      "capacite": 21,
+      "pmr": 2,
+      "circulation_sur_100": 58.33,
+      "marche_pmr_m": 8.04,
+      "surface_libre_m2": 184.23,
+      "score_sur_100": 67.58,
+      "orientations_par_rangee": {
+        "rangee_gauche": [
+          90
+        ],
+        "rangee_droite": [
+          60
+        ]
+      },
+      "orientations_par_place": [
+        {
+          "index": 0,
+          "rangee": "rangee_gauche",
+          "angle_deg": 90,
+          "pmr": true
+        },
+        {
+          "index": 1,
+          "rangee": "rangee_gauche",
+          "angle_deg": 90,
+          "pmr": true
+        },
+        {
+          "index": 2,
+          "rangee": "rangee_droite",
+          "angle_deg": 60,
+          "pmr": false
+        },
+        {
+          "index": 3,
+          "rangee": "rangee_droite",
+          "angle_deg": 60,
+          "pmr": false
+        },
+        {
+          "index": 4,
+          "rangee": "rangee_droite",
+          "angle_deg": 60,
+          "pmr": false
+        },
+        {
+          "index": 5,
+          "rangee": "rangee_droite",
+          "angle_deg": 60,
+          "pmr": false
+        },
+        {
+          "index": 6,
+          "rangee": "rangee_droite",
+          "angle_deg": 60,
+          "pmr": false
+        },
+        {
+          "index": 7,
+          "rangee": "rangee_droite",
+          "angle_deg": 60,
+          "pmr": false
+        },
+        {
+          "index": 8,
+          "rangee": "rangee_droite",
+          "angle_deg": 60,
+          "pmr": false
+        },
+        {
+          "index": 9,
+          "rangee": "rangee_droite",
+          "angle_deg": 60,
+          "pmr": false
+        },
+        {
+          "index": 10,
+          "rangee": "rangee_droite",
+          "angle_deg": 60,
+          "pmr": false
+        },
+        {
+          "index": 11,
+          "rangee": "rangee_gauche",
+          "angle_deg": 90,
+          "pmr": false
+        },
+        {
+          "index": 12,
+          "rangee": "rangee_gauche",
+          "angle_deg": 90,
+          "pmr": false
+        },
+        {
+          "index": 13,
+          "rangee": "rangee_gauche",
+          "angle_deg": 90,
+          "pmr": false
+        },
+        {
+          "index": 14,
+          "rangee": "rangee_gauche",
+          "angle_deg": 90,
+          "pmr": false
+        },
+        {
+          "index": 15,
+          "rangee": "rangee_gauche",
+          "angle_deg": 90,
+          "pmr": false
+        },
+        {
+          "index": 16,
+          "rangee": "rangee_gauche",
+          "angle_deg": 90,
+          "pmr": false
+        },
+        {
+          "index": 17,
+          "rangee": "rangee_gauche",
+          "angle_deg": 90,
+          "pmr": false
+        },
+        {
+          "index": 18,
+          "rangee": "rangee_gauche",
+          "angle_deg": 90,
+          "pmr": false
+        },
+        {
+          "index": 19,
+          "rangee": "rangee_gauche",
+          "angle_deg": 90,
+          "pmr": false
+        },
+        {
+          "index": 20,
+          "rangee": "rangee_gauche",
+          "angle_deg": 90,
+          "pmr": false
+        }
+      ],
+      "limites": [
+        "Les places PMR sont maintenues à 90°.",
+        "Les trajectoires de braquage entre rangées d'angles différents restent à valider par un professionnel."
+      ],
+      "temps_calcul_s": 0.2085
+    },
+    {
+      "paire_angles": [
+        60,
+        90
+      ],
+      "rangee_gauche_angle_cible": 60,
+      "rangee_droite_angle_cible": 90,
+      "valide": true,
+      "statut": "OPTIMAL",
+      "erreurs": [],
+      "capacite": 20,
+      "pmr": 2,
+      "circulation_sur_100": 58.33,
+      "marche_pmr_m": 4.02,
+      "surface_libre_m2": 213.98,
+      "score_sur_100": 69.63,
+      "orientations_par_rangee": {
+        "rangee_gauche": [
+          60
+        ],
+        "rangee_droite": [
+          90
+        ]
+      },
+      "orientations_par_place": [
+        {
+          "index": 0,
+          "rangee": "rangee_gauche",
+          "angle_deg": 90,
+          "pmr": true
+        },
+        {
+          "index": 1,
+          "rangee": "rangee_gauche",
+          "angle_deg": 90,
+          "pmr": true
+        },
+        {
+          "index": 2,
+          "rangee": "rangee_droite",
+          "angle_deg": 90,
+          "pmr": false
+        },
+        {
+          "index": 3,
+          "rangee": "rangee_droite",
+          "angle_deg": 90,
+          "pmr": false
+        },
+        {
+          "index": 4,
+          "rangee": "rangee_droite",
+          "angle_deg": 90,
+          "pmr": false
+        },
+        {
+          "index": 5,
+          "rangee": "rangee_droite",
+          "angle_deg": 90,
+          "pmr": false
+        },
+        {
+          "index": 6,
+          "rangee": "rangee_droite",
+          "angle_deg": 90,
+          "pmr": false
+        },
+        {
+          "index": 7,
+          "rangee": "rangee_droite",
+          "angle_deg": 90,
+          "pmr": false
+        },
+        {
+          "index": 8,
+          "rangee": "rangee_droite",
+          "angle_deg": 90,
+          "pmr": false
+        },
+        {
+          "index": 9,
+          "rangee": "rangee_droite",
+          "angle_deg": 90,
+          "pmr": false
+        },
+        {
+          "index": 10,
+          "rangee": "rangee_droite",
+          "angle_deg": 90,
+          "pmr": false
+        },
+        {
+          "index": 11,
+          "rangee": "rangee_droite",
+          "angle_deg": 90,
+          "pmr": false
+        },
+        {
+          "index": 12,
+          "rangee": "rangee_droite",
+          "angle_deg": 90,
+          "pmr": false
+        },
+        {
+          "index": 13,
+          "rangee": "rangee_droite",
+          "angle_deg": 90,
+          "pmr": false
+        },
+        {
+          "index": 14,
+          "rangee": "rangee_gauche",
+          "angle_deg": 60,
+          "pmr": false
+        },
+        {
+          "index": 15,
+          "rangee": "rangee_gauche",
+          "angle_deg": 60,
+          "pmr": false
+        },
+        {
+          "index": 16,
+          "rangee": "rangee_gauche",
+          "angle_deg": 60,
+          "pmr": false
+        },
+        {
+          "index": 17,
+          "rangee": "rangee_gauche",
+          "angle_deg": 60,
+          "pmr": false
+        },
+        {
+          "index": 18,
+          "rangee": "rangee_gauche",
+          "angle_deg": 60,
+          "pmr": false
+        },
+        {
+          "index": 19,
+          "rangee": "rangee_gauche",
+          "angle_deg": 60,
+          "pmr": false
+        }
+      ],
+      "limites": [
+        "Les places PMR sont maintenues à 90°.",
+        "Les trajectoires de braquage entre rangées d'angles différents restent à valider par un professionnel."
+      ],
+      "temps_calcul_s": 0.4048
+    },
+    {
+      "paire_angles": [
+        90,
+        45
+      ],
+      "rangee_gauche_angle_cible": 90,
+      "rangee_droite_angle_cible": 45,
+      "valide": true,
+      "statut": "OPTIMAL",
+      "erreurs": [],
+      "capacite": 19,
+      "pmr": 2,
+      "circulation_sur_100": 58.33,
+      "marche_pmr_m": 8.04,
+      "surface_libre_m2": 203.59,
+      "score_sur_100": 63.96,
+      "orientations_par_rangee": {
+        "rangee_gauche": [
+          90
+        ],
+        "rangee_droite": [
+          45
+        ]
+      },
+      "orientations_par_place": [
+        {
+          "index": 0,
+          "rangee": "rangee_gauche",
+          "angle_deg": 90,
+          "pmr": true
+        },
+        {
+          "index": 1,
+          "rangee": "rangee_gauche",
+          "angle_deg": 90,
+          "pmr": true
+        },
+        {
+          "index": 2,
+          "rangee": "rangee_droite",
+          "angle_deg": 45,
+          "pmr": false
+        },
+        {
+          "index": 3,
+          "rangee": "rangee_droite",
+          "angle_deg": 45,
+          "pmr": false
+        },
+        {
+          "index": 4,
+          "rangee": "rangee_droite",
+          "angle_deg": 45,
+          "pmr": false
+        },
+        {
+          "index": 5,
+          "rangee": "rangee_droite",
+          "angle_deg": 45,
+          "pmr": false
+        },
+        {
+          "index": 6,
+          "rangee": "rangee_droite",
+          "angle_deg": 45,
+          "pmr": false
+        },
+        {
+          "index": 7,
+          "rangee": "rangee_droite",
+          "angle_deg": 45,
+          "pmr": false
+        },
+        {
+          "index": 8,
+          "rangee": "rangee_droite",
+          "angle_deg": 45,
+          "pmr": false
+        },
+        {
+          "index": 9,
+          "rangee": "rangee_gauche",
+          "angle_deg": 90,
+          "pmr": false
+        },
+        {
+          "index": 10,
+          "rangee": "rangee_gauche",
+          "angle_deg": 90,
+          "pmr": false
+        },
+        {
+          "index": 11,
+          "rangee": "rangee_gauche",
+          "angle_deg": 90,
+          "pmr": false
+        },
+        {
+          "index": 12,
+          "rangee": "rangee_gauche",
+          "angle_deg": 90,
+          "pmr": false
+        },
+        {
+          "index": 13,
+          "rangee": "rangee_gauche",
+          "angle_deg": 90,
+          "pmr": false
+        },
+        {
+          "index": 14,
+          "rangee": "rangee_gauche",
+          "angle_deg": 90,
+          "pmr": false
+        },
+        {
+          "index": 15,
+          "rangee": "rangee_gauche",
+          "angle_deg": 90,
+          "pmr": false
+        },
+        {
+          "index": 16,
+          "rangee": "rangee_gauche",
+          "angle_deg": 90,
+          "pmr": false
+        },
+        {
+          "index": 17,
+          "rangee": "rangee_gauche",
+          "angle_deg": 90,
+          "pmr": false
+        },
+        {
+          "index": 18,
+          "rangee": "rangee_gauche",
+          "angle_deg": 90,
+          "pmr": false
+        }
+      ],
+      "limites": [
+        "Les places PMR sont maintenues à 90°.",
+        "Les trajectoires de braquage entre rangées d'angles différents restent à valider par un professionnel."
+      ],
+      "temps_calcul_s": 0.2036
+    },
+    {
+      "paire_angles": [
+        45,
+        90
+      ],
+      "rangee_gauche_angle_cible": 45,
+      "rangee_droite_angle_cible": 90,
+      "valide": true,
+      "statut": "OPTIMAL",
+      "erreurs": [],
+      "capacite": 19,
+      "pmr": 4,
+      "circulation_sur_100": 58.33,
+      "marche_pmr_m": 6.17,
+      "surface_libre_m2": 206.74,
+      "score_sur_100": 65.5,
+      "orientations_par_rangee": {
+        "rangee_gauche": [
+          45
+        ],
+        "rangee_droite": [
+          90
+        ]
+      },
+      "orientations_par_place": [
+        {
+          "index": 0,
+          "rangee": "rangee_gauche",
+          "angle_deg": 90,
+          "pmr": true
+        },
+        {
+          "index": 1,
+          "rangee": "rangee_gauche",
+          "angle_deg": 90,
+          "pmr": true
+        },
+        {
+          "index": 2,
+          "rangee": "rangee_gauche",
+          "angle_deg": 90,
+          "pmr": true
+        },
+        {
+          "index": 3,
+          "rangee": "rangee_gauche",
+          "angle_deg": 90,
+          "pmr": true
+        },
+        {
+          "index": 4,
+          "rangee": "rangee_droite",
+          "angle_deg": 90,
+          "pmr": false
+        },
+        {
+          "index": 5,
+          "rangee": "rangee_droite",
+          "angle_deg": 90,
+          "pmr": false
+        },
+        {
+          "index": 6,
+          "rangee": "rangee_droite",
+          "angle_deg": 90,
+          "pmr": false
+        },
+        {
+          "index": 7,
+          "rangee": "rangee_droite",
+          "angle_deg": 90,
+          "pmr": false
+        },
+        {
+          "index": 8,
+          "rangee": "rangee_droite",
+          "angle_deg": 90,
+          "pmr": false
+        },
+        {
+          "index": 9,
+          "rangee": "rangee_droite",
+          "angle_deg": 90,
+          "pmr": false
+        },
+        {
+          "index": 10,
+          "rangee": "rangee_droite",
+          "angle_deg": 90,
+          "pmr": false
+        },
+        {
+          "index": 11,
+          "rangee": "rangee_droite",
+          "angle_deg": 90,
+          "pmr": false
+        },
+        {
+          "index": 12,
+          "rangee": "rangee_droite",
+          "angle_deg": 90,
+          "pmr": false
+        },
+        {
+          "index": 13,
+          "rangee": "rangee_droite",
+          "angle_deg": 90,
+          "pmr": false
+        },
+        {
+          "index": 14,
+          "rangee": "rangee_droite",
+          "angle_deg": 90,
+          "pmr": false
+        },
+        {
+          "index": 15,
+          "rangee": "rangee_droite",
+          "angle_deg": 90,
+          "pmr": false
+        },
+        {
+          "index": 16,
+          "rangee": "rangee_gauche",
+          "angle_deg": 45,
+          "pmr": false
+        },
+        {
+          "index": 17,
+          "rangee": "rangee_gauche",
+          "angle_deg": 45,
+          "pmr": false
+        },
+        {
+          "index": 18,
+          "rangee": "rangee_gauche",
+          "angle_deg": 45,
+          "pmr": false
+        }
+      ],
+      "limites": [
+        "Les places PMR sont maintenues à 90°.",
+        "Les trajectoires de braquage entre rangées d'angles différents restent à valider par un professionnel."
+      ],
+      "temps_calcul_s": 0.3593
+    },
+    {
+      "paire_angles": [
+        60,
+        45
+      ],
+      "rangee_gauche_angle_cible": 60,
+      "rangee_droite_angle_cible": 45,
+      "valide": true,
+      "statut": "OPTIMAL",
+      "erreurs": [],
+      "capacite": 15,
+      "pmr": 2,
+      "circulation_sur_100": 62.63,
+      "marche_pmr_m": 4.02,
+      "surface_libre_m2": 254.6,
+      "score_sur_100": 61.78,
+      "orientations_par_rangee": {
+        "rangee_gauche": [
+          60
+        ],
+        "rangee_droite": [
+          45
+        ]
+      },
+      "orientations_par_place": [
+        {
+          "index": 0,
+          "rangee": "rangee_gauche",
+          "angle_deg": 90,
+          "pmr": true
+        },
+        {
+          "index": 1,
+          "rangee": "rangee_gauche",
+          "angle_deg": 90,
+          "pmr": true
+        },
+        {
+          "index": 2,
+          "rangee": "rangee_droite",
+          "angle_deg": 45,
+          "pmr": false
+        },
+        {
+          "index": 3,
+          "rangee": "rangee_droite",
+          "angle_deg": 45,
+          "pmr": false
+        },
+        {
+          "index": 4,
+          "rangee": "rangee_droite",
+          "angle_deg": 45,
+          "pmr": false
+        },
+        {
+          "index": 5,
+          "rangee": "rangee_droite",
+          "angle_deg": 45,
+          "pmr": false
+        },
+        {
+          "index": 6,
+          "rangee": "rangee_droite",
+          "angle_deg": 45,
+          "pmr": false
+        },
+        {
+          "index": 7,
+          "rangee": "rangee_droite",
+          "angle_deg": 45,
+          "pmr": false
+        },
+        {
+          "index": 8,
+          "rangee": "rangee_droite",
+          "angle_deg": 45,
+          "pmr": false
+        },
+        {
+          "index": 9,
+          "rangee": "rangee_gauche",
+          "angle_deg": 60,
+          "pmr": false
+        },
+        {
+          "index": 10,
+          "rangee": "rangee_gauche",
+          "angle_deg": 60,
+          "pmr": false
+        },
+        {
+          "index": 11,
+          "rangee": "rangee_gauche",
+          "angle_deg": 60,
+          "pmr": false
+        },
+        {
+          "index": 12,
+          "rangee": "rangee_gauche",
+          "angle_deg": 60,
+          "pmr": false
+        },
+        {
+          "index": 13,
+          "rangee": "rangee_gauche",
+          "angle_deg": 60,
+          "pmr": false
+        },
+        {
+          "index": 14,
+          "rangee": "rangee_gauche",
+          "angle_deg": 60,
+          "pmr": false
+        }
+      ],
+      "limites": [
+        "Les places PMR sont maintenues à 90°.",
+        "Les trajectoires de braquage entre rangées d'angles différents restent à valider par un professionnel."
+      ],
+      "temps_calcul_s": 0.4777
+    },
+    {
+      "paire_angles": [
+        45,
+        60
+      ],
+      "rangee_gauche_angle_cible": 45,
+      "rangee_droite_angle_cible": 60,
+      "valide": true,
+      "statut": "OPTIMAL",
+      "erreurs": [],
+      "capacite": 16,
+      "pmr": 4,
+      "circulation_sur_100": 66.04,
+      "marche_pmr_m": 6.17,
+      "surface_libre_m2": 228.01,
+      "score_sur_100": 62.12,
+      "orientations_par_rangee": {
+        "rangee_gauche": [
+          45
+        ],
+        "rangee_droite": [
+          60
+        ]
+      },
+      "orientations_par_place": [
+        {
+          "index": 0,
+          "rangee": "rangee_gauche",
+          "angle_deg": 90,
+          "pmr": true
+        },
+        {
+          "index": 1,
+          "rangee": "rangee_gauche",
+          "angle_deg": 90,
+          "pmr": true
+        },
+        {
+          "index": 2,
+          "rangee": "rangee_gauche",
+          "angle_deg": 90,
+          "pmr": true
+        },
+        {
+          "index": 3,
+          "rangee": "rangee_gauche",
+          "angle_deg": 90,
+          "pmr": true
+        },
+        {
+          "index": 4,
+          "rangee": "rangee_droite",
+          "angle_deg": 60,
+          "pmr": false
+        },
+        {
+          "index": 5,
+          "rangee": "rangee_droite",
+          "angle_deg": 60,
+          "pmr": false
+        },
+        {
+          "index": 6,
+          "rangee": "rangee_droite",
+          "angle_deg": 60,
+          "pmr": false
+        },
+        {
+          "index": 7,
+          "rangee": "rangee_droite",
+          "angle_deg": 60,
+          "pmr": false
+        },
+        {
+          "index": 8,
+          "rangee": "rangee_droite",
+          "angle_deg": 60,
+          "pmr": false
+        },
+        {
+          "index": 9,
+          "rangee": "rangee_droite",
+          "angle_deg": 60,
+          "pmr": false
+        },
+        {
+          "index": 10,
+          "rangee": "rangee_droite",
+          "angle_deg": 60,
+          "pmr": false
+        },
+        {
+          "index": 11,
+          "rangee": "rangee_droite",
+          "angle_deg": 60,
+          "pmr": false
+        },
+        {
+          "index": 12,
+          "rangee": "rangee_droite",
+          "angle_deg": 60,
+          "pmr": false
+        },
+        {
+          "index": 13,
+          "rangee": "rangee_gauche",
+          "angle_deg": 45,
+          "pmr": false
+        },
+        {
+          "index": 14,
+          "rangee": "rangee_gauche",
+          "angle_deg": 45,
+          "pmr": false
+        },
+        {
+          "index": 15,
+          "rangee": "rangee_gauche",
+          "angle_deg": 45,
+          "pmr": false
+        }
+      ],
+      "limites": [
+        "Les places PMR sont maintenues à 90°.",
+        "Les trajectoires de braquage entre rangées d'angles différents restent à valider par un professionnel."
+      ],
+      "temps_calcul_s": 0.3979
+    }
+  ]
+}
