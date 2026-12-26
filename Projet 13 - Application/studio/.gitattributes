@@ -1,0 +1,4 @@
+# Bundled third-party shaders contain literal whitespace. Review changes in studio_src.
+studio.js -diff linguist-generated=true
+studio.css -diff linguist-generated=true
+*.woff2 binary

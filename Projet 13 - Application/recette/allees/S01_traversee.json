@@ -1,0 +1,121 @@
+{
+  "plan": "S01_traversee.dxf",
+  "sha256": "488d134072fba9c1ad5e1541a7f022e1beea411b9c6a4b63b07c1f91edadf2b9",
+  "options": {
+    "units": "auto",
+    "layer_overrides": {},
+    "angle": "auto",
+    "vision": false,
+    "width": 2.5,
+    "depth": 5.0,
+    "pmr_width": 3.3,
+    "transfer_width": 0.8,
+    "pedestrian_width": 1.5,
+    "multi_aisle": true,
+    "aisle_width": 6.0,
+    "clearance": 0.2,
+    "min_pmr": 2,
+    "variants": 4,
+    "solve_seconds": 3.0
+  },
+  "temps_s": 4.21632090001367,
+  "import_s": 0.037969700002577156,
+  "export_s": 0.38547359994845465,
+  "mesures": {
+    "A": {
+      "total": 15,
+      "standard": 13,
+      "pmr": 2,
+      "m2_par_place": 34.67,
+      "nb_allees": 1,
+      "voie_m": 26.0,
+      "marche_pmr_m": 9.15,
+      "degagement_min_m": 0.2,
+      "angle_deg": 90,
+      "surface_libre_m2": 111.67,
+      "virages": 0,
+      "largeur_voie_m": 6.0,
+      "recul_m": 0.95,
+      "marge_voie_m": 2.0,
+      "circulation_sur_100": 65.83,
+      "score_sur_100": 73.58
+    },
+    "B": {
+      "total": 15,
+      "standard": 13,
+      "pmr": 2,
+      "m2_par_place": 34.67,
+      "nb_allees": 1,
+      "voie_m": 26.0,
+      "marche_pmr_m": 3.51,
+      "degagement_min_m": 0.2,
+      "angle_deg": 90,
+      "surface_libre_m2": 124.12,
+      "virages": 0,
+      "largeur_voie_m": 6.0,
+      "recul_m": 1.5,
+      "marge_voie_m": 2.0,
+      "circulation_sur_100": 75.0,
+      "score_sur_100": 81.31
+    },
+    "C": {
+      "total": 15,
+      "standard": 13,
+      "pmr": 2,
+      "m2_par_place": 34.67,
+      "nb_allees": 1,
+      "voie_m": 26.0,
+      "marche_pmr_m": 3.51,
+      "degagement_min_m": 0.5,
+      "angle_deg": 90,
+      "surface_libre_m2": 124.14,
+      "virages": 0,
+      "largeur_voie_m": 6.0,
+      "recul_m": 0.5,
+      "marge_voie_m": 2.0,
+      "circulation_sur_100": 58.33,
+      "score_sur_100": 77.15
+    },
+    "D": {
+      "total": 15,
+      "standard": 13,
+      "pmr": 2,
+      "m2_par_place": 34.67,
+      "nb_allees": 1,
+      "voie_m": 26.0,
+      "marche_pmr_m": 7.33,
+      "degagement_min_m": 0.2,
+      "angle_deg": 90,
+      "surface_libre_m2": 112.79,
+      "virages": 0,
+      "largeur_voie_m": 6.0,
+      "recul_m": 1.5,
+      "marge_voie_m": 2.0,
+      "circulation_sur_100": 75.0,
+      "score_sur_100": 77.24
+    }
+  },
+  "essais": [
+    {
+      "angle_deg": 90,
+      "meilleure_capacite": 15,
+      "voies_testees": 1,
+      "statut": "OPTIMAL"
+    },
+    {
+      "angle_deg": 60,
+      "meilleure_capacite": 11,
+      "voies_testees": 1,
+      "statut": "OPTIMAL"
+    },
+    {
+      "angle_deg": 45,
+      "meilleure_capacite": 9,
+      "voies_testees": 1,
+      "statut": "OPTIMAL"
+    }
+  ],
+  "notes": [
+    "D · Compromis retient la meilleure solution distincte restante pour cet objectif."
+  ]
+}

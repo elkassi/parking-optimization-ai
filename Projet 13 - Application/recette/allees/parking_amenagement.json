@@ -1,0 +1,132 @@
+{
+  "plan": "parking_amenagement.dxf",
+  "sha256": "d5d6eb204a7af36073022b7a4bd1435bc583f9f486e64d75461a71d9b57e22df",
+  "options": {
+    "units": "m",
+    "layer_overrides": {
+      "5_ARBRES": "exclusion",
+      "1_VOIRIE": "ignore",
+      "2_PLACES_STANDARD": "ignore",
+      "3_PLACES_PMR": "ignore",
+      "4_PLACES_IRVE": "ignore"
+    },
+    "angle": "auto",
+    "vision": false,
+    "width": 2.5,
+    "depth": 5.0,
+    "pmr_width": 3.3,
+    "transfer_width": 0.8,
+    "pedestrian_width": 1.5,
+    "multi_aisle": true,
+    "aisle_width": 6.0,
+    "clearance": 0.2,
+    "min_pmr": 2,
+    "variants": 4,
+    "solve_seconds": 3.0
+  },
+  "temps_s": 28.5087407999672,
+  "import_s": 0.047013700008392334,
+  "export_s": 0.629443799960427,
+  "mesures": {
+    "A": {
+      "total": 60,
+      "standard": 58,
+      "pmr": 2,
+      "m2_par_place": 29.17,
+      "nb_allees": 2,
+      "voie_m": 135.0,
+      "marche_pmr_m": 9.95,
+      "degagement_min_m": 0.2,
+      "angle_deg": 90,
+      "surface_libre_m2": 189.67,
+      "virages": 2,
+      "largeur_voie_m": 6.0,
+      "recul_m": 0.2,
+      "marge_voie_m": 0.7,
+      "circulation_sur_100": 29.17,
+      "score_sur_100": 64.29
+    },
+    "B": {
+      "total": 59,
+      "standard": 57,
+      "pmr": 2,
+      "m2_par_place": 29.66,
+      "nb_allees": 2,
+      "voie_m": 135.0,
+      "marche_pmr_m": 3.03,
+      "degagement_min_m": 0.2,
+      "angle_deg": 90,
+      "surface_libre_m2": 217.84,
+      "virages": 2,
+      "largeur_voie_m": 6.0,
+      "recul_m": 1.3,
+      "marge_voie_m": 0.7,
+      "circulation_sur_100": 47.5,
+      "score_sur_100": 74.79
+    },
+    "C": {
+      "total": 59,
+      "standard": 57,
+      "pmr": 2,
+      "m2_par_place": 29.66,
+      "nb_allees": 2,
+      "voie_m": 135.0,
+      "marche_pmr_m": 2.83,
+      "degagement_min_m": 0.2,
+      "angle_deg": 90,
+      "surface_libre_m2": 218.43,
+      "virages": 2,
+      "largeur_voie_m": 6.0,
+      "recul_m": 0.2,
+      "marge_voie_m": 0.7,
+      "circulation_sur_100": 29.17,
+      "score_sur_100": 70.5
+    },
+    "D": {
+      "total": 59,
+      "standard": 57,
+      "pmr": 2,
+      "m2_par_place": 29.66,
+      "nb_allees": 2,
+      "voie_m": 135.0,
+      "marche_pmr_m": 7.66,
+      "degagement_min_m": 0.2,
+      "angle_deg": 90,
+      "surface_libre_m2": 207.58,
+      "virages": 2,
+      "largeur_voie_m": 6.0,
+      "recul_m": 1.3,
+      "marge_voie_m": 0.7,
+      "circulation_sur_100": 47.5,
+      "score_sur_100": 69.75
+    }
+  },
+  "essais": [
+    {
+      "angle_deg": 90,
+      "meilleure_capacite": 60,
+      "voies_testees": 6,
+      "statut": "OPTIMAL"
+    },
+    {
+      "angle_deg": 60,
+      "meilleure_capacite": 26,
+      "voies_testees": 6,
+      "statut": "OPTIMAL"
+    },
+    {
+      "angle_deg": 45,
+      "meilleure_capacite": 29,
+      "voies_testees": 6,
+      "statut": "OPTIMAL"
+    }
+  ],
+  "notes": [
+    "Unité déclarée indéterminée. L’analyse utilise m sur sélection de l’utilisateur.",
+    "Accès piétons proposés à partir de l’emprise. Confirmez leur position sur le plan réel.",
+    "D · Compromis retient la meilleure solution distincte restante pour cet objectif.",
+    "Les allées sont reliées par une voie transversale. Vérifiez les virages et les manœuvres en bout d’allée.",
+    "Accès véhicules et voie proposés à partir du contour. Confirmez-les sur le plan réel.",
+    "Temps de recherche limité pour certains essais. Les résultats sont les meilleurs trouvés."
+  ]
+}

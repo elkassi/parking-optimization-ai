@@ -1,0 +1,72 @@
+{
+  "fichier": "Agadir_parking_2_OSM.dxf",
+  "sha256": "e4cbc08d71c6b41cb83a85be031577f69fe74aebc005568601e630c298d593bb",
+  "origine": "https://www.openstreetmap.org/way/385412451",
+  "version_OSM": 8,
+  "attribution": "© les contributeurs d’OpenStreetMap",
+  "licence": "https://opendatacommons.org/licenses/odbl/1-0/",
+  "date_version": "2026-05-29T20:21:10Z",
+  "origine_WGS84_lat_lon_deg": [
+    30.427406490000003,
+    -9.545113220000003
+  ],
+  "rotation_depuis_est_nord_deg": 7.77575044943417,
+  "translation_xy_m": [
+    38.9409108955387,
+    40.61646716817248
+  ],
+  "sommets_locaux_m": [
+    [
+      0.84375,
+      65.70361
+    ],
+    [
+      0.0,
+      5.56027
+    ],
+    [
+      10.49235,
+      0.58177
+    ],
+    [
+      74.89641,
+      0.0
+    ],
+    [
+      74.43819,
+      6.12486
+    ],
+    [
+      74.67021,
+      65.70361
+    ],
+    [
+      71.88932,
+      65.54765
+    ],
+    [
+      65.54614,
+      65.63251
+    ],
+    [
+      10.27887,
+      65.62693
+    ],
+    [
+      6.35384,
+      65.68398
+    ]
+  ],
+  "surface_m2": 4817.58,
+  "largeur_hauteur_m": [
+    74.89641,
+    65.70361
+  ],
+  "entites": {
+    "emprise": 1
+  },
+  "acces_confirmes": null,
+  "obstacles_confirmes": null,
+  "capacite_manuelle": null,
+  "reserve": "Contour cartographique uniquement. Toute voie ou entrée calculée reste hypothétique."
+}

@@ -1,14 +1,35 @@
 # Projet 13 · Analyse de plans et optimisation de parkings
 
-**La V2 fonctionne.** En V3, nous ajouterons SQLite, DVC et MLflow. Repérez votre pseudo dans le tableau et ouvrez votre tâche.
+**Cahier des charges V3.0 du 23 décembre 2026** — [Lire le PDF](Projet%2013%20-%20Recette%20v3/Cahier%20des%20charges%20-%20Projet%2013%20-%20v3.0.pdf) ou [ouvrir la version Word modifiable](Projet%2013%20-%20Recette%20v3/Cahier%20des%20charges%20-%20Projet%2013%20-%20v3.0.docx). Le périmètre figure page 2, les critères de recette pages 13 à 18 et la répartition des cinq branches page 20.
+
+## Ouvrir Parkform
+
+[Catalogue des 23 dessins et résultats des essais](Projet%2013%20-%20Application/recette/README.md) · [Consigne pour Haitham](Projet%2013%20-%20Application/PROMPT-HAITHAM.txt)
+
+Dans cette copie du projet, double-cliquez sur [Ouvrir Parkform.bat](Projet%2013%20-%20Application/Ouvrir%20Parkform.bat) pour lancer l’espace de travail 2D et 3D. Le [guide de démonstration](Projet%2013%20-%20Application/PARKFORM.md) présente les calculs, les commandes et les limites de la maquette. Ce lanceur utilise le moteur Python du projet. Les instructions de la branche `integration-v3` ci-dessous concernent l’interface Streamlit.
+
+## Tester la version intégrée
+
+La branche `integration-v3` réunit les contributions de `backend`, `opencv`, `ortools`, `mlflow` et `frontend`. Elle sert aux essais de l'équipe avant la validation de `main`. Chaque auteur conserve ses commits.
+
+Pour essayer la version complète sous Windows avec Git et Python 3.13, ouvrez PowerShell dans un dossier libre.
+
+```powershell
+git clone --branch integration-v3 https://github.com/elkassi/parking-optimization-ai.git parking-v3
+cd "parking-v3/Projet 13 - Application"
+& ".\Lancer V3.bat"
+```
+
+Le premier lancement installe les dépendances, récupère les données DVC, indexe les trois fichiers de test et calcule les références. Ensuite, ouvrez [l’application](http://127.0.0.1:8515). [Parcours de vérification et dépannage](Projet%2013%20-%20Application/README.md#tester-la-v3-intégrée).
 
 [Voir la démo en PDF](Projet%2013%20-%20Recette%20v2/Resultats%20V2/Resultat%20attendu%20-%20Projet%2013.pdf) · [Cahier des charges V2](Projet%2013%20-%20Recette%20v2/Cahier%20des%20charges%20-%20Projet%2013%20-%20v2.0.pdf) · [Tâches GitHub](https://github.com/elkassi/parking-optimization-ai/issues) · [Critères de recette](ROADMAP.md)
 
-## Ce qui fonctionne déjà
+## Repères de la version de référence V2
 
 - La V2 lit un DXF ou un DWG converti avec LibreDWG. Elle repère les obstacles et les zones disponibles sur un niveau. Les [exemples](Projet%2013%20-%20Application/exemples) incluent deux plans de l’enseignant.
 - Sur un même plan, elle teste trois angles et propose jusqu’à quatre variantes selon la capacité, la circulation, l’accès des personnes à mobilité réduite (PMR) et le compromis global.
 - Sur le garage de démonstration, on obtient 22 à 24 places, dont deux PMR. On peut comparer les variantes avec l’assistant en français, puis exporter les plans DXF et le rapport PDF.
+- Pour garder un résultat sur ce poste, cliquez sur **Enregistrer l’étude**. Après un redémarrage, ouvrez **Historique local** pour retrouver les indicateurs et télécharger le JSON.
 
 La V2 a été développée avec l’aide de Codex. Les résultats dépendent du plan. Les dimensions et la conformité restent à valider par un professionnel. [Guide de démonstration](Projet%2013%20-%20Application/README.md)
 
@@ -22,7 +43,7 @@ Sur GitHub, `main` contient la version commune, les tests, les plans et les docu
 | **saraak13** | [`opencv`](https://github.com/elkassi/parking-optimization-ai/tree/opencv) | Annoter les 12 objets du plan de test. Compter les détections correctes, erronées et manquées avec et sans OpenCV. | [#3](https://github.com/elkassi/parking-optimization-ai/issues/3) |
 | **haitham200444** | [`ortools`](https://github.com/elkassi/parking-optimization-ai/tree/ortools) | Comparer les essais à 45°, 60° et 90° sur le même garage. Vérifier les places, les accès PMR et le temps de calcul. | [#4](https://github.com/elkassi/parking-optimization-ai/issues/4) |
 | **maissae403** | [`mlflow`](https://github.com/elkassi/parking-optimization-ai/tree/mlflow) | Enregistrer et comparer les essais dans MLflow. Commencer avec les résultats V2, puis intégrer les mesures OpenCV et OR-Tools. | [#6](https://github.com/elkassi/parking-optimization-ai/issues/6) |
-| **5ᵉ membre à confirmer** | [`frontend`](https://github.com/elkassi/parking-optimization-ai/tree/frontend) | Permettre d’exporter uniquement les variantes sélectionnées dans Streamlit. Vérifier que le PDF et les DXF correspondent à l’écran. | [#5](https://github.com/elkassi/parking-optimization-ai/issues/5) |
+| **ayadkiouak** | [`frontend`](https://github.com/elkassi/parking-optimization-ai/tree/frontend) | Permettre d’exporter uniquement les variantes sélectionnées dans Streamlit. Vérifier que le PDF et les DXF correspondent à l’écran. | [#5](https://github.com/elkassi/parking-optimization-ai/issues/5) |
 
 ## Comment travailler et publier sur GitHub
 
@@ -68,6 +89,19 @@ git push
 
 ### 5. Proposer le changement à l’équipe
 
-Dans [Pull requests](https://github.com/elkassi/parking-optimization-ai/pulls), cliquez sur **New pull request**. Choisissez **base** = `main` et **compare** = votre branche. Décrivez le changement, les tests et l’issue concernée. Écrivez `Closes #3` si la tâche 3 est terminée.
+Dans [Pull requests](https://github.com/elkassi/parking-optimization-ai/pulls), cliquez sur **New pull request**. Choisissez **base** = `integration-v3` et **compare** = votre branche. Décrivez le changement, les tests et l’issue concernée. Écrivez `Closes #3` si la tâche 3 est terminée.
 
-Le professeur peut y consulter les commits et les fichiers modifiés. La fusion intègre ensuite le travail dans `main`. **Publiez uniquement sur votre branche.**
+Le professeur peut y consulter les commits et les fichiers modifiés. Après la recette, l’équipe décidera du passage dans `main`. **Publiez uniquement sur votre branche.**
+
+## Suivi des essais
+
+Dans [MLflow](http://127.0.0.1:5002), ouvrez **Experiments**. Les essais de référence sont distincts des calculs réalisés dans l'application.
+
+| Expérience | Ce que l’on peut vérifier |
+| --- | --- |
+| `p13-etudes` | Un calcul par génération, puis son identifiant SQLite après l’enregistrement |
+| `p13-detection-opencv` | La détection par classe sur le dessin annoté |
+| `p13-reference-v2` | Les mesures V2 obtenues avec un pas de 0,50 m |
+| `p13-optimisation-ortools` | Les essais à 45°, 60° et 90° avec un pas de 0,25 m |
+
+Les données de travail et les historiques restent locaux. Consultez la [fiche MLflow](Projet%2013%20-%20Application/MLFLOW.md) et le [guide du backend](Projet%2013%20-%20Application/BACKEND.md) pour les détails.

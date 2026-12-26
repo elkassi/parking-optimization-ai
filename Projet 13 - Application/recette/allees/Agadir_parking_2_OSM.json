@@ -1,0 +1,125 @@
+{
+  "plan": "Agadir_parking_2_OSM.dxf",
+  "sha256": "e4cbc08d71c6b41cb83a85be031577f69fe74aebc005568601e630c298d593bb",
+  "options": {
+    "units": "auto",
+    "layer_overrides": {},
+    "angle": "auto",
+    "vision": false,
+    "width": 2.5,
+    "depth": 5.0,
+    "pmr_width": 3.3,
+    "transfer_width": 0.8,
+    "pedestrian_width": 1.5,
+    "multi_aisle": true,
+    "aisle_width": 6.0,
+    "clearance": 0.2,
+    "min_pmr": 2,
+    "variants": 4,
+    "solve_seconds": 3.0
+  },
+  "temps_s": 95.5805463999859,
+  "import_s": 0.029123299987986684,
+  "export_s": 0.6005632000160404,
+  "mesures": {
+    "A": {
+      "total": 110,
+      "standard": 108,
+      "pmr": 2,
+      "m2_par_place": 43.8,
+      "nb_allees": 4,
+      "voie_m": 335.57,
+      "marche_pmr_m": 11.98,
+      "degagement_min_m": 0.24,
+      "angle_deg": 90,
+      "surface_libre_m2": 1485.99,
+      "virages": 4,
+      "largeur_voie_m": 6.0,
+      "recul_m": 0.2,
+      "marge_voie_m": 1.0,
+      "circulation_sur_100": 33.33,
+      "score_sur_100": 62.61
+    },
+    "B": {
+      "total": 110,
+      "standard": 108,
+      "pmr": 2,
+      "m2_par_place": 43.8,
+      "nb_allees": 4,
+      "voie_m": 335.57,
+      "marche_pmr_m": 11.98,
+      "degagement_min_m": 0.24,
+      "angle_deg": 90,
+      "surface_libre_m2": 1485.99,
+      "virages": 4,
+      "largeur_voie_m": 6.0,
+      "recul_m": 0.2,
+      "marge_voie_m": 1.0,
+      "circulation_sur_100": 33.33,
+      "score_sur_100": 62.61
+    },
+    "C": {
+      "total": 109,
+      "standard": 107,
+      "pmr": 2,
+      "m2_par_place": 44.2,
+      "nb_allees": 4,
+      "voie_m": 335.57,
+      "marche_pmr_m": 4.12,
+      "degagement_min_m": 0.24,
+      "angle_deg": 90,
+      "surface_libre_m2": 1522.06,
+      "virages": 4,
+      "largeur_voie_m": 6.0,
+      "recul_m": 0.2,
+      "marge_voie_m": 1.0,
+      "circulation_sur_100": 33.33,
+      "score_sur_100": 68.55
+    },
+    "D": {
+      "total": 107,
+      "standard": 105,
+      "pmr": 2,
+      "m2_par_place": 45.02,
+      "nb_allees": 4,
+      "voie_m": 335.57,
+      "marche_pmr_m": 4.12,
+      "degagement_min_m": 0.2,
+      "angle_deg": 90,
+      "surface_libre_m2": 1547.06,
+      "virages": 4,
+      "largeur_voie_m": 6.0,
+      "recul_m": 0.2,
+      "marge_voie_m": 1.0,
+      "circulation_sur_100": 33.33,
+      "score_sur_100": 67.77
+    }
+  },
+  "essais": [
+    {
+      "angle_deg": 90,
+      "meilleure_capacite": 110,
+      "voies_testees": 6,
+      "statut": "OPTIMAL"
+    },
+    {
+      "angle_deg": 60,
+      "meilleure_capacite": 72,
+      "voies_testees": 6,
+      "statut": "OPTIMAL"
+    },
+    {
+      "angle_deg": 45,
+      "meilleure_capacite": 90,
+      "voies_testees": 6,
+      "statut": "FEASIBLE"
+    }
+  ],
+  "notes": [
+    "Accès piétons proposés à partir de l’emprise. Confirmez leur position sur le plan réel.",
+    "D · Compromis retient la meilleure solution distincte restante pour cet objectif.",
+    "Les allées sont reliées par une voie transversale. Vérifiez les virages et les manœuvres en bout d’allée.",
+    "Accès véhicules et voie proposés à partir du contour. Confirmez-les sur le plan réel.",
+    "Temps de recherche limité pour certains essais. Les résultats sont les meilleurs trouvés."
+  ]
+}

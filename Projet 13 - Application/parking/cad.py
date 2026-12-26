@@ -15,6 +15,7 @@ from shapely.geometry.base import BaseGeometry
 from shapely.ops import polygonize, unary_union
 
 from .models import Feature, Plan, PlanError, Settings
+from .samples import attribution
 
 
 CLASSES = {
@@ -271,7 +272,8 @@ def load_plan(name: str, contents: bytes, settings: Settings) -> Plan:
     unknown_layers = Counter(item.layer for item in unknown)
     if unknown_layers:
         warnings.append("Certains calques restent à classer. Associez les calques d’obstacles aux catégories avant la vérification finale.")
-    return Plan(Path(name).name, source_units, boundary, tuple(features), dict(sorted(unknown_layers.items())), tuple(warnings))
+    return Plan(Path(name).name, source_units, boundary, tuple(features), dict(sorted(unknown_layers.items())),
+                tuple(warnings), attribution(contents))
 
 
 def inspect_layers(name: str, contents: bytes) -> dict[str, int]:

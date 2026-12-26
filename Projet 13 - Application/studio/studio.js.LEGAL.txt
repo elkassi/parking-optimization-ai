@@ -1,0 +1,72 @@
+Bundled license information:
+
+three/build/three.core.js:
+three/build/three.module.js:
+  /**
+   * @license
+   * Copyright 2010-2025 Three.js Authors
+   * SPDX-License-Identifier: MIT
+   */
+
+lucide/dist/esm/defaultAttributes.js:
+lucide/dist/esm/createElement.js:
+lucide/dist/esm/replaceElement.js:
+lucide/dist/esm/icons/accessibility.js:
+lucide/dist/esm/icons/arrow-left-right.js:
+lucide/dist/esm/icons/arrow-right.js:
+lucide/dist/esm/icons/arrow-up-right.js:
+lucide/dist/esm/icons/box.js:
+lucide/dist/esm/icons/car-front.js:
+lucide/dist/esm/icons/chart-no-axes-column.js:
+lucide/dist/esm/icons/check.js:
+lucide/dist/esm/icons/chevron-down.js:
+lucide/dist/esm/icons/chevron-right.js:
+lucide/dist/esm/icons/circle-check.js:
+lucide/dist/esm/icons/clock.js:
+lucide/dist/esm/icons/columns-2.js:
+lucide/dist/esm/icons/database.js:
+lucide/dist/esm/icons/download.js:
+lucide/dist/esm/icons/eye.js:
+lucide/dist/esm/icons/file-archive.js:
+lucide/dist/esm/icons/file-box.js:
+lucide/dist/esm/icons/file-code-2.js:
+lucide/dist/esm/icons/file-text.js:
+lucide/dist/esm/icons/file-up.js:
+lucide/dist/esm/icons/files.js:
+lucide/dist/esm/icons/focus.js:
+lucide/dist/esm/icons/folder-open.js:
+lucide/dist/esm/icons/gauge.js:
+lucide/dist/esm/icons/history.js:
+lucide/dist/esm/icons/info.js:
+lucide/dist/esm/icons/land-plot.js:
+lucide/dist/esm/icons/layers.js:
+lucide/dist/esm/icons/map-pin.js:
+lucide/dist/esm/icons/maximize.js:
+lucide/dist/esm/icons/minimize.js:
+lucide/dist/esm/icons/minus.js:
+lucide/dist/esm/icons/move-3d.js:
+lucide/dist/esm/icons/pentagon.js:
+lucide/dist/esm/icons/play.js:
+lucide/dist/esm/icons/plus.js:
+lucide/dist/esm/icons/ratio.js:
+lucide/dist/esm/icons/rotate-ccw.js:
+lucide/dist/esm/icons/route.js:
+lucide/dist/esm/icons/save.js:
+lucide/dist/esm/icons/scan-line.js:
+lucide/dist/esm/icons/scan.js:
+lucide/dist/esm/icons/send.js:
+lucide/dist/esm/icons/settings-2.js:
+lucide/dist/esm/icons/sliders-horizontal.js:
+lucide/dist/esm/icons/sparkles.js:
+lucide/dist/esm/icons/square-parking.js:
+lucide/dist/esm/icons/triangle-alert.js:
+lucide/dist/esm/icons/upload.js:
+lucide/dist/esm/icons/waypoints.js:
+lucide/dist/esm/icons/x.js:
+lucide/dist/esm/lucide.js:
+  /**
+   * @license lucide v0.548.0 - ISC
+   *
+   * This source code is licensed under the ISC license.
+   * See the LICENSE file in the root directory of this source tree.
+   */

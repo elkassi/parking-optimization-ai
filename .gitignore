@@ -37,3 +37,6 @@ uploads/
 *.log
 .DS_Store
 Thumbs.db
+mlflow.db
+mlruns/
+03-Maissae-MLflow.txt

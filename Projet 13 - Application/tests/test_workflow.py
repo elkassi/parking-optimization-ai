@@ -83,7 +83,7 @@ def test_bundle_matches_results(garage):
     with ZipFile(io.BytesIO(results_zip(garage))) as archive:
         data = json.loads(archive.read("indicateurs.json"))
         assert data["essais_angles"] == list(garage.trials)
-        report = PdfReader(io.BytesIO(archive.read("Resultat attendu - Projet 13.pdf")))
+        report = PdfReader(io.BytesIO(archive.read("Rapport - Projet 13.pdf")))
         assert len(report.pages) == 5
         assert all(VALIDATION in page.extract_text() for page in report.pages)
         for layout, variant in zip(garage.layouts, data["variantes"], strict=True):
