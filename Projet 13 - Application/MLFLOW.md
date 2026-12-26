@@ -17,6 +17,7 @@ utilisables.
 .venv\Scripts\python.exe evaluer_vision.py
 .venv\Scripts\python.exe comparer_ortools.py --compare-v2
 .venv\Scripts\python.exe suivi_mlflow.py
+.venv\Scripts\python.exe suivi_mlflow.py --modele --tracking-uri "sqlite:///mlflow.db"
 .venv\Scripts\python.exe -m mlflow ui --backend-store-uri "sqlite:///mlflow.db" --host 127.0.0.1 --port 5002
 ```
 
@@ -24,6 +25,26 @@ Ouvrir ensuite `http://127.0.0.1:5002`. Le script, le serveur et Streamlit
 doivent utiliser la même base. Les commandes ci-dessus utilisent la base
 par défaut dans le dossier de l’application. Si `MLFLOW_TRACKING_URI` est
 défini, employer sa valeur pour `--backend-store-uri`.
+
+## Suivre une version du modèle de formes
+
+La commande `--modele` lit `models/shape_classifier.joblib` et
+`models/shape_classifier.json`. Un chemin temporaire peut être fourni après
+l’option pour un test local :
+
+```powershell
+.venv\Scripts\python.exe suivi_mlflow.py --modele "C:\chemin\temporaire" --tracking-uri "sqlite:///mlflow.db"
+```
+
+Le script crée au besoin l’expérience `p13-modele-formes`. Chaque run porte
+les paramètres du JSON, les métriques globales et par classe, puis les tags
+`version`, `algorithme`, `date`, `donnees_sha256`, `sha256_modele` et
+`code_version`. Les deux fichiers sont joints comme artefacts.
+
+Avant l’enregistrement, le SHA-256 du `.joblib` est comparé à
+`sha256_modele`. Une différence empêche l’enregistrement. Une valeur absente
+reste inconnue et n’est pas remplacée par zéro. Une même version enregistrée
+deux fois ne crée pas de run supplémentaire.
 
 Le script lit `evaluation_vision_modes.csv` en priorité. Si seul
 `evaluation_vision.csv` existe, il publie les mesures disponibles avec le
