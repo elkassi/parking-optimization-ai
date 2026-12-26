@@ -19,3 +19,6 @@ Gardez **Garage annoté**, comparez les variantes, demandez à l’assistant « 
 
 ## Limites
 Étude préliminaire en 2D sur un niveau. Les dimensions et la conformité sont à faire valider par un professionnel.
+
+## Parkform
+Lancez `Ouvrir Parkform.bat` (http://127.0.0.1:8517). **Aide** rappelle les étapes et les limites. Dans **Analyse**, **Fiche du modèle** affiche ses métriques. **Exporter** permet de choisir les variantes.

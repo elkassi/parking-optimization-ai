@@ -1,5 +1,6 @@
 import './style.css';
 import { Viewer, preview } from './map.js';
+import { showHelp, showModel } from './about.js';
 import {
   createIcons,
   Pentagon,
@@ -1136,7 +1137,7 @@ function analysis() {
     row('Suivi MLflow', tracked.run_id || tracked.suivi_mlflow || '—') +
     '<button class="outline" data-action="history" data-value="data">Données et versions ' +
     ic('arrow-right') +
-    '</button></section></div>';
+    '</button><button class="outline" data-action="model">Fiche du modèle</button></section></div>';
   drawAnalysis(true);
 }
 function drawAnalysis(show) {
@@ -1467,6 +1468,12 @@ async function action(a, v, button) {
       break;
     case 'stop':
       waiting?.abort();
+      break;
+    case 'help':
+      await showHelp(modal);
+      break;
+    case 'model':
+      await showModel(modal);
       break;
   }
 }

@@ -15,6 +15,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ValidationError
 from shapely.geometry import mapping
 
+from parking.model_info import VERSION, read_model_info
 from parking import catalog, history
 from parking.assistant import parse_request
 from parking.cad import MAX_FILE_BYTES, inspect_layers, load_plan, physical_obstacles
@@ -280,6 +281,15 @@ class Command(BaseModel):
 def assistant(command: Command):
     request = parse_request(command.text, command.pmr)
     return dict(asdict(request), action=request.kind)
+
+
+@app.get(API + "/about")
+def about():
+    """Version de l'application et fiche du modèle (sa présence ne prouve pas son usage)."""
+    try:
+        return {"version": VERSION, "fiche": read_model_info(), "erreur": None}
+    except ValueError as error:
+        return {"version": VERSION, "fiche": None, "erreur": str(error)}
 
 
 @app.get(API + "/data")
