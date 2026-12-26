@@ -55,6 +55,7 @@ class Example:
 EXAMPLES_BY_ID = {
     "garage": Example("Garage annoté", EXAMPLES / "01_plan_test_m.dxf", "Démonstrations"),
     "vision": Example("Détection OpenCV", EXAMPLES / "plan_vision.dxf", "Démonstrations", Settings(vision=True)),
+    "demo-3-sources": Example("Démo 3 sources", EXAMPLES / "demo" / "Demo-3-sources.dxf", "Démonstrations", Settings(vision=True)),
     "contour": Example("Contour enseignant", EXAMPLES / "terrain-exemple.dxf", "Plans de cours"),
     "terrain": Example("Terrain enseignant", EXAMPLES / "terrain-01.dwg", "Plans de cours", Settings(units="m")),
     **{key: Example(name, EXAMPLES / "maroc" / filename, "Maroc")
