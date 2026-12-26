@@ -160,7 +160,7 @@ def test_timeout_is_distinguished_from_invalid_geometry(monkeypatch):
 
 def test_mghogha_plans_classic_vs_adaptive_and_exports(monkeypatch):
     monkeypatch.setattr(studio, "_cache", OrderedDict())
-    with TestClient(studio.app) as client:
+    with TestClient(studio.app, client=("127.0.0.1", 50000)) as client:
         # 1) Mghogha 05 · Rampe (seuil estimé 4,70 m, allée 6,00 m)
         classic_rampe = client.post(
             "/studio-api/solve",

@@ -65,7 +65,7 @@ def test_api_tracks_after_commit_and_never_on_read_or_export(db, tmp_path, monke
     install(monkeypatch, record)
     files = {"fichier": ("prive.dxf", RAW)}
     data = {"parametres": '{"angle":90,"variants":1,"layer_overrides":{"prive":"ignore"}}'}
-    with TestClient(parking_api.app) as client:
+    with TestClient(parking_api.app, client=("127.0.0.1", 50000)) as client:
         response = client.post("/analyser", files=files, data=data)
         assert response.status_code == 200
         saved = response.json()

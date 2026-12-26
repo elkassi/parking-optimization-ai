@@ -2,6 +2,7 @@
 setlocal EnableExtensions DisableDelayedExpansion
 cd /d "%~dp0" || exit /b 1
 set "PYTHONUTF8=1"
+if not defined P13_API_KEY set "P13_LOCAL_DEMO=1"
 set "PARKFORM_PY=.venv\Scripts\python.exe"
 set "URL=http://127.0.0.1:8517"
 set "RETRY="
@@ -42,7 +43,7 @@ echo Parkform s'ouvre sur %URL%/
 echo Gardez cette fenetre ouverte. Pour arreter le serveur, appuyez sur Ctrl+C.
 rem Seule l'ouverture du navigateur est en arriere-plan.
 start "" /b "%ComSpec%" /d /c call "%~nx0" --attendre
-"%PARKFORM_PY%" -m uvicorn studio_api:app --host 127.0.0.1 --port 8517
+"%PARKFORM_PY%" -m uvicorn studio_api:app --no-proxy-headers --host 127.0.0.1 --port 8517
 if errorlevel 1 goto failed
 exit /b 0
 

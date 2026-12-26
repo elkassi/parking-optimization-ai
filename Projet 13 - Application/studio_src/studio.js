@@ -1,4 +1,6 @@
 import './style.css';
+import { apiFetch } from './access.js';
+import { catalogView } from './catalog.js';
 import { Viewer, preview } from './map.js';
 import {
   createIcons,
@@ -245,7 +247,7 @@ function failure(err) {
   } else toast(message, true);
 }
 async function request(url, opts = {}, binary = false) {
-  const r = await fetch(url, { signal: waiting?.signal, ...opts });
+  const r = await apiFetch(url, { signal: waiting?.signal, ...opts });
   if (!r.ok) {
     const info = await r.json().catch(() => ({}));
     const msg =
@@ -1151,71 +1153,14 @@ function drawAnalysis(show) {
   preview($('#cad'), { ...study, features: features.filter((f) => show || !f.inferred) }, null, true);
 }
 async function history(tab) {
-  const d = await request(api + 'data');
-  const { sqlite: s, dvc: v, versions, mlflow: ml } = d;
-  const rows = d.history
-    .map(
-      (a) =>
-        '<button class="pick" data-action="reopen" data-value="' +
-        html(a.analyse_id) +
-        '">' +
-        ic('file-box') +
-        '<div>' +
-        html(a.fichier) +
-        '<small>' +
-        html(new Date(a.cree_le).toLocaleString('fr-FR')) +
-        ' · ' +
-        fmt(a.nb_variantes) +
-        ' variantes</small></div><small>' +
-        fmt(a.meilleure_capacite) +
-        ' places</small>' +
-        ic('chevron-right') +
-        '</button>',
-    )
-    .join('');
-  const data =
-    '<h3>Base locale · SQLite</h3>' +
-    row('État', s.status) +
-    row('Plans', s.plans) +
-    row('Études enregistrées', s.analyses) +
-    row('Variantes', s.variantes) +
-    '<h3>Version des données · DVC</h3>' +
-    row('Version', v.version_dvc) +
-    row('Pointeur', v.pointeur) +
-    row('Fichier', v.fichier) +
-    row('Cache', v.cache) +
-    row('Index', v.index) +
-    versions
-      .map(
-        (v) =>
-          '<details><summary>' +
-          v.plans.length +
-          ' plans · ' +
-          html(v.version_dvc) +
-          '</summary>' +
-          v.plans
-            .map((p) => row(p.fichier, fmt(p.largeur_m) + ' × ' + fmt(p.hauteur_m) + ' m'))
-            .join('') +
-          '</details>',
-      )
-      .join('') +
-    '<h3>Suivi des calculs · MLflow</h3>' +
-    row('Module', ml.status) +
-    row('Expérience', ml.experiment) +
-    row('Dernier run de cette étude', tracked.run_id || '—') +
-    '<p>Les calculs sont suivis lors de l’enregistrement si MLflow est disponible. Le détail d’une étude se trouve dans Analyse.</p>';
-  modal(
-    'Historique et données',
-    '<div class="tabs"><button class="' +
-      (tab !== 'data' ? 'active' : '') +
-      '" data-action="history">Historique local</button><button class="' +
-      (tab === 'data' ? 'active' : '') +
-      '" data-action="history" data-value="data">Données et versions</button></div>' +
-      (tab === 'data'
-        ? data
-        : rows ||
-          '<p>Aucune étude enregistrée. Utilisez « Enregistrer » sur une implantation pour la retrouver ici.</p>'),
-  );
+  const [key, offset = '0'] = (tab || 'studies').split(':');
+  const section = key === 'data' ? 'versions' : key;
+  const params = new URLSearchParams({ section, offset });
+  modal('Historique et données', '<p role="status">Lecture du catalogue…</p>', true);
+  const body = dialog.querySelector('.modalBody');
+  const page = await request(api + 'catalog?' + params);
+  if (!dialog.open || !body.isConnected) return;
+  modal('Historique et données', catalogView(page, { html, fmt, row, ic, runId: tracked?.run_id }), true);
 }
 function exportsModal() {
   if (kind === 'history') {

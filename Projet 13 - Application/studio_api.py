@@ -9,13 +9,14 @@ from secrets import token_urlsafe
 from threading import Lock
 from typing import Literal
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ValidationError
 from shapely.geometry import mapping
 
 from parking import catalog, history
+from parking.api_access import include_api
 from parking.assistant import parse_request
 from parking.cad import MAX_FILE_BYTES, inspect_layers, load_plan, physical_obstacles
 from parking.dvc_status import dataset_status
@@ -23,8 +24,9 @@ from parking.exports import dxf_export, pdf_export, result_data, results_zip
 from parking.models import Analysis, PlanError, Settings
 from parking.optimize import analyse
 from parking.samples import MOROCCO
+from parking.studio_catalog import router as catalog_router
 from parking.suivi_application import EXPERIMENT, _disabled
-from parking_api import app as classic, history_error
+from parking_api import history_error, install_api
 from studio_snapshot import FILES as SNAPSHOTS
 
 ROOT = Path(__file__).resolve().parent
@@ -33,10 +35,11 @@ EXAMPLES = ROOT / "exemples"
 BASEMENTS = EXAMPLES / "maroc" / "mghogha"
 
 app = FastAPI(title="Projet 13 · Studio")
-app.include_router(classic.router)
+install_api(app)
 app.add_exception_handler(history.HistoryError, history_error)
 app.mount("/studio", StaticFiles(directory=STUDIO), name="studio")
 API = "/studio-api"
+studio_router = APIRouter()
 
 
 @app.get("/", include_in_schema=False)
@@ -90,7 +93,7 @@ EXAMPLES_BY_ID = {
 }
 
 
-@app.get(API + "/plans")
+@studio_router.get("/plans")
 def plans():
     return [dict(id=key, name=entry.name, group=entry.group, filename=entry.path.name,
                  settings=entry.settings.model_dump(), precalcule=key in SNAPSHOTS)
@@ -159,7 +162,7 @@ async def plan_error(request, exc):
     return JSONResponse(status_code=422, content={"detail": str(exc)})
 
 
-@app.post(API + "/layers")
+@studio_router.post("/layers")
 def upload_layers(fichier: UploadFile = File(...)):
     """Lire la liste des calques avant de demander une unité ou un contour fermé."""
     raw = fichier.file.read(MAX_FILE_BYTES + 1)
@@ -212,7 +215,7 @@ def register_snapshot(analysis: Analysis, raw: bytes, plan_id: str | None) -> di
     return payload
 
 
-@app.get(API + "/sample/{plan_id}")
+@studio_router.get("/sample/{plan_id}")
 def snapshot(plan_id: str, response: Response):
     if plan_id not in EXAMPLES_BY_ID:
         raise HTTPException(404, "Exemple inconnu.")
@@ -225,7 +228,7 @@ def snapshot(plan_id: str, response: Response):
     return register_snapshot(*data, plan_id)
 
 
-@app.post(API + "/preview")
+@studio_router.post("/preview")
 def preview(plan_id: str | None = Form(None), fichier: UploadFile | None = File(None),
             parametres: str = Form("{}")):
     plan, raw, settings = _read_input(plan_id, fichier, parametres)
@@ -234,14 +237,14 @@ def preview(plan_id: str | None = Form(None), fichier: UploadFile | None = File(
     return _payload(Analysis(plan, settings, usable, (), 0.0, plan.warnings), raw, plan_id)
 
 
-@app.post(API + "/solve")
+@studio_router.post("/solve")
 def solve(plan_id: str | None = Form(None), fichier: UploadFile | None = File(None),
           parametres: str = Form("{}")):
     plan, raw, settings = _read_input(plan_id, fichier, parametres)
     return register_snapshot(analyse(plan, settings), raw, plan_id)
 
 
-@app.post(API + "/save/{token}")
+@studio_router.post("/save/{token}")
 def save(token: str):
     study = _study(token)
     with study.lock:
@@ -250,7 +253,7 @@ def save(token: str):
         return study.saved
 
 
-@app.get(API + "/export/{token}/{format}")
+@studio_router.get("/export/{token}/{format}")
 def export(token: str, format: Literal["pdf", "dxf", "zip", "json"], profiles: str | None = None):
     analysis = _study(token).analysis
     available = {layout.profile: layout for layout in analysis.layouts}
@@ -276,13 +279,13 @@ class Command(BaseModel):
     pmr: int = Field(default=2, ge=0, le=20)
 
 
-@app.post(API + "/assistant")
+@studio_router.post("/assistant")
 def assistant(command: Command):
     request = parse_request(command.text, command.pmr)
     return dict(asdict(request), action=request.kind)
 
 
-@app.get(API + "/data")
+@studio_router.get("/data")
 def data():
     """État local sans URI de connexion, chemin de base ou identifiants inventés."""
     versions, recent = [], []
@@ -301,3 +304,7 @@ def data():
         status = "désactivé"
     return dict(dvc=dataset_status(), versions=versions, sqlite=db, history=recent,
                 mlflow=dict(status=status, experiment=EXPERIMENT))
+
+
+studio_router.include_router(catalog_router)
+include_api(app, studio_router, API, "/api/v1/studio")

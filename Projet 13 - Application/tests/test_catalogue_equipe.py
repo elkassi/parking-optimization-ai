@@ -26,7 +26,7 @@ def test_previsualisation_equipe(identifiant):
     exemple = studio.EXAMPLES_BY_ID[identifiant]
     if exemple.path.suffix == ".dwg" and not converter_path():
         pytest.skip("Le DWG requiert LibreDWG.")
-    with TestClient(studio.app) as api:
+    with TestClient(studio.app, client=("127.0.0.1", 50000)) as api:
         rep = api.post("/studio-api/preview", data={"plan_id": identifiant})
     assert rep.status_code == 200, rep.text[:250]
     dessin = rep.json()

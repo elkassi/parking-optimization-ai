@@ -22,7 +22,7 @@ def database(tmp_path, monkeypatch):
 
 @pytest.fixture
 def client(database):
-    with TestClient(parking_api.app) as api:
+    with TestClient(parking_api.app, client=("127.0.0.1", 50000)) as api:
         yield api
 
 
@@ -37,7 +37,7 @@ def upload(client, **settings):
 
 
 def test_analysis_survives_reopening_without_running_the_solver(database, monkeypatch):
-    with TestClient(parking_api.app) as api:
+    with TestClient(parking_api.app, client=("127.0.0.1", 50000)) as api:
         saved = upload(api, variants=2)
 
     assert database.is_file()
@@ -58,7 +58,7 @@ def test_analysis_survives_reopening_without_running_the_solver(database, monkey
         pytest.fail("La lecture d’une analyse ne doit pas relancer le calcul.")
 
     monkeypatch.setattr(parking_api, "analyse", unexpected_calculation)
-    with TestClient(parking_api.app) as reopened:
+    with TestClient(parking_api.app, client=("127.0.0.1", 50000)) as reopened:
         response = reopened.get(f"/analyses/{saved['analyse_id']}")
         assert response.status_code == 200
         assert response.json() == saved

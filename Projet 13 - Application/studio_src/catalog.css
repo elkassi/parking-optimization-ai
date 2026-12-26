@@ -1,0 +1,48 @@
+.catalog .tabs button {
+  white-space: normal;
+}
+.catalog-counts {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 8px 0 16px;
+}
+.catalog-counts div {
+  padding: 10px;
+  border-radius: 8px;
+  background: #f1f5f4;
+}
+.catalog-counts b {
+  display: block;
+  font-size: 20px;
+}
+.catalog article,
+.catalog > details {
+  border-bottom: 1px solid var(--hair);
+}
+.catalog article summary {
+  padding: 0 8px 12px;
+  font-size: 12px;
+  color: var(--green);
+}
+.catalog summary small {
+  display: block;
+  margin-top: 4px;
+}
+.catalog nav button {
+  padding: 8px;
+  border: 1px solid var(--hair);
+}
+.catalog h3 {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 480px) {
+  .catalog-counts {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .catalog .tabs button,
+  .catalog nav button {
+    font-size: 12px;
+    padding: 6px;
+  }
+}

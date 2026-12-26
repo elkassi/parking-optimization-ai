@@ -3,6 +3,7 @@ setlocal
 cd /d "%~dp0"
 set "PY=.venv\Scripts\python.exe"
 set "PYTHONUTF8=1"
+if not defined P13_API_KEY set "P13_LOCAL_DEMO=1"
 set "MLFLOW_TRACKING_URI=sqlite:///mlflow.db"
 set "P13_MLFLOW_UI=http://127.0.0.1:5002"
 set "MLFLOW_DISABLE_TELEMETRY=true"
@@ -36,7 +37,7 @@ echo MLflow sur %P13_MLFLOW_UI% et API sur http://127.0.0.1:8514/docs
 curl.exe --max-time 2 --fail --silent "%P13_MLFLOW_UI%/health" >nul 2>nul
 if errorlevel 1 start "Projet 13 - MLflow" /min "%PY%" -m mlflow server --backend-store-uri sqlite:///mlflow.db --host 127.0.0.1 --port 5002 --workers 1
 curl.exe --max-time 2 --fail --silent "http://127.0.0.1:8514/sante" >nul 2>nul
-if errorlevel 1 start "Projet 13 - API" /min "%PY%" -m uvicorn parking_api:app --host 127.0.0.1 --port 8514
+if errorlevel 1 start "Projet 13 - API" /min "%PY%" -m uvicorn parking_api:app --no-proxy-headers --host 127.0.0.1 --port 8514
 call "Demarrer.bat"
 exit /b %errorlevel%
 :failed
