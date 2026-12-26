@@ -1,5 +1,5 @@
 -r requirements-mlflow.txt
-pytest>=8,<10
-pypdf>=5,<8
-httpx2>=2,<3
-starlette>=1.10,<2
+pytest==9.2.0
+pypdf==7.4.2
+httpx2==2.18.2
+starlette==1.11.2
