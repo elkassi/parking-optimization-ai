@@ -103,7 +103,7 @@ def test_aucun_plan_realisable_acces_bloque_en_mode_adaptatif_et_export_api():
     assert result.notes
 
     # L'API d'export doit également refuser proprement (HTTP 422) un plan sans variante réalisable
-    client = TestClient(api_app)
+    client = TestClient(api_app, client=("127.0.0.1", 50000))
     response = client.post(
         "/exporter/pdf",
         files={"fichier": ("01_plan_test_m.dxf", DEMO.read_bytes(), "application/dxf")},
@@ -278,7 +278,7 @@ def test_dimensions_emprise_cao_hors_plage_levent_plan_error(width_m, height_m):
 
 def test_api_rejette_dimensions_invalides_en_http_422():
     """L'endpoint POST /analyser traduit les dimensions invalides en erreur HTTP 422."""
-    client = TestClient(api_app)
+    client = TestClient(api_app, client=("127.0.0.1", 50000))
     response = client.post(
         "/analyser",
         files={"fichier": ("01_plan_test_m.dxf", DEMO.read_bytes(), "application/dxf")},

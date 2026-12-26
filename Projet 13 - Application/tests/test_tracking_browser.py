@@ -245,7 +245,7 @@ def test_parcours_navigateur_avec_mlflow_reouverture_et_identifiants(tmp_path):
             assert "Runs enregistrés" in summary_text
             assert "Ouvrir MLflow" in summary_text
 
-            await evaluate("document.querySelector('.tabs [data-action=history]:not([data-value])').click()")
+            await evaluate("document.querySelector('[data-action=history][data-value=studies]').click()")
             await wait_for("Boolean(document.querySelector('[data-action=reopen]'))")
             analyse_id = await evaluate("document.querySelector('[data-action=reopen]').dataset.value")
             await evaluate("document.querySelector('[data-action=reopen]').click()")

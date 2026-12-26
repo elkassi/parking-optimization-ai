@@ -206,6 +206,8 @@ def _diff_settings(study_settings: dict[str, Any], report_params: dict[str, Any]
     for key in sorted(set(study_norm) | set(report_norm)):
         v_study = study_norm.get(key)
         v_report = report_norm.get(key)
+        if key == "vision_model" and key not in report_norm and v_study is True:
+            continue
         if isinstance(v_study, float) and isinstance(v_report, (int, float)):
             equal = abs(v_study - float(v_report)) <= 1e-6
         else:

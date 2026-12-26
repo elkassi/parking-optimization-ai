@@ -14,7 +14,7 @@ from parking import tracking_details
 @pytest.fixture
 def client(monkeypatch):
     monkeypatch.setattr(studio, "_cache", OrderedDict())
-    with TestClient(studio.app) as client:
+    with TestClient(studio.app, client=("127.0.0.1", 50000)) as client:
         yield client
 
 

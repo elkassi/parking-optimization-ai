@@ -127,7 +127,7 @@ def load_snapshot(plan_id: str) -> tuple[Analysis, bytes] | None:
             archive = json.load(stream)
         data = archive["result"]
         if (archive["sha256"] != sha256(raw).hexdigest()
-                or data["parametres"] != settings.model_dump() or not _exportable(data)):
+                or {**settings.model_dump(), **data["parametres"]} != settings.model_dump() or not _exportable(data)):
             return None
         plan = load_plan(source.name, raw, settings)
         usable = plan.boundary.buffer(-settings.clearance).difference(

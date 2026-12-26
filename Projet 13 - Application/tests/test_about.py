@@ -37,7 +37,7 @@ SAMPLE_MODEL_CARD = {
 
 
 def test_about_avec_et_sans_fiche(monkeypatch):
-    client = TestClient(studio_api.app)
+    client = TestClient(studio_api.app, client=("127.0.0.1", 50000))
     monkeypatch.setattr(studio_api, "read_model_info", lambda: None)
     assert client.get("/studio-api/about").json() == {"version": VERSION, "fiche": None, "erreur": None}
     monkeypatch.setattr(studio_api, "read_model_info", lambda: {"version": "1.0.0"})
@@ -45,7 +45,7 @@ def test_about_avec_et_sans_fiche(monkeypatch):
 
 
 def test_model_card_etats_binaire_et_limites(monkeypatch, tmp_path):
-    client = TestClient(studio_api.app)
+    client = TestClient(studio_api.app, client=("127.0.0.1", 50000))
 
     # 1. Sans fiche ni binaire : modèle non disponible
     monkeypatch.setattr(studio_api, "read_model_info", lambda: None)
@@ -105,7 +105,7 @@ def test_model_card_etats_binaire_et_limites(monkeypatch, tmp_path):
 
 def test_export_zip_selection_a_et_c_garage():
     """Vérifie la cohérence ZIP/PDF/DXF/JSON lors de l'export sélectif des profils A et C sur Garage annoté."""
-    client = TestClient(studio_api.app)
+    client = TestClient(studio_api.app, client=("127.0.0.1", 50000))
     sample = client.get("/studio-api/sample/garage").json()
     assert sample["variantes"][0]["diagnostic_surface_libre_m2"]
 
@@ -114,12 +114,12 @@ def test_export_zip_selection_a_et_c_garage():
     with ZipFile(BytesIO(resp.content)) as archive:
         names = set(archive.namelist())
         assert names == {
-            "Rapport - Projet 13.pdf",
+            "Resultat attendu - Projet 13.pdf",
             "indicateurs.json",
             "variante-01.dxf",
             "variante-03.dxf",
         }
         exported = json.loads(archive.read("indicateurs.json"))
         assert [v["profil"] for v in exported["variantes"]] == ["A", "C"]
-        pdf = PdfReader(BytesIO(archive.read("Rapport - Projet 13.pdf")))
+        pdf = PdfReader(BytesIO(archive.read("Resultat attendu - Projet 13.pdf")))
         assert len(pdf.pages) == 3
