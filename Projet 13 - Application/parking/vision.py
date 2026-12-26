@@ -14,6 +14,11 @@ from shapely.strtree import STRtree
 from .models import Feature
 
 
+from pathlib import Path
+
+DEFAULT_MODEL_PATH = Path(__file__).resolve().parent.parent / "models" / "shape_classifier.joblib"
+_EXPECTED_FEATURE_COUNT = 8
+
 def _contour(points):
     # Local coordinates preserve sub-centimetre detail in georeferenced drawings.
     coords = np.asarray(points, dtype=float)
@@ -92,9 +97,17 @@ def _swing(arc, nearby):
                     return index, sector
     return None
 
-
-def infer_shapes(unknown: list[Feature], boundary) -> tuple[list[Feature], list[Feature]]:
+def infer_shapes(
+    unknown: list[Feature],
+    boundary,
+    *,
+    use_model: bool = True,
+    stats: dict | None = None,
+) -> tuple[list[Feature], list[Feature]]:
     """Return tentative obstacles and the unexplained entities, retaining source layers."""
+    model_available = load_shape_classifier() is not None
+    calls = 0
+    retained = 0
     segments = [i for i, item in enumerate(unknown)
                 if item.geometry.geom_type == "LineString" and len(item.geometry.coords) == 2]
     tree = STRtree([unknown[i].geometry for i in segments])
@@ -112,8 +125,21 @@ def infer_shapes(unknown: list[Feature], boundary) -> tuple[list[Feature], list[
                 if other not in used and unknown[other].layer == item.layer:
                     yield other, unknown[other].geometry
 
+        source = "regle"
+        confidence = None
         if shape.geom_type == "Polygon" and not shape.interiors:
             kind, evidence = _footprint(shape, nearby)
+            if kind is None and use_model:
+                # Repli / assistance par le modèle RandomForest si disponible
+                feats = _extract_polygon_features(shape)
+                if feats is not None:
+                    if model_available:
+                        calls += 1
+                    ml_label, ml_conf = predict_shape_features(feats)
+                    if ml_label in {"mur", "poteau", "porte", "escalier"} and ml_conf is not None and ml_conf >= 0.80:
+                        kind, evidence = ml_label, set()
+                        source, confidence = "modele", ml_conf
+                        retained += 1
             if kind is None:
                 continue
             if kind == "grand_cercle":
@@ -129,11 +155,9 @@ def infer_shapes(unknown: list[Feature], boundary) -> tuple[list[Feature], list[
             kind, evidence = "porte", {leaf}
         else:
             continue
-        inferred.append(replace(item, kind=kind, geometry=shape, inferred=True))
+        inferred.append(replace(item, kind=kind, geometry=shape, inferred=True, source=source, confidence=confidence))
         used.update({index, *evidence})
-    # Un grand cercle isolé peut être un symbole. Deux poteaux distincts sur le
-    # même calque, dont un rond, sont nécessaires pour proposer cette hypothèse.
-    # Seuls les petits poteaux servent de référence, quel que soit l'ordre du DXF.
+
     for index, item in large_circles:
         peers = columns.get(item.layer, ())
         if len(peers) < 2:
@@ -141,6 +165,89 @@ def infer_shapes(unknown: list[Feature], boundary) -> tuple[list[Feature], list[
         circular = next((p for p in peers if 4 * math.pi * p.area / p.length**2 >= 0.96
                          and p.disjoint(item.geometry)), None)
         if circular is not None and any(p.disjoint(circular) and p.disjoint(item.geometry) for p in peers):
-            inferred.append(replace(item, kind="poteau", inferred=True))
+            inferred.append(replace(item, kind="poteau", inferred=True, source="regle", confidence=None))
             used.add(index)
+    if stats is not None:
+        if not model_available:
+            status = "absent"
+        elif calls > 0:
+            status = "utilise"
+        else:
+            status = "disponible_non_appele"
+        stats.update({
+            "mode_actif": "modele" if use_model else "regles",
+            "modele_disponible": model_available,
+            "modele_statut": status,
+            "appels_modele": calls,
+            "predictions_retenues": retained,
+        })
     return inferred, [item for i, item in enumerate(unknown) if i not in used]
+
+def load_shape_classifier(model_path: str | Path | None = None):
+    """Charge le classifieur joblib s'il existe et est valide, sinon None (repli règles)."""
+    path = Path(model_path) if model_path is not None else DEFAULT_MODEL_PATH
+    if not path.is_file():
+        return None
+    try:
+        import joblib
+
+        model = joblib.load(path)
+        if not hasattr(model, "predict"):
+            return None
+        return model
+    except Exception:
+        return None
+
+
+def predict_shape_features(
+    features: list[float] | tuple[float, ...] | np.ndarray,
+    model_path: str | Path | None = None,
+) -> tuple[str | None, float | None]:
+    """Prédit (classe, confiance) à partir des 8 caractéristiques géométriques.
+
+    Retourne (None, None) si le modèle est absent, corrompu ou si l'entrée est invalide.
+    """
+    model = load_shape_classifier(model_path)
+    if model is None:
+        return None, None
+    try:
+        arr = np.asarray(features, dtype=float)
+        if arr.ndim != 1 or arr.shape[0] != _EXPECTED_FEATURE_COUNT or not np.all(np.isfinite(arr)):
+            return None, None
+        X = arr.reshape(1, -1)
+        label = str(model.predict(X)[0])
+        confidence = None
+        if hasattr(model, "predict_proba"):
+            proba = np.asarray(model.predict_proba(X)[0], dtype=float)
+            confidence = round(float(np.max(proba)), 4)
+        return label, confidence
+    except Exception:
+        return None, None
+
+
+def _extract_polygon_features(shape: Polygon, nb_steps: int = 0) -> list[float] | None:
+    """Extrait les 8 caractéristiques géométriques attendues par shape_classifier."""
+    if shape.geom_type != "Polygon" or shape.interiors:
+        return None
+    points = _contour(shape.exterior.coords)
+    rectangle = cv2.minAreaRect(points)
+    width, length = sorted(rectangle[1])
+    if width <= 0 or length <= 0:
+        return None
+    area = float(cv2.contourArea(points))
+    perimeter = float(cv2.arcLength(points, True))
+    if perimeter <= 0:
+        return None
+    vertices = cv2.approxPolyDP(points, 0.025 * width, True)
+    circularity = 4.0 * math.pi * area / (perimeter ** 2)
+    rectangularity = area / (width * length)
+    return [
+        float(width),
+        float(length),
+        float(length / width),
+        area,
+        circularity,
+        rectangularity,
+        float(len(vertices)),
+        float(nb_steps),
+    ]

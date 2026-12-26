@@ -211,14 +211,37 @@ def result_data(analysis: Analysis, selected_layouts=None) -> dict:
         extra_top["diagnostics_acces"] = list(analysis.diagnostics_for(layouts))
 
     return {
-        "plan": {"fichier": plan.name, "unite_source": plan.source_units, "surface_m2": round(plan.boundary.area, 2),
-                 "emprise": mapping(plan.boundary), "detections": dict(sorted(counts.items())),
-                 "calques_a_verifier": plan.unclassified_layers,
-                 **({"attribution": plan.attribution} if plan.attribution else {}),
-                 "hypotheses_opencv": [
-                     {"id": item.id, "calque": item.layer, "categorie": item.kind, "geometrie": mapping(item.geometry)}
-                     for item in plan.features if item.inferred
-                 ]},
+        "plan": {
+            "fichier": plan.name,
+            "unite_source": plan.source_units,
+            "surface_m2": round(plan.boundary.area, 2),
+            "emprise": mapping(plan.boundary),
+            "detections": dict(sorted(counts.items())),
+            "calques_a_verifier": plan.unclassified_layers,
+            **({"attribution": plan.attribution} if plan.attribution else {}),
+            "vision_stats": plan.vision_stats,
+            "objets": [
+                {
+                    "id": item.id,
+                    "classe": item.kind,
+                    "calque": item.layer,
+                    "source": item.source,
+                    "confiance": item.confidence,
+                }
+                for item in plan.features
+            ],
+            "hypotheses_opencv": [
+                {
+                    "id": item.id,
+                    "calque": item.layer,
+                    "categorie": item.kind,
+                    "source": item.source,
+                    "confiance": item.confidence,
+                    "geometrie": mapping(item.geometry),
+                }
+                for item in plan.features if item.inferred
+            ],
+        },
         "surface_disponible_m2": round(analysis.usable.area, 2),
         "parametres": analysis.settings.model_dump(),
         "essais_angles": list(analysis.trials),

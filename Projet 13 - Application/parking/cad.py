@@ -228,12 +228,12 @@ def load_plan(name: str, contents: bytes, settings: Settings) -> Plan:
             if kind:
                 shape_parts.append(geometry)
             elif child_kind:
-                features.append(Feature(_identity(child, str(processed)), child_layer, child_kind, geometry))
+                features.append(Feature(_identity(child, str(processed)), child_layer, child_kind, geometry, source="calque", confidence=None))
             else:
                 unknown.append(Feature(_identity(child, str(processed)), child_layer, "", geometry))
         if shape_parts:
             geometry = shape_parts[0] if len(shape_parts) == 1 else unary_union(shape_parts)
-            features.append(Feature(_identity(entity, str(processed)), layer, kind, geometry))
+            features.append(Feature(_identity(entity, str(processed)), layer, kind, geometry, source="calque", confidence=None))
 
     outlines = [feature.geometry for feature in features if feature.kind == "emprise"]
     boundary = surface(unary_union(outlines))
@@ -253,12 +253,19 @@ def load_plan(name: str, contents: bytes, settings: Settings) -> Plan:
         raise PlanError("L’emprise calculée est hors plage pour un parking sur un niveau. Vérifiez l’unité du dessin.")
     if skipped:
         warnings.append(f"{skipped} entité(s) de géométrie illisible ont été ignorées.")
+    vision_stats = {
+        "mode_actif": "calques",
+        "modele_disponible": False,
+        "modele_statut": "non_sollicite",
+        "appels_modele": 0,
+        "predictions_retenues": 0,
+    }
     if settings.vision and unknown:
         try:
             from .vision import infer_shapes
         except ImportError as exc:
             raise PlanError("OpenCV indisponible. Installez les dépendances ou désactivez l’analyse OpenCV.") from exc
-        inferred, unknown = infer_shapes(unknown, boundary)
+        inferred, unknown = infer_shapes(unknown, boundary, use_model=settings.vision_model, stats=vision_stats)
         features.extend(inferred)
         if inferred:
             counts = Counter(CLASSES[item.kind] for item in inferred)
@@ -273,7 +280,7 @@ def load_plan(name: str, contents: bytes, settings: Settings) -> Plan:
     if unknown_layers:
         warnings.append("Certains calques restent à classer. Associez les calques d’obstacles aux catégories avant la vérification finale.")
     return Plan(Path(name).name, source_units, boundary, tuple(features), dict(sorted(unknown_layers.items())),
-                tuple(warnings), attribution(contents))
+                tuple(warnings), attribution(contents), vision_stats=vision_stats)
 
 
 def inspect_layers(name: str, contents: bytes) -> dict[str, int]:

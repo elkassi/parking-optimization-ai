@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -12,6 +12,7 @@ class Settings(BaseModel, frozen=True):
     layer_overrides: dict[str, str] = Field(default_factory=dict)
     angle: Literal["auto", 0, 45, 60, 90] = "auto"
     vision: bool = False
+    vision_model: bool = True
     width: float = Field(default=2.5, ge=1.8, le=4)
     depth: float = Field(default=5, ge=3.5, le=8)
     pmr_width: float = Field(default=3.3, ge=2.8, le=5)
@@ -38,7 +39,8 @@ class Feature:
     kind: str
     geometry: BaseGeometry
     inferred: bool = False
-
+    source: str = "non renseignée"
+    confidence: float | None = None
 
 @dataclass(frozen=True)
 class Plan:
@@ -49,6 +51,7 @@ class Plan:
     unclassified_layers: dict[str, int]
     warnings: tuple[str, ...]
     attribution: str = ""
+    vision_stats: dict = field(default_factory=dict)
 
     def of_kind(self, *kinds: str) -> tuple[Feature, ...]:
         return tuple(feature for feature in self.features if feature.kind in kinds)

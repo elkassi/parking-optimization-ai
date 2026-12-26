@@ -58,6 +58,7 @@ class Example:
 EXAMPLES_BY_ID = {
     "garage": Example("Garage annoté", EXAMPLES / "01_plan_test_m.dxf", "Démonstrations"),
     "vision": Example("Détection OpenCV", EXAMPLES / "plan_vision.dxf", "Démonstrations", Settings(vision=True)),
+    "demo-3-sources": Example("Démo 3 sources", EXAMPLES / "demo" / "Demo-3-sources.dxf", "Démonstrations", Settings(vision=True)),
     "contour": Example("Contour enseignant", EXAMPLES / "terrain-exemple.dxf", "Plans de cours"),
     "terrain": Example("Terrain enseignant", EXAMPLES / "terrain-01.dwg", "Plans de cours", Settings(units="m")),
     **{key: Example(name, EXAMPLES / "maroc" / filename, "Maroc")
@@ -200,8 +201,18 @@ def _payload(analysis, raw, plan_id):
         plan_id=plan_id or None,
         token=None,
         sha256=digest,
-        features=[dict(id=f.id, layer=f.layer, kind=f.kind, inferred=f.inferred, geometry=mapping(f.geometry))
-                  for f in plan.features],
+        features=[
+            dict(
+                id=f.id,
+                layer=f.layer,
+                kind=f.kind,
+                inferred=f.inferred,
+                source=getattr(f, "source", "non renseignée"),
+                confidence=getattr(f, "confidence", None),
+                geometry=mapping(f.geometry),
+            )
+            for f in plan.features
+        ],
         layers=inspect_layers(plan.name, raw),
         evaluation=_evaluate(analysis, raw),
         tracking=dict(generation_id=None, run_id=None, suivi_mlflow="non_enregistre", version_dvc=version),

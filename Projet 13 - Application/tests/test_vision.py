@@ -27,6 +27,9 @@ from parking.models import Settings
 from parking.optimize import analyse
 from parking.vision_compare import construire_vues_avant_apres
 
+import hashlib
+from parking.vision import load_shape_classifier, predict_shape_features
+
 
 EXAMPLE = Path(__file__).resolve().parents[1] / "exemples" / "plan_vision.dxf"
 
@@ -510,3 +513,101 @@ def test_annotations_limitees_aux_donnees_test_en_metres():
     assert _annotations(raw, "cm") is None
     vue = construire_vues_avant_apres(EXAMPLE.name, raw, Settings())["avec_detection"]
     assert vue.evaluation is None and not vue.annotations_disponibles
+
+
+
+def test_shape_classifier_metadata_contract_and_sha256():
+    models_dir = Path("models")
+    model_path = models_dir / "shape_classifier.joblib"
+    meta_path = models_dir / "shape_classifier.json"
+    assert model_path.is_file()
+    assert meta_path.is_file()
+
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    for key in (
+        "version",
+        "date",
+        "algorithme",
+        "parametres",
+        "classes",
+        "donnees",
+        "metriques",
+        "sha256_modele",
+    ):
+        assert key in meta
+
+    actual_sha = hashlib.sha256(model_path.read_bytes()).hexdigest()
+    assert meta["sha256_modele"] == actual_sha
+    assert meta["classes"] == ["mur", "poteau", "porte", "escalier", "autre"]
+
+
+def test_shape_classifier_predicts_with_confidence():
+    # Exemple typique de mur : largeur 0.25m, longueur 6.0m, 4 sommets, 0 marche
+    w, l = 0.25, 6.0
+    area = w * l
+    perim = 2.0 * (w + l)
+    feats = [w, l, l / w, area, 4.0 * 3.14159265 * area / (perim**2), 1.0, 4.0, 0.0]
+
+    label, confidence = predict_shape_features(feats)
+    assert label == "mur"
+    assert confidence is not None
+    assert 0.0 <= confidence <= 1.0
+
+
+def test_shape_classifier_fallback_on_missing_model_and_invalid_input(tmp_path):
+    missing_model = tmp_path / "absent.joblib"
+    assert load_shape_classifier(missing_model) is None
+    assert predict_shape_features([0.2, 5.0, 25.0, 1.0, 0.1, 1.0, 4.0, 0.0], missing_model) == (
+        None,
+        None,
+    )
+
+    # Entrées invalides (mauvaise taille, NaN)
+    assert predict_shape_features([1.0, 2.0]) == (None, None)
+    assert predict_shape_features([float("nan")] * 8) == (None, None)
+
+
+def test_modele_seuil_080_et_classe_autre(monkeypatch):
+    """Une prédiction < 0.80 ou de classe 'autre' ne doit pas être retenue."""
+    from shapely.geometry import Polygon
+    from parking.models import Feature
+    from parking import vision
+
+    # Rectangle simple non reconnu par les règles strictes
+    poly = Polygon([(0, 0), (1.0, 0), (1.0, 0.5), (0, 0.5)])
+    boundary = Polygon([(-5, -5), (10, -5), (10, 10), (-5, 10)])
+    unknown = [Feature("u1", "SYMBOLES", "inconnu", poly)]
+
+    monkeypatch.setattr(vision, "load_shape_classifier", lambda *a, **k: object())
+
+    # 1) Sous le seuil (0.79) -> rejeté
+    monkeypatch.setattr(vision, "predict_shape_features", lambda *a, **k: ("poteau", 0.79))
+    stats_low = {}
+    inferred_low, rest_low = vision.infer_shapes(unknown, boundary, use_model=True, stats=stats_low)
+    assert inferred_low == []
+    assert len(rest_low) == 1
+    assert stats_low.get("appels_modele") == 1
+    assert stats_low.get("predictions_retenues") == 0
+
+    # 2) Classe "autre" même avec confiance élevée -> rejeté
+    monkeypatch.setattr(vision, "predict_shape_features", lambda *a, **k: ("autre", 0.99))
+    stats_autre = {}
+    inferred_autre, rest_autre = vision.infer_shapes(unknown, boundary, use_model=True, stats=stats_autre)
+    assert inferred_autre == []
+    assert len(rest_autre) == 1
+    assert stats_autre.get("predictions_retenues") == 0
+
+
+def test_modele_entrees_invalides_et_repli(monkeypatch):
+    """Des entrées invalides ou un modèle absent déclenchent un repli propre (None, None)."""
+    from parking import vision
+
+    # Entrées invalides (mauvaise taille, NaN, inf, type incorrect)
+    assert vision.predict_shape_features([1.0, 2.0]) == (None, None)
+    assert vision.predict_shape_features([float("nan")] * 8) == (None, None)
+    assert vision.predict_shape_features([float("inf")] * 8) == (None, None)
+    assert vision.predict_shape_features(None) == (None, None)
+
+    # Modèle absent -> repli sans exception
+    assert vision.load_shape_classifier("modele_inexistant.joblib") is None
+    assert vision.predict_shape_features([1.0] * 8, model_path="modele_inexistant.joblib") == (None, None)

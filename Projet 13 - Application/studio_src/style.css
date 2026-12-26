@@ -1622,3 +1622,16 @@ dialog.large {
   border-radius: 8px;
   font-size: 14px;
 }
+
+.vision-details { margin-top: 1.5rem; }
+.vision-legend { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.5rem 0; }
+.vision-model-status { font-size: 0.9rem; opacity: 0.85; margin-bottom: 0.75rem; }
+.vision-table-wrap { overflow-x: auto; }
+.vision-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.vision-table th, .vision-table td { padding: 0.45rem 0.65rem; border-bottom: 1px solid rgba(100,116,139,0.2); text-align: left; }
+.vision-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.badge { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
+.src-calque { background: #e2e8f0; color: #1e293b; }
+.src-regle { background: #fef3c7; color: #92400e; }
+.src-modele { background: #ccfbf1; color: #115e59; }
+.src-unknown { background: #f1f5f9; color: #64748b; }

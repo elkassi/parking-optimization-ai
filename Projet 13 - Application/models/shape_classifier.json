@@ -1,0 +1,57 @@
+{
+  "version": "1.0.0",
+  "date": "2026-12-26T14:02:01",
+  "algorithme": "RandomForestClassifier",
+  "parametres": {
+    "n_estimators": 100,
+    "random_state": 42
+  },
+  "classes": [
+    "mur",
+    "poteau",
+    "porte",
+    "escalier",
+    "autre"
+  ],
+  "donnees": {
+    "sha256": "a13eea37b280892ea48181bfdc90067e807c5d98925d499a5da27700c2c7042e",
+    "nb_entrainement": 450,
+    "nb_test": 150,
+    "graine": 42
+  },
+  "metriques": {
+    "global": {
+      "precision": 1.0,
+      "rappel": 1.0,
+      "f1": 1.0
+    },
+    "par_classe": {
+      "mur": {
+        "precision": 1.0,
+        "rappel": 1.0,
+        "f1": 1.0
+      },
+      "poteau": {
+        "precision": 1.0,
+        "rappel": 1.0,
+        "f1": 1.0
+      },
+      "porte": {
+        "precision": 1.0,
+        "rappel": 1.0,
+        "f1": 1.0
+      },
+      "escalier": {
+        "precision": 1.0,
+        "rappel": 1.0,
+        "f1": 1.0
+      },
+      "autre": {
+        "precision": 1.0,
+        "rappel": 1.0,
+        "f1": 1.0
+      }
+    }
+  },
+  "sha256_modele": "2752691178d10be902305fecc9851c20ca20e81d487be427c6b28d065dd3b3db"
+}
