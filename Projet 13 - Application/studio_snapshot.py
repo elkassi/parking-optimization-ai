@@ -15,7 +15,7 @@ from shapely.geometry import LineString, mapping, shape
 
 from parking.cad import converter_path, load_plan, physical_obstacles
 from parking.exports import result_data
-from parking.models import Analysis, Layout, Road, Settings, Space
+from parking.models import AccessPath, Analysis, Layout, Road, Settings, Space
 from parking.optimize import TITLES
 from parking.samples import MOROCCO
 
@@ -52,9 +52,25 @@ def _space(item, metrics):
     )
 
 
+def _access(item):
+    return AccessPath(
+        portal_id=item["seuil_id"],
+        threshold=shape(item["seuil"]),
+        path=shape(item["axe_raccordement"]),
+        connector_area=shape(item["chemin_raccordement"]),
+        manoeuvre_area=shape(item["zone_manoeuvre"]),
+        portal_width=item["largeur_seuil_m"],
+        connector_width=item["largeur_raccordement_m"],
+        aisle_width=item["largeur_allee_m"],
+        mode=item["mode"],
+        turn_radius=item.get("rayon_braquage_m"),
+    )
+
+
 def _layout(item, metrics):
     scores = item["indicateurs"]
     links = tuple(map(shape, item["axes_liaison"]))
+    accesses = tuple(_access(acc) for acc in item.get("acces_adaptatifs", ()))
     road = Road(
         axis=shape(item["axe_voie"]),
         area=shape(item["voie"]),
@@ -63,6 +79,7 @@ def _layout(item, metrics):
         bends=scores["virages"],
         aisles=tuple(map(shape, item["axes_allees"])) if links else (),
         connectors=links,
+        accesses=accesses,
     )
     return Layout(
         id=item["id"],
@@ -121,7 +138,8 @@ def load_snapshot(plan_id: str) -> tuple[Analysis, bytes] | None:
             zip(data["variantes"], archive["space_metrics"], strict=True)
         )
         analysis = Analysis(plan, settings, usable, layouts, data["temps_secondes"],
-                            tuple(data["observations"]), tuple(data["essais_angles"]))
+                            tuple(data["observations"]), tuple(data["essais_angles"]),
+                            tuple(data.get("diagnostics_acces", ())))
         # Comparer aussi la géométrie réexportée, l'attribution et tous les indicateurs.
         if json.loads(json.dumps(result_data(analysis), allow_nan=False)) != data:
             return None

@@ -11,7 +11,7 @@ from reportlab.pdfgen import canvas
 from shapely.geometry import mapping
 from shapely.geometry.base import BaseGeometry
 
-from .models import Analysis, Layout, Road
+from .models import AccessPath, Analysis, Layout, Road
 
 
 VALIDATION = "Dimensions et conformité à faire valider par un professionnel."
@@ -43,6 +43,8 @@ STYLES = {
     "A_EMPRISE": Style("Emprise", "#364B49", "#FAFCFA", 7),
     "R_RESIDUEL": Style("Surface libre", "#BE9349", "#FAEACA", 44),
     "R_VOIE": Style("Voie véhicules", "#709398", "#DCE9EB", 5),
+    "R_RACCORDEMENT": Style("Chemin de raccordement", "#3B7696", "#CFE3EE", 5),
+    "R_MANOEUVRE": Style("Zone de manœuvre", "#B45309", "#FDE68A", 30),
     "R_CHEMIN_PIETON": Style("Cheminement PMR", "#567A40", "#DDEAC8", 3),
     "R_PLACE_STD": Style("Place standard", "#7F9B8E", "#E0EBE3", 3),
     "R_PLACE_PMR": Style("Place PMR", "#167368", "#A8D7CC", 4),
@@ -58,6 +60,8 @@ STYLES = {
     "A_ACCES_PIETON": Style("Accès piéton", "#385B2A", None, 3),
     "R_AXE": Style("Axe d’allée", "#426970", None, 5),
     "R_LIAISON": Style("Liaison entre allées", "#714786", None, 6),
+    "R_AXE_RACCORDEMENT": Style("Axe de raccordement", "#1D4ED8", None, 5),
+    "R_SEUIL": Style("Seuil d’accès", "#0891B2", None, 4),
 }
 
 
@@ -90,6 +94,9 @@ def marks(analysis: Analysis, layout: Layout | None) -> list[Mark]:
     if layout:
         result.append(Mark("R_RESIDUEL", layout.residual))
         result.append(Mark("R_VOIE", layout.road.area))
+        for acc in layout.road.accesses:
+            result.append(Mark("R_RACCORDEMENT", acc.connector_area))
+            result.append(Mark("R_MANOEUVRE", acc.manoeuvre_area))
         result.append(Mark("R_CHEMIN_PIETON", layout.walkway))
         count, pmr = 0, 0
         for space in layout.spaces:
@@ -103,6 +110,9 @@ def marks(analysis: Analysis, layout: Layout | None) -> list[Mark]:
         for axis in layout.road.aisles or (layout.road.axis,):
             result.append(Mark("R_AXE", axis))
         result.extend(Mark("R_LIAISON", axis) for axis in layout.road.connectors)
+        for acc in layout.road.accesses:
+            result.append(Mark("R_AXE_RACCORDEMENT", acc.path))
+            result.append(Mark("R_SEUIL", acc.threshold, acc.portal_id))
     for feature in analysis.plan.features:
         layer = f"A_{feature.kind.upper()}"
         if layer in STYLES and feature.kind != "emprise":
@@ -115,8 +125,11 @@ def dxf_export(analysis: Analysis, layout: Layout) -> bytes:
     doc = ezdxf.new("R2010")
     doc.units = ezdxf.units.M
     doc.header["$MEASUREMENT"] = 1
+    adaptive_layers = {"R_RACCORDEMENT", "R_MANOEUVRE", "R_AXE_RACCORDEMENT", "R_SEUIL"}
     for name, style in STYLES.items():
         if name == "R_LIAISON" and not layout.road.connectors:
+            continue
+        if name in adaptive_layers and not layout.road.accesses:
             continue
         doc.layers.new(name, dxfattribs={"color": style.dxf_color})
     doc.layers.new("R_TEXTES", dxfattribs={"color": 7})
@@ -151,6 +164,12 @@ def dxf_export(analysis: Analysis, layout: Layout) -> bytes:
         annotations.append("Voie et accès véhicules proposés à confirmer.")
     if layout.road.connectors:
         annotations.append("Vérifier le braquage aux jonctions entre allées.")
+    for acc in layout.road.accesses:
+        annotations.append(
+            f"Accès adaptatif ({acc.portal_id}) : seuil {_fr(round(acc.portal_width, 2))} m, "
+            f"raccordement {_fr(round(acc.connector_width, 2))} m ({acc.mode}), "
+            f"allée intérieure {_fr(round(acc.aisle_width, 2))} m."
+        )
     if analysis.plan.attribution:
         annotations.append(analysis.plan.attribution)
     for index, title in enumerate(annotations):
@@ -164,11 +183,32 @@ def dxf_export(analysis: Analysis, layout: Layout) -> bytes:
     return output.getvalue().encode("utf-8")
 
 
+def _serialize_access(acc: AccessPath) -> dict:
+    return {
+        "seuil_id": acc.portal_id,
+        "mode": acc.mode,
+        "largeur_seuil_m": round(acc.portal_width, 2),
+        "largeur_raccordement_m": round(acc.connector_width, 2),
+        "largeur_allee_m": round(acc.aisle_width, 2),
+        "rayon_braquage_m": round(acc.turn_radius, 2) if acc.turn_radius is not None else None,
+        "surface_manoeuvre_m2": round(acc.manoeuvre_area.area, 2),
+        "seuil": mapping(acc.threshold),
+        "axe_raccordement": mapping(acc.path),
+        "chemin_raccordement": mapping(acc.connector_area),
+        "zone_manoeuvre": mapping(acc.manoeuvre_area),
+    }
+
+
 def result_data(analysis: Analysis, selected_layouts=None) -> dict:
     layouts = analysis.layouts if selected_layouts is None else tuple(selected_layouts)
     plan = analysis.plan
     from collections import Counter
     counts = Counter(feature.kind for feature in plan.features)
+    extra_top = {}
+    if analysis.settings.adaptive_access or analysis.access_diagnostics:
+        from .adaptive_access import HYPOTHESES_ACCES
+        extra_top["hypotheses_acces"] = HYPOTHESES_ACCES()
+        extra_top["diagnostics_acces"] = list(analysis.access_diagnostics)
 
     return {
         "plan": {"fichier": plan.name, "unite_source": plan.source_units, "surface_m2": round(plan.boundary.area, 2),
@@ -182,6 +222,7 @@ def result_data(analysis: Analysis, selected_layouts=None) -> dict:
         "surface_disponible_m2": round(analysis.usable.area, 2),
         "parametres": analysis.settings.model_dump(),
         "essais_angles": list(analysis.trials),
+        **extra_top,
         "notation": {
             "poids_normalises": _weights(analysis),
             "quota_pmr_nul": "Le poids de l’accès PMR est alors réparti au prorata des autres critères.",
@@ -197,6 +238,10 @@ def result_data(analysis: Analysis, selected_layouts=None) -> dict:
              "axe_voie": mapping(layout.road.axis), "voie_proposee": layout.road.inferred,
              "axes_allees": [mapping(axis) for axis in layout.road.aisles or (layout.road.axis,)],
              "axes_liaison": [mapping(axis) for axis in layout.road.connectors],
+             **(
+                 {"acces_adaptatifs": [_serialize_access(acc) for acc in layout.road.accesses]}
+                 if (layout.road.accesses or analysis.settings.adaptive_access) else {}
+             ),
              "surface_libre": mapping(layout.residual),
              "diagnostic_surface_libre_m2": {key: round(value, 2) for key, value in analysis.residual_areas(layout).items()},
              "cheminement_pieton": mapping(layout.walkway),
@@ -247,8 +292,8 @@ def _draw_map(pdf, analysis: Analysis, layout: Layout, panel):
     for mark in marks(analysis, layout):
         style = STYLES[mark.layer]
         pdf.setStrokeColor(colors.HexColor(style.line))
-        pdf.setLineWidth(1 if mark.layer.startswith("A_") or mark.layer == "R_LIAISON" else 0.5)
-        pdf.setDash({"R_AXE": [5, 3], "R_LIAISON": [2, 2]}.get(mark.layer, []))
+        pdf.setLineWidth(1.5 if mark.layer == "R_SEUIL" else 1 if mark.layer.startswith("A_") or mark.layer in ("R_LIAISON", "R_AXE_RACCORDEMENT") else 0.5)
+        pdf.setDash({"R_AXE": [5, 3], "R_LIAISON": [2, 2], "R_AXE_RACCORDEMENT": [4, 2]}.get(mark.layer, []))
         for part in components(mark.geometry):
             path = pdf.beginPath()
             if part.geom_type == "Polygon":
@@ -334,7 +379,7 @@ def pdf_export(analysis: Analysis, selected_layouts=None) -> bytes:
                 pdf.rect(x, y - 1, 9, 8, stroke=1, fill=1)
             else:
                 pdf.setLineWidth(1.6)
-                pdf.setDash({"R_AXE": [3, 2], "R_LIAISON": [1, 2]}.get(key, []))
+                pdf.setDash({"R_AXE": [3, 2], "R_LIAISON": [1, 2], "R_AXE_RACCORDEMENT": [3, 2]}.get(key, []))
                 pdf.line(x, y + 3, x + 10, y + 3)
                 pdf.setDash([])
                 pdf.setLineWidth(0.6)

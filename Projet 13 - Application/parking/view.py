@@ -41,8 +41,9 @@ def plot(analysis, layout=None):
             figure.add_trace(go.Scatter(
                 name=style.label, x=x, y=y, mode="lines",
                 line=dict(
-                    color=style.line, width=2.6 if "ACCES" in layer else 1.25,
-                    dash={"R_AXE": "dash", "R_LIAISON": "dot"}.get(layer, "solid")
+                    color=style.line,
+                    width=3.2 if layer == "R_SEUIL" else 2.6 if "ACCES" in layer else 1.25,
+                    dash={"R_AXE": "dash", "R_LIAISON": "dot", "R_AXE_RACCORDEMENT": "dashdot"}.get(layer, "solid")
                 ),
                 fill="toself" if style.fill else None, fillcolor=style.fill,
                 hoverinfo="skip", showlegend=layer != "R_AXE" or "R_LIAISON" in groups, legendgroup=layer,

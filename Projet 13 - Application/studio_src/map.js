@@ -181,6 +181,61 @@ function drawParking(ctx, data, l, opts, env) {
     }
     if (layers.roads) {
       paint(ctx, l.voie, technical ? '#d8e0e7' : '#596670', '#f6f6f1', 0.21);
+      for (const acc of l.acces_adaptatifs || []) {
+        if (acc.chemin_raccordement) {
+          paint(
+            ctx,
+            acc.chemin_raccordement,
+            technical ? '#cfe3ee' : '#4a6475',
+            technical ? '#3b7696' : '#cfe3ee',
+            0.16,
+          );
+        }
+        if (acc.zone_manoeuvre) {
+          paint(
+            ctx,
+            acc.zone_manoeuvre,
+            technical ? '#fde68acc' : '#7b6b4b',
+            technical ? '#b45309' : '#f59e0b',
+            0.16,
+          );
+          for (const poly of shapes(acc.zone_manoeuvre)) {
+            const mb = bbox(poly[0]);
+            ctx.save();
+            ctx.beginPath();
+            poly.forEach((ring) => path(ctx, ring));
+            ctx.clip('evenodd');
+            const spanM = mb.w + mb.h + 4;
+            for (let t = -spanM; t < spanM; t += 1.05) {
+              strokePath(
+                ctx,
+                [
+                  [mb.x0 + t, mb.y0 - 1],
+                  [mb.x0 + t + mb.h + 2, mb.y0 + mb.h + 1],
+                ],
+                technical ? '#d9770688' : '#fde68a66',
+                0.11,
+              );
+            }
+            ctx.restore();
+          }
+        }
+        for (const ln of lines(acc.axe_raccordement)) {
+          strokePath(ctx, ln, technical ? '#1d4ed8' : '#bae6fd', 0.12, [0.9, 0.7]);
+          if (ln.length >= 2) {
+            const midIdx = Math.floor(ln.length / 2);
+            const pA = ln[Math.max(0, midIdx - 1)],
+              pB = ln[midIdx];
+            if (length(pA, pB) > 0.4) {
+              arrow(ctx, midpoint(pA, pB), direction(pA, pB), technical ? 0.46 : 0.85);
+            }
+          }
+        }
+        for (const seg of lines(acc.seuil)) {
+          strokePath(ctx, seg, '#0891b2', technical ? 0.42 : 0.52);
+          seg.forEach((pt) => dot(ctx, pt, 0.24, '#0891b2'));
+        }
+      }
       const axes = l.axes_allees || [l.axe_voie],
         links = l.axes_liaison || [];
       for (const ln of [...axes, ...links].flatMap(lines)) {
@@ -330,7 +385,11 @@ function drawCity(ctx, geo, env, layout) {
       ) > 0
       ? -1
       : 1;
-  const ends = [...(layout?.axes_allees || []), ...(layout?.axes_liaison || [])]
+  const ends = [
+    ...(layout?.axes_allees || []),
+    ...(layout?.axes_liaison || []),
+    ...(layout?.acces_adaptatifs || []).flatMap((a) => [a.seuil, a.axe_raccordement].filter(Boolean)),
+  ]
     .flatMap(lines)
     .filter((pts) => pts.length)
     .flatMap((pts) => [pts[0], pts[pts.length - 1]]);
@@ -466,7 +525,7 @@ function dispose(root) {
     }
   });
 }
-function addArchitecture(group, data, env, layers) {
+function addArchitecture(group, data, layout, env, layers) {
   const { box, buildings } = env;
   const masses = [],
     roofs = [];
@@ -488,6 +547,25 @@ function addArchitecture(group, data, env, layers) {
   }
   add(masses, '#f8f9f7');
   add(roofs, '#eeefed');
+  if (layers.roads && layout?.acces_adaptatifs?.length) {
+    const posts = [],
+      aprons = [];
+    const pts2 = (ring) => ring.map(([x, y]) => new T.Vector2(x - box.cx, y - box.cy));
+    for (const acc of layout.acces_adaptatifs) {
+      for (const seg of lines(acc.seuil)) {
+        for (const [sx, sy] of seg) {
+          posts.push(new T.CylinderGeometry(0.16, 0.18, 0.9, 12).translate(sx - box.cx, 0.45, box.cy - sy));
+        }
+      }
+      for (const [outer, ...holes] of shapes(acc.zone_manoeuvre)) {
+        const sh = new T.Shape(pts2(outer));
+        sh.holes = holes.map((h) => new T.Path(pts2(h)));
+        aprons.push(new T.ExtrudeGeometry(sh, { depth: 0.03, bevelEnabled: false }).rotateX(-Math.PI / 2));
+      }
+    }
+    add(posts, '#0891b2');
+    add(aprons, '#d4a34a');
+  }
   if (!layers.features) return;
   for (const { geometry, kind } of data.features || []) {
     const height = { mur: 1.5, poteau: 2.2, escalier: 0.48, exclusion: 0.11, ascenseur: 1.9 }[kind];
@@ -501,7 +579,7 @@ function addArchitecture(group, data, env, layers) {
     add(parts, kind === 'poteau' ? '#c48055' : '#a2aaad');
   }
 }
-function model(data, env, options) {
+function model(data, layout, env, options) {
   const group = new T.Group(),
     { canvas, size, trees, cars } = env;
   const map = new T.CanvasTexture(canvas);
@@ -514,7 +592,7 @@ function model(data, env, options) {
     shadow.position.y = 0.002;
     shadow.receiveShadow = true;
     group.add(shadow);
-    addArchitecture(group, data, env, options.layers);
+    addArchitecture(group, data, layout, env, options.layers);
     addProps(group, cars, trees);
   }
   return group;
@@ -591,6 +669,11 @@ export function preview(canvas, data, l, features = false) {
   paint(ctx, data.plan.emprise, '#e0e8e0', '#5f8174', 1.45 / scale);
   if (l) {
     paint(ctx, l.voie, '#99a9b2');
+    for (const acc of l.acces_adaptatifs || []) {
+      if (acc.chemin_raccordement) paint(ctx, acc.chemin_raccordement, '#7aa6c2');
+      if (acc.zone_manoeuvre) paint(ctx, acc.zone_manoeuvre, '#eab308aa');
+      if (acc.seuil) paint(ctx, acc.seuil, '#0891b2', '#0891b2', 2.2 / scale);
+    }
     for (const s of l.places)
       paint(
         ctx,
@@ -752,7 +835,7 @@ export class Viewer {
         dispose(this.group);
       }
       const span = this.env.box.span;
-      this.group = model(data, this.env, options);
+      this.group = model(data, layout, this.env, options);
       this.scene.add(this.group);
       this.sun.position.set(-span, span * 1.48, -span * 0.64);
       Object.assign(this.sun.shadow.camera, {

@@ -55,7 +55,7 @@ class Portal:
     width: float
 
 
-def _portal(plan: Plan, geometry: BaseGeometry, snap=True) -> Portal:
+def _portal(plan: Plan, geometry: BaseGeometry, snap=True, obstacles: BaseGeometry | None = None) -> Portal:
     point = geometry.centroid
     edge = min(_edges(plan), key=lambda segment: segment.distance(point))
     along = _direction(*edge.coords)
@@ -66,6 +66,16 @@ def _portal(plan: Plan, geometry: BaseGeometry, snap=True) -> Portal:
         normal = (-normal[0], -normal[1])
     if not snap and projected.distance(point) > 0.5:
         anchor = (point.x, point.y)
+        if obstacles is not None and geometry.geom_type == "LineString" and geometry.length > LENGTH_EPS:
+            seg_dir = _direction(geometry.coords[0], geometry.coords[-1])
+            n1, n2 = (-seg_dir[1], seg_dir[0]), (seg_dir[1], -seg_dir[0])
+            normal = max(
+                (n1, n2),
+                key=lambda n: (
+                    plan.boundary.covers(Point(_translate(anchor, n, 0.25))),
+                    obstacles.distance(LineString([anchor, _translate(anchor, n, 1.2)])),
+                ),
+            )
     width = geometry.length if geometry.geom_type == "LineString" else 0
     return Portal(anchor, normal, width)
 
@@ -154,10 +164,14 @@ def _footway(
     width: float,
     boundary: BaseGeometry,
     blocked: BaseGeometry,
+    *,
+    two_bend: bool = False,
+    stall_shape: BaseGeometry | None = None,
 ) -> tuple[BaseGeometry, float] | None:
     outward = _translate(start, direction, width / 2 + 0.12)
     best = None
-    for portal in sorted(portals, key=lambda access: math.dist(start, access.anchor))[:4]:
+    sorted_portals = sorted(portals, key=lambda access: math.dist(start, access.anchor))[:4]
+    for portal in sorted_portals:
         # The remaining portals are farther away even in a straight line.
         if best and math.dist(start, portal.anchor) > best[1] + LENGTH_EPS:
             break
@@ -178,6 +192,34 @@ def _footway(
             if (best and best[1] <= line.length) or not line.is_simple:
                 continue
             corridor = line.buffer(width / 2, cap_style="flat", join_style="mitre")
+            if stall_shape is not None and corridor.intersection(stall_shape).area > AREA_EPS:
+                continue
+            if boundary.covers(corridor) and (not blocked.intersects(corridor)
+                                              or corridor.intersection(blocked).area <= AREA_EPS):
+                best = (corridor, line.length)
+    if best is not None or not two_bend:
+        return best
+    for portal in sorted_portals:
+        if portal.width and portal.width < width - LENGTH_EPS:
+            continue
+        end = _translate(portal.anchor, portal.inward, width / 2 + 0.12)
+        mids = []
+        for delta in (-2.75, -2.0, -1.25, 1.25, 2.0, 2.75, -3.75, 3.75, -5.0, 5.0):
+            ym = end[1] + delta
+            mids.append(((outward[0], ym), (end[0], ym)))
+            xm = end[0] + delta
+            mids.append(((xm, outward[1]), (xm, end[1])))
+        for t1, t2 in mids:
+            raw_pts = [start, outward, t1, t2, end, portal.anchor]
+            points = [pt for idx, pt in enumerate(raw_pts) if not idx or math.dist(pt, raw_pts[idx - 1]) > LENGTH_EPS]
+            if len(points) < 2:
+                continue
+            line = LineString(points)
+            if (best and best[1] <= line.length) or not line.is_simple:
+                continue
+            corridor = line.buffer(width / 2, cap_style="flat", join_style="mitre")
+            if stall_shape is not None and corridor.intersection(stall_shape).area > AREA_EPS:
+                continue
             if boundary.covers(corridor) and (not blocked.intersects(corridor)
                                               or corridor.intersection(blocked).area <= AREA_EPS):
                 best = (corridor, line.length)
@@ -187,7 +229,9 @@ def _footway(
 def _candidates(plan: Plan, settings: Settings, road: Road, obstacles: BaseGeometry,
                 usable: BaseGeometry, angle_std: int, include_pmr: bool,
                 grid_step: float = DEFAULT_GRID_STEP) -> list[Space]:
-    portals = [_portal(plan, feature.geometry, snap=False) for feature in plan.of_kind("acces_pieton")]
+    obs_for_portal = obstacles if settings.adaptive_access else None
+    portals = [_portal(plan, feature.geometry, snap=False, obstacles=obs_for_portal)
+               for feature in plan.of_kind("acces_pieton")]
     if settings.min_pmr and not portals:
         portals = _proposed_pedestrians(plan, settings.pedestrian_width)
     cover = usable.buffer(LENGTH_EPS)
@@ -205,8 +249,8 @@ def _candidates(plan: Plan, settings: Settings, road: Road, obstacles: BaseGeome
     check_blocked = not blocked.is_empty
     # On straight horizontal/vertical aisles the generated stalls start at
     # the edge and extend strictly outwards, so only their edges can touch.
-    straight = not road.aisles and len(road.axis.coords) == 2 and (road.axis.bounds[0] == road.axis.bounds[2]
-                                             or road.axis.bounds[1] == road.axis.bounds[3])
+    straight = (not road.aisles and not road.accesses and len(road.axis.coords) == 2
+                and (road.axis.bounds[0] == road.axis.bounds[2] or road.axis.bounds[1] == road.axis.bounds[3]))
     if road.aisles:
         from .multi_aisle import frontages, bay_positions
         segments = frontages(road, settings.aisle_width)
@@ -270,15 +314,29 @@ def _candidates(plan: Plan, settings: Settings, road: Road, obstacles: BaseGeome
                         clearance = min(clearance, obstacles.distance(shape))
                     strip, walkway, walking_distance = None, None, 0
                     if accessible:
-                        right = at + span
-                        left = right - settings.transfer_width
-                        strip = Polygon([position(left, 0), position(right, 0), position(right, depth), position(left, depth)])
-                        access = position((left + right) / 2, depth)
-                        route = _footway(access, normal, portals, settings.pedestrian_width, floor, road_blockers)
-                        if route is None or route[0].intersection(shape).area > AREA_EPS:
-                            continue
-                        walkway, walking_distance = route
-                        if walkway.buffer(LENGTH_EPS).intersection(strip.boundary).length < settings.transfer_width * 0.95:
+                        strip_bounds = [(at + span - settings.transfer_width, at + span)]
+                        if settings.adaptive_access:
+                            strip_bounds.append((at, at + settings.transfer_width))
+                        matched = False
+                        for left, right in strip_bounds:
+                            cand_strip = Polygon([
+                                position(left, 0), position(right, 0), position(right, depth), position(left, depth),
+                            ])
+                            access = position((left + right) / 2, depth)
+                            route = _footway(
+                                access, normal, portals, settings.pedestrian_width, floor, road_blockers,
+                                two_bend=settings.adaptive_access,
+                                stall_shape=shape if settings.adaptive_access else None,
+                            )
+                            if route is None or route[0].intersection(shape).area > AREA_EPS:
+                                continue
+                            cand_walk, cand_dist = route
+                            if cand_walk.buffer(LENGTH_EPS).intersection(cand_strip.boundary).length < settings.transfer_width * 0.95:
+                                continue
+                            strip, walkway, walking_distance = cand_strip, cand_walk, cand_dist
+                            matched = True
+                            break
+                        if not matched:
                             continue
                     setback = max(0., min(at, length - at - span))
                     candidates.append(Space(shape, contact, angle, width, settings.depth, clearance, strip, walkway, walking_distance, setback))
@@ -452,13 +510,22 @@ def analyse(plan: Plan, settings: Settings, *, grid_step: float = DEFAULT_GRID_S
     trials = {a: dict(angle_deg=a, meilleure_capacite=0, voies_testees=0, statut="Sans solution") for a in angles}
     searches = []
     statuses = []
+    access_diagnostics: list[dict] = []
+    adaptive_notes: list[str] = []
 
     def road_options():
-        yield from list(_roads(plan, settings, obstacles))[:5]
+        nonlocal access_diagnostics, adaptive_notes
+        classic = list(_roads(plan, settings, obstacles))[:5]
+        yield from classic
         if settings.multi_aisle:
             from .multi_aisle import networks
             best = max(t["meilleure_capacite"] for t in trials.values())
             yield from networks(plan, settings, obstacles, best, limit=3)
+        if settings.adaptive_access:
+            from .adaptive_access import adaptive_roads
+            ad_roads, access_diagnostics, adaptive_notes = adaptive_roads(plan, settings, obstacles, limit=6)
+            if not classic or max(t["meilleure_capacite"] for t in trials.values()) == 0:
+                yield from ad_roads
 
     for road in road_options():
         reserved = []
@@ -488,15 +555,34 @@ def analyse(plan: Plan, settings: Settings, *, grid_step: float = DEFAULT_GRID_S
     if not capacity:
         gates = plan.of_kind("acces_vehicule")
         widths = [_portal(plan, feature.geometry).width for feature in gates]
-        if widths and all(0 < w < settings.aisle_width - LENGTH_EPS for w in widths):
-            notes.append(f"Accès véhicule le plus large du dessin ({max(widths):.2f} m) "
-                         f"inférieur à la largeur de voie demandée ({settings.aisle_width:.2f} m). "
-                         "Le modèle exige la pleine largeur dès l’entrée. "
-                         "Vérifiez le raccordement de la rampe ou du monte-voitures.")
-        reason = ("Le délai a expiré avant de trouver une implantation." if "UNKNOWN" in statuses
-                  else "Aucune implantation réalisable parmi les voies et places candidates.")
-        notes.append(reason + " Vérifiez les accès, les unités et les dégagements du plan.")
-        return Analysis(plan, settings, usable, (), perf_counter() - started, tuple(notes), tuple(trials.values()))
+        if settings.adaptive_access:
+            for msg in adaptive_notes:
+                if msg not in notes:
+                    notes.append(msg)
+            tested_any = any(row["voies_testees"] > 0 for row in trials.values())
+            if "UNKNOWN" in statuses:
+                notes.append(
+                    f"Le délai de résolution ({settings.solve_seconds:g} s par essai) a expiré avant de trouver "
+                    "une implantation complète sur les voies candidates (recherche interrompue, non une géométrie invalide)."
+                )
+            elif tested_any:
+                notes.append(
+                    "Raccordement véhicule valide trouvé, mais aucune disposition de places ne respecte "
+                    f"simultanément les gabarits, les dégagements et le minimum de {settings.min_pmr} place(s) PMR."
+                )
+            elif not adaptive_notes:
+                notes.append("Aucune implantation réalisable parmi les voies et places candidates. Vérifiez les accès, les unités et les dégagements du plan.")
+        else:
+            if widths and all(0 < w < settings.aisle_width - LENGTH_EPS for w in widths):
+                notes.append(f"Accès véhicule le plus large du dessin ({max(widths):.2f} m) "
+                             f"inférieur à la largeur de voie demandée ({settings.aisle_width:.2f} m). "
+                             "Le modèle exige la pleine largeur dès l’entrée. "
+                             "Vérifiez le raccordement de la rampe ou du monte-voitures.")
+            reason = ("Le délai a expiré avant de trouver une implantation." if "UNKNOWN" in statuses
+                      else "Aucune implantation réalisable parmi les voies et places candidates.")
+            notes.append(reason + " Vérifiez les accès, les unités et les dégagements du plan.")
+        return Analysis(plan, settings, usable, (), perf_counter() - started, tuple(notes),
+                        tuple(trials.values()), tuple(access_diagnostics))
 
     # Bound the loss in capacity for alternatives and avoid scoring artificially empty sites.
     minimum = max(1, math.ceil(0.90 * capacity))
@@ -553,10 +639,18 @@ def analyse(plan: Plan, settings: Settings, *, grid_step: float = DEFAULT_GRID_S
     if settings.multi_aisle:
         from .circulation import refine
         layouts = refine(plan, settings, obstacles, usable, layouts, pool, notes)
+    if any(v.road.accesses for v in layouts):
+        first_acc = next(acc for v in layouts for acc in v.road.accesses)
+        notes.append(
+            f"Accès adaptatif retenu : seuil de {first_acc.portal_width:.2f} m raccordé en mode "
+            f"{first_acc.mode} (largeur utile {first_acc.connector_width:.2f} m) avec zone de manœuvre réservée "
+            f"vers l’allée intérieure de {first_acc.aisle_width:.2f} m. Étude 2D sans validation des pentes."
+        )
     if any(v.road.aisles for v in layouts):
         notes.append("Les allées sont reliées par une voie transversale. Vérifiez les virages et les manœuvres en bout d’allée.")
     if any(variant.road.inferred for variant in layouts):
         notes.append("Accès véhicules et voie proposés à partir du contour. Confirmez-les sur le plan réel.")
     if "UNKNOWN" in statuses or "FEASIBLE" in statuses:
         notes.append("Temps de recherche limité pour certains essais. Les résultats sont les meilleurs trouvés.")
-    return Analysis(plan, settings, usable, layouts, perf_counter() - started, tuple(notes), tuple(trials.values()))
+    return Analysis(plan, settings, usable, layouts, perf_counter() - started, tuple(notes),
+                    tuple(trials.values()), tuple(access_diagnostics))

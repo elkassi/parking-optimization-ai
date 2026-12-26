@@ -258,6 +258,11 @@ with st.sidebar:
             help="Le moteur conserve aussi les solutions à une seule allée. "
                  "Pour comparer, décochez cette option et régénérez les variantes avec les mêmes réglages.",
         )
+        adaptive_access = st.checkbox(
+            "Accès adaptatif (seuils étroits et rampes)", value=False, key="adaptive_access",
+            help="Autorise un chemin de raccordement calibré et une zone de manœuvre réservée "
+                 "entre un seuil inférieur à la largeur de voie et l’allée intérieure (étude 2D, sans validation des pentes).",
+        )
         retention = st.slider(
             "Capacité visée pour B (%)", 90, 100, 95, disabled=not multi_aisle,
             help="Sur un réseau de plusieurs allées, B recherche le meilleur dégagement "
@@ -274,7 +279,8 @@ with st.sidebar:
     options = Settings(units=units, layer_overrides=overrides, vision=vision, angle=angle, width=width,
                        depth=depth, aisle_width=aisle_width, clearance=clearance, min_pmr=pmr,
                        pmr_width=pmr_width, transfer_width=transfer, pedestrian_width=pedestrian,
-                       multi_aisle=multi_aisle, circulation_retention=retention if multi_aisle else 95)
+                       multi_aisle=multi_aisle, adaptive_access=adaptive_access,
+                       circulation_retention=retention if multi_aisle else 95)
     token = (filename, digest, options.model_dump_json())
     run = st.button("Générer les variantes", type="primary", width="stretch")
     save_slot = st.container()

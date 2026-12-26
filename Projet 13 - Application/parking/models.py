@@ -17,6 +17,7 @@ class Settings(BaseModel, frozen=True):
     transfer_width: float = Field(default=0.8, ge=0.5, le=1.8)
     pedestrian_width: float = Field(default=1.5, ge=0.9, le=3)
     multi_aisle: bool = True
+    adaptive_access: bool = False
     circulation_retention: int = Field(default=95, ge=90, le=100)
     aisle_width: float = Field(default=6, ge=3, le=9)
     clearance: float = Field(default=0.2, ge=0, le=2)
@@ -53,6 +54,20 @@ class Plan:
 
 
 @dataclass(frozen=True)
+class AccessPath:
+    portal_id: str
+    threshold: LineString
+    path: LineString
+    connector_area: BaseGeometry
+    manoeuvre_area: BaseGeometry
+    portal_width: float
+    connector_width: float
+    aisle_width: float
+    mode: Literal["rectiligne", "virage"]
+    turn_radius: float | None = None
+
+
+@dataclass(frozen=True)
 class Road:
     axis: LineString | MultiLineString
     area: BaseGeometry
@@ -61,6 +76,7 @@ class Road:
     bends: int = 0
     aisles: tuple[LineString, ...] = ()
     connectors: tuple[LineString, ...] = ()
+    accesses: tuple[AccessPath, ...] = ()
 
     @property
     def aisle_count(self):
@@ -121,6 +137,7 @@ class Analysis:
     elapsed: float
     notes: tuple[str, ...] = ()
     trials: tuple[dict, ...] = ()
+    access_diagnostics: tuple[dict, ...] = ()
 
     def residual_areas(self, layout: Layout) -> dict[str, float]:
         """Screen each connected patch. Passing these tests does not prove that a stall fits."""

@@ -192,7 +192,8 @@ let upload,
   waiting,
   toastTimer;
 const active = () => study.variantes.find((v) => v.profil === selected);
-const dirty = () => JSON.stringify(study.parametres) !== JSON.stringify(settings);
+const withDefaults = (p) => ({ adaptive_access: false, ...p });
+const dirty = () => JSON.stringify(withDefaults(study.parametres)) !== JSON.stringify(withDefaults(settings));
 const initial = () =>
   structuredClone(plans.find((p) => p.id === source.id)?.settings || plans[0].settings);
 function toast(message, error = false) {
@@ -313,7 +314,7 @@ function apply(data, src, state, prefer) {
   source = src;
   kind = state;
   tracked = state === 'history' ? data : data.tracking || {};
-  settings = structuredClone(data.parametres);
+  settings = withDefaults(structuredClone(data.parametres));
   rankLimit = 0;
   selected = data.variantes.find((l) => l.profil === prefer)?.profil || data.variantes[0]?.profil;
   const title = src.name || data.plan.fichier;
@@ -492,6 +493,7 @@ function panel() {
     'Circulation</h3>' +
     number('aisle_width', 'Largeur de voie', 'm', true) +
     toggle('multi_aisle', 'Allées multiples') +
+    (settings.adaptive_access ? '<small>Accès adaptatif actif</small>' : '') +
     '</section></fieldset>' +
     '<button class="advanced" data-action="advanced">' +
     ic('sliders-horizontal') +
@@ -544,7 +546,10 @@ function advanced() {
       '</div>' +
       '<h3>Optimisation</h3><label class="row">Orientation<select data-setting="angle">' +
       angles.map(([a, t]) => option(a, t, settings.angle)).join('') +
-      '</select></label><div class="pair">' +
+      '</select></label>' +
+      toggle('adaptive_access', 'Accès adaptatif') +
+      '<small>Raccordement calibré et zone de manœuvre réservée pour les seuils inférieurs à la largeur d’allée (étude 2D, sans validation des pentes).</small>' +
+      '<div class="pair">' +
       number('circulation_retention', 'Capacité minimale · B', '%') +
       number('solve_seconds', 'Limite par essai', 's') +
       number('variants', 'Variantes', '') +
@@ -604,13 +609,17 @@ function renderPlan() {
     : '';
   $('#metrics').hidden = !m;
   $('#metrics').title = l ? description[l.profil] : '';
+  const blockReason =
+    study.diagnostics_acces?.find((d) => d.message)?.message ||
+    study.observations?.[0] ||
+    'Vérifiez les accès, les dimensions et les observations.';
   $('#variants').innerHTML = !l
     ? '<div class="empty"><b>' +
       (kind === 'preview' ? 'Plan à analyser' : 'Aucune variante réalisable trouvée') +
       '</b><span>' +
       (kind === 'preview'
         ? 'Ajustez les paramètres puis générez vos variantes.'
-        : 'Vérifiez les accès, les dimensions et les observations.') +
+        : html(blockReason)) +
       '</span><button class="outline" data-action="mode" data-value="analysis">Voir l’analyse ' +
       ic('arrow-right') +
       '</button></div>'
@@ -1014,6 +1023,48 @@ function analysis() {
     preview: 'Aperçu du plan',
     solve: 'Résultat du calcul',
   };
+  const accessDiags = study.diagnostics_acces || [];
+  const activeAccess = (active()?.acces_adaptatifs || [])[0];
+  const hypAcces = study.hypotheses_acces;
+  const accessBlock =
+    accessDiags.length || activeAccess
+      ? '<section class="block"><h3>' +
+        ic('route') +
+        'Accès véhicules et manœuvres</h3>' +
+        row('Mode d’accès', study.parametres.adaptive_access ? 'Adaptatif' : 'Classique') +
+        (activeAccess
+          ? row('Largeur mesurée du seuil', fmt(activeAccess.largeur_seuil_m, 2) + ' m') +
+            row('Largeur utilisable du raccordement', fmt(activeAccess.largeur_raccordement_m, 2) + ' m') +
+            row('Largeur de l’allée intérieure', fmt(activeAccess.largeur_allee_m, 2) + ' m') +
+            row(
+              'Trajet de raccordement',
+              activeAccess.mode +
+                (activeAccess.rayon_braquage_m ? ' · R = ' + fmt(activeAccess.rayon_braquage_m, 2) + ' m' : ''),
+            ) +
+            row('Zone de manœuvre réservée', fmt(activeAccess.surface_manoeuvre_m2, 2) + ' m²')
+          : '') +
+        accessDiags
+          .map(
+            (d) =>
+              row(
+                'Seuil ' + d.seuil_id + ' (' + fmt(d.largeur_seuil_m, 2) + ' m)',
+                d.etude_specifique_requise ? 'Étude spécifique requise' : d.statut,
+              ) + (d.message ? '<p>' + html(d.message) + '</p>' : ''),
+          )
+          .join('') +
+        (hypAcces
+          ? '<small>Hypothèses 2D : gabarit ' +
+            fmt(hypAcces.gabarit_vehicule_m?.largeur, 2) +
+            ' × ' +
+            fmt(hypAcces.gabarit_vehicule_m?.longueur, 2) +
+            ' m · marge latérale ' +
+            fmt(hypAcces.marge_laterale_raccordement_m, 2) +
+            ' m · rayon axe ≥ ' +
+            fmt(hypAcces.rayon_braquage_minimal_axe_m, 2) +
+            ' m. Sans validation des pentes.</small>'
+          : '') +
+        '</section>'
+      : '';
   $('#report').innerHTML =
     heading('Analyse du plan', p.fichier + ' · ' + info[kind]) +
     '<div class="two"><section class="block"><h3>' +
@@ -1034,6 +1085,7 @@ function analysis() {
     'Éléments identifiés</h3>' +
     facts +
     row('Détection OpenCV', study.parametres.vision ? 'Activée' : 'Désactivée') +
+    row('Mode accès adaptatif', study.parametres.adaptive_access ? 'Activé' : 'Désactivé') +
     (unknown.length ? '<p>Calques à vérifier · ' + unknown.map(html).join(', ') + '</p>' : '') +
     (hyp.length
       ? '<details><summary>Hypothèses à confirmer</summary>' +
@@ -1048,6 +1100,7 @@ function analysis() {
         ic('settings-2') +
         '</button></div>') +
     '</section></div>' +
+    (accessBlock ? accessBlock : '') +
     '<div class="two"><section class="block"><h3>' +
     ic('triangle-alert') +
     'Points à vérifier</h3>' +

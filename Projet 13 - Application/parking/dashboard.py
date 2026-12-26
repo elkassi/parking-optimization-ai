@@ -56,7 +56,7 @@ def _matches(comparison, digest, settings):
         for trial in series["essais"]:
             expected = {**settings.model_dump(mode="json"), "angle": trial["angle_deg"]}
             # Avant l'ajout de cette option, le moteur ne testait qu'une seule allée.
-            measured = {"multi_aisle": False, "circulation_retention": 95, **trial["parametres"]}
+            measured = {"multi_aisle": False, "adaptive_access": False, "circulation_retention": 95, **trial["parametres"]}
             if (trial["plan_sha256"] != digest or trial["grid_step_m"] != step
                     or measured != expected):
                 return False
