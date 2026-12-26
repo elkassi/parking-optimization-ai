@@ -6,9 +6,11 @@ des statuts et des métriques déjà enregistrées.
 """
 from __future__ import annotations
 
+import ipaddress
 import json
 import os
 from pathlib import Path
+import re
 from typing import Any
 from urllib.parse import urlparse
 
@@ -20,15 +22,75 @@ PROFILS = ("A", "B", "C", "D")
 IDENTIFIANTS = ("generation_id", "plan_sha256", "analyse_id")
 MODEL_DIR = Path(__file__).resolve().parents[1] / "models"
 CLASSES = ("mur", "poteau", "porte", "escalier", "autre")
+_DNS_LABEL = re.compile(r"^[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?$")
+
+
+def _valid_hostname(host: str | None, *, bracketed: bool) -> bool:
+    if not host:
+        return False
+    if bracketed:
+        try:
+            ip6 = ipaddress.IPv6Address(host)
+        except ValueError:
+            return False
+        return not ip6.is_unspecified
+    try:
+        ip = ipaddress.ip_address(host)
+    except ValueError:
+        pass
+    else:
+        return isinstance(ip, ipaddress.IPv4Address) and not ip.is_unspecified
+
+    if len(host) > 253 or host.startswith(".") or host.endswith("."):
+        return False
+    labels = host.split(".")
+    if any(not _DNS_LABEL.fullmatch(label) for label in labels):
+        return False
+    if labels[-1].isdigit():
+        return False
+    return True
 
 
 def mlflow_ui() -> str | None:
-    """Adresse de l'interface MLflow, seulement si P13_MLFLOW_UI est une URL HTTP(S) valide."""
+    """Adresse de l'interface MLflow, seulement si P13_MLFLOW_UI a un hôte et un port HTTP(S) valides."""
     value = os.getenv("P13_MLFLOW_UI", "").strip()
-    if not value:
+    if not value or any(ch.isspace() or ord(ch) < 32 for ch in value):
         return None
-    parsed = urlparse(value)
-    if parsed.scheme not in ("http", "https") or not parsed.netloc or parsed.username or parsed.password:
+    try:
+        parsed = urlparse(value)
+    except ValueError:
+        return None
+    if parsed.scheme not in ("http", "https") or not parsed.netloc:
+        return None
+    if parsed.username is not None or parsed.password is not None or "@" in parsed.netloc:
+        return None
+
+    netloc = parsed.netloc
+    bracketed = netloc.startswith("[")
+    if bracketed:
+        if "]" not in netloc:
+            return None
+        _, port_part = netloc.split("]", 1)
+    elif ":" in netloc:
+        if netloc.count(":") > 1:
+            return None
+        _, raw_port = netloc.split(":", 1)
+        port_part = ":" + raw_port
+    else:
+        port_part = ""
+
+    if port_part:
+        digits = port_part[1:]
+        if not port_part.startswith(":") or not digits or not digits.isascii() or not digits.isdigit():
+            return None
+
+    try:
+        port = parsed.port
+    except ValueError:
+        return None
+    if port is not None and not (1 <= port <= 65535):
+        return None
+    if not _valid_hostname(parsed.hostname, bracketed=bracketed):
         return None
     return value.rstrip("/")
 
@@ -138,15 +200,32 @@ def details_etude(analyse_id: str) -> dict | None:
         return result
 
     tags = lu.get("tags") or {}
-    ecarts = [key for key in IDENTIFIANTS
-              if sqlite_ids.get(key) and tags.get(key) and str(tags[key]) != str(sqlite_ids[key])]
-    manquants = [key for key in IDENTIFIANTS if sqlite_ids.get(key) and not tags.get(key)]
+    ecarts: list[str] = []
+    manquants: list[str] = []
+    for key in IDENTIFIANTS:
+        attendu = str(sqlite_ids.get(key) or "").strip()
+        recu = str(tags.get(key) or "").strip()
+        if not attendu or not recu:
+            manquants.append(key)
+        elif recu != attendu:
+            ecarts.append(key)
     result.update(statut_run=lu.get("status"), ecarts=ecarts, manquants=manquants)
     if ecarts:
         # Ne jamais afficher les métriques d'une autre étude.
         result.update(lecture="incoherent", coherent=False, profils=table(None),
                       avertissement="Les identifiants du run ne correspondent pas à cette étude : "
                                     + ", ".join(ecarts) + ". Métriques masquées.")
+        return result
+    if manquants:
+        # Sans les trois identifiants, la correspondance avec l'étude ne peut pas être confirmée.
+        result.update(
+            lecture="verification_impossible",
+            coherent=False,
+            profils=table(None),
+            avertissement="Vérification impossible : identifiant(s) absent(s) ("
+            + ", ".join(manquants)
+            + "). Métriques non confirmées masquées.",
+        )
         return result
     metrics = lu.get("metrics") or {}
     result.update(lecture="ok", coherent=True, temps_calcul_s=metrics.get("temps_calcul_s"),

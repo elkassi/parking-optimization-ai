@@ -94,6 +94,60 @@ def test_mismatched_run_hides_metrics(client, mlflow_on):
     assert all(p["places_mlflow"] is None for p in detail["profils"])
 
 
+def test_all_three_identifiers_missing_reports_verification_impossible(client, mlflow_on):
+    from mlflow.tracking import MlflowClient
+
+    saved = client.post(f"/studio-api/save/{_solve(client)['token']}").json()
+    mlf = MlflowClient(tracking_uri=tracking_details._uri())
+    for tag_key in ("generation_id", "plan_sha256", "analyse_id"):
+        mlf.delete_tag(saved["run_id"], tag_key)
+
+    detail = client.get(f"/studio-api/tracking/{saved['analyse_id']}").json()
+    assert detail["lecture"] == "verification_impossible"
+    assert detail["coherent"] is False
+    assert detail["manquants"] == ["generation_id", "plan_sha256", "analyse_id"]
+    assert "Vérification impossible" in detail["avertissement"]
+    assert detail["temps_calcul_s"] is None
+    assert all(p["places_sqlite"] is not None and p["places_mlflow"] is None for p in detail["profils"])
+    assert all(p["pmr_sqlite"] is not None and p["pmr_mlflow"] is None for p in detail["profils"])
+
+
+@pytest.mark.parametrize("missing_key", ["generation_id", "plan_sha256", "analyse_id"])
+def test_single_missing_identifier_reports_verification_impossible_and_masks_metrics(
+    client, mlflow_on, missing_key
+):
+    from mlflow.tracking import MlflowClient
+
+    saved = client.post(f"/studio-api/save/{_solve(client)['token']}").json()
+    MlflowClient(tracking_uri=tracking_details._uri()).delete_tag(saved["run_id"], missing_key)
+
+    detail = client.get(f"/studio-api/tracking/{saved['analyse_id']}").json()
+    assert detail["lecture"] == "verification_impossible"
+    assert detail["coherent"] is False
+    assert detail["manquants"] == [missing_key]
+    assert "Vérification impossible" in detail["avertissement"]
+    assert detail["temps_calcul_s"] is None
+    assert all(p["places_mlflow"] is None and p["pmr_mlflow"] is None for p in detail["profils"])
+
+
+def test_missing_identifier_on_sqlite_side_also_reports_verification_impossible(monkeypatch):
+    monkeypatch.setattr(tracking_details.history, "database_path", lambda: type("P", (), {"is_file": lambda s: True})())
+    monkeypatch.setattr(tracking_details.history, "get_analysis", lambda _: dict(
+        analyse_id="a1", generation_id=None, plan_sha256="h1", run_id="r1", suivi_mlflow="lie",
+        variantes=[dict(profil="A", indicateurs=dict(total=24, pmr=2))]))
+    monkeypatch.setattr(tracking_details, "_etat_module", lambda: "disponible")
+    monkeypatch.setattr(tracking_details, "lire_metriques", lambda _: dict(
+        status="FINISHED", tags=dict(generation_id="g1", plan_sha256="h1", analyse_id="a1"),
+        metrics=dict(profil_A_total=24.0, profil_A_pmr=2.0, temps_calcul_s=1.2)))
+
+    detail = tracking_details.details_etude("a1")
+    assert detail["lecture"] == "verification_impossible"
+    assert detail["coherent"] is False
+    assert detail["manquants"] == ["generation_id"]
+    assert detail["temps_calcul_s"] is None
+    assert detail["profils"][0]["places_mlflow"] is None
+
+
 def test_missing_profile_is_reported_as_absent(monkeypatch):
     monkeypatch.setattr(tracking_details.history, "database_path", lambda: type("P", (), {"is_file": lambda s: True})())
     monkeypatch.setattr(tracking_details.history, "get_analysis", lambda _: dict(
@@ -112,13 +166,51 @@ def test_missing_profile_is_reported_as_absent(monkeypatch):
 
 
 @pytest.mark.parametrize("value, expected", [
-    ("", None), ("javascript:alert(1)", None), ("file:///C:/mlruns", None),
-    ("http://user:secret@host:5000", None), ("http://127.0.0.1:5000/", "http://127.0.0.1:5000"),
+    ("", None),
+    ("javascript:alert(1)", None),
+    ("file:///C:/mlruns", None),
+    ("http://user:secret@host:5000", None),
+    ("http://:5000", None),
+    ("http://127.0.0.1:", None),
+    ("http://127.0.0.1:abc", None),
+    ("http://127.0.0.1:0", None),
+    ("http://127.0.0.1:65536", None),
+    ("http://127.0.0.1:-5000", None),
+    ("http://[::1", None),
+    ("http://999.0.0.1:5000", None),
+    ("http://0.0.0.0:5000", None),
+    ("http://[::]:5000", None),
+    ("http://-bad.example.org:5000", None),
+    ("http://bad..example.org:5000", None),
+    ("http://bad host:5000", None),
+    ("http://12345:5000", None),
+    ("http://localhost:5002/", "http://localhost:5002"),
+    ("http://[::1]:5002/", "http://[::1]:5002"),
+    ("http://127.0.0.1:5000/", "http://127.0.0.1:5000"),
     ("https://mlflow.example.org", "https://mlflow.example.org"),
 ])
 def test_open_mlflow_only_for_valid_http_url(monkeypatch, value, expected):
     monkeypatch.setenv("P13_MLFLOW_UI", value)
     assert tracking_details.mlflow_ui() == expected
+
+
+@pytest.mark.parametrize("bad_url", ["http://[::1", "http://127.0.0.1:abc", "http://:5000", "http://127.0.0.1:99999"])
+def test_malformed_mlflow_ui_keeps_sqlite_consultation_accessible(client, mlflow_on, monkeypatch, bad_url):
+    monkeypatch.setenv("P13_MLFLOW_UI", bad_url)
+    saved = client.post(f"/studio-api/save/{_solve(client)['token']}").json()
+
+    reopened = client.get(f"/analyses/{saved['analyse_id']}")
+    assert reopened.status_code == 200
+    assert [v["indicateurs"]["total"] for v in reopened.json()["variantes"]] == [24, 22, 23, 24]
+
+    detail = client.get(f"/studio-api/tracking/{saved['analyse_id']}")
+    assert detail.status_code == 200
+    assert detail.json()["mlflow_ui"] is None
+    assert detail.json()["lecture"] == "ok"
+
+    summary = client.get("/studio-api/tracking")
+    assert summary.status_code == 200
+    assert summary.json()["mlflow_ui"] is None
 
 
 def _fake_model(folder, version="1.0.0", wrong_hash=False):

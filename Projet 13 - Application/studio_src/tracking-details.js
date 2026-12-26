@@ -26,6 +26,7 @@ const LECTURE = {
   désactivé: 'Suivi désactivé (P13_MLFLOW_DISABLED)',
   indisponible: 'MLflow indisponible sur ce poste',
   incoherent: 'Identifiants incohérents',
+  verification_impossible: 'Vérification impossible',
   non_lu: 'Non lu',
 };
 

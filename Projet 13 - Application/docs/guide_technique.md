@@ -158,7 +158,9 @@ Règles appliquées par le lecteur `parking/tracking_details.py` :
 - L’étude est retrouvée dans SQLite, puis son `run_id`. Le dernier run global n’est jamais utilisé
   à la place d’un run manquant.
 - Les identifiants `generation_id`, `plan_sha256` et `analyse_id` du run sont comparés à SQLite.
-  En cas d’écart, un avertissement s’affiche et les métriques sont masquées.
+  En cas d’écart, un avertissement s’affiche et les métriques sont masquées. Si un ou plusieurs
+  de ces trois identifiants manquent, la vue affiche « Vérification impossible » et masque les
+  métriques non confirmées.
 - Une fiche `models/shape_classifier.json` ne prouve pas qu’un run existe : la version n’est
   déclarée « enregistrée » que si un run de même version et de même empreinte est trouvé.
 - Les scores du modèle sont mesurés sur des formes synthétiques. Ils ne sont ni la confiance
@@ -179,7 +181,7 @@ Règles appliquées par le lecteur `parking/tracking_details.py` :
 | `MLFLOW_TRACKING_URI` | Stockage MLflow (par défaut `sqlite:///mlflow.db`) |
 | `PARKING_DB_PATH` | Base SQLite des études |
 | `P13_MLFLOW_DISABLED=1` | Désactive le suivi. L’enregistrement, l’interface et les exports continuent. |
-| `P13_MLFLOW_UI` | Adresse HTTP(S) de l’interface MLflow. Le bouton « Ouvrir MLflow » n’apparaît que si elle est valide. |
+| `P13_MLFLOW_UI` | Adresse HTTP(S) de l’interface MLflow (nom d’hôte et port `1..65535` vérifiés). Une adresse absente ou mal formée masque « Ouvrir MLflow » sans bloquer la lecture SQLite. |
 
 ### Essai dans un stockage temporaire (PowerShell)
 
