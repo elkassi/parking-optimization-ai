@@ -15,7 +15,14 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ValidationError
 from shapely.geometry import mapping
 
-from parking.model_info import VERSION, read_model_info
+from parking.model_info import (
+    PRESENCE_WARNING,
+    SYNTHETIC_WARNING,
+    VERSION,
+    inspect_classifier_binary,
+    read_model_info,
+    read_model_limits,
+)
 from parking import catalog, history
 from parking.assistant import parse_request
 from parking.cad import MAX_FILE_BYTES, inspect_layers, load_plan, physical_obstacles
@@ -290,6 +297,26 @@ def about():
         return {"version": VERSION, "fiche": read_model_info(), "erreur": None}
     except ValueError as error:
         return {"version": VERSION, "fiche": None, "erreur": str(error)}
+
+
+@app.get(API + "/model-card")
+def model_card():
+    """État complet de l'application, de la fiche JSON, du binaire et des limites documentées."""
+    try:
+        fiche = read_model_info()
+        erreur = None
+    except ValueError as error:
+        fiche = None
+        erreur = str(error)
+    return {
+        "version_application": VERSION,
+        "fiche": fiche,
+        "erreur": erreur,
+        "classifieur": inspect_classifier_binary(fiche),
+        "limites_documentees": read_model_limits(),
+        "avertissement_synthetique": SYNTHETIC_WARNING,
+        "avertissement_presence": PRESENCE_WARNING,
+    }
 
 
 @app.get(API + "/data")
