@@ -1,4 +1,6 @@
 import './style.css';
+
+import { renderVisionDetails } from './vision-details.js';
 import { Viewer, preview } from './map.js';
 import {
   createIcons,
@@ -228,12 +230,12 @@ function failure(err) {
     modal(
       'Ouverture impossible',
       '<p>' +
-        html(message) +
-        '</p><button class="primary" data-action="' +
-        (plans.length ? 'plans' : 'reload') +
-        '">' +
-        (plans.length ? 'Choisir un autre plan' : 'Réessayer') +
-        '</button>',
+      html(message) +
+      '</p><button class="primary" data-action="' +
+      (plans.length ? 'plans' : 'reload') +
+      '">' +
+      (plans.length ? 'Choisir un autre plan' : 'Réessayer') +
+      '</button>',
     );
   } else if (dialog.open) {
     $('.dialog-error')?.remove();
@@ -529,32 +531,32 @@ function advanced() {
   modal(
     'Réglages avancés',
     '<fieldset ' +
-      (kind === 'history' ? 'disabled' : '') +
-      '><h3>Lecture du dessin</h3>' +
-      toggle('vision', 'Détecter les formes avec OpenCV') +
-      '<label class="row">Unité source<select data-setting="units">' +
-      ['auto', 'm', 'cm', 'mm', 'po', 'pi']
-        .map((u) => option(u, u === 'auto' ? 'Automatique' : u, settings.units))
-        .join('') +
-      '</select></label>' +
-      (opts ? '<details><summary>Affectation des calques</summary>' + opts + '</details>' : '') +
-      '<h3>Géométrie et accessibilité</h3><div class="pair">' +
-      number('pmr_width', 'Largeur PMR') +
-      number('transfer_width', 'Bande de transfert') +
-      number('pedestrian_width', 'Voie piétonne') +
-      number('clearance', 'Marge aux obstacles') +
-      '</div>' +
-      '<h3>Optimisation</h3><label class="row">Orientation<select data-setting="angle">' +
-      angles.map(([a, t]) => option(a, t, settings.angle)).join('') +
-      '</select></label>' +
-      toggle('adaptive_access', 'Accès adaptatif') +
-      '<small>Raccordement calibré et zone de manœuvre réservée pour les seuils inférieurs à la largeur d’allée (étude 2D, sans validation des pentes).</small>' +
-      '<div class="pair">' +
-      number('circulation_retention', 'Capacité minimale · B', '%') +
-      number('solve_seconds', 'Limite par essai', 's') +
-      number('variants', 'Variantes', '') +
-      '</div></fieldset>' +
-      '<div class="foot"><button class="primary" data-action="close">Terminé</button></div>',
+    (kind === 'history' ? 'disabled' : '') +
+    '><h3>Lecture du dessin</h3>' +
+    toggle('vision', 'Détecter les formes avec OpenCV') +
+    '<label class="row">Unité source<select data-setting="units">' +
+    ['auto', 'm', 'cm', 'mm', 'po', 'pi']
+      .map((u) => option(u, u === 'auto' ? 'Automatique' : u, settings.units))
+      .join('') +
+    '</select></label>' +
+    (opts ? '<details><summary>Affectation des calques</summary>' + opts + '</details>' : '') +
+    '<h3>Géométrie et accessibilité</h3><div class="pair">' +
+    number('pmr_width', 'Largeur PMR') +
+    number('transfer_width', 'Bande de transfert') +
+    number('pedestrian_width', 'Voie piétonne') +
+    number('clearance', 'Marge aux obstacles') +
+    '</div>' +
+    '<h3>Optimisation</h3><label class="row">Orientation<select data-setting="angle">' +
+    angles.map(([a, t]) => option(a, t, settings.angle)).join('') +
+    '</select></label>' +
+    toggle('adaptive_access', 'Accès adaptatif') +
+    '<small>Raccordement calibré et zone de manœuvre réservée pour les seuils inférieurs à la largeur d’allée (étude 2D, sans validation des pentes).</small>' +
+    '<div class="pair">' +
+    number('circulation_retention', 'Capacité minimale · B', '%') +
+    number('solve_seconds', 'Limite par essai', 's') +
+    number('variants', 'Variantes', '') +
+    '</div></fieldset>' +
+    '<div class="foot"><button class="primary" data-action="close">Terminé</button></div>',
   );
 }
 function setSetting(k, v) {
@@ -599,57 +601,57 @@ function renderPlan() {
     '<div>' + ic(icn) + '<div><b>' + value + '</b><small>' + t + '</small></div></div>';
   $('#metrics').innerHTML = m
     ? stat('square-parking', m.total, 'Places') +
-      stat('accessibility', m.pmr, 'PMR') +
-      (selected === 'B'
-        ? stat('route', fmt(m.circulation_sur_100) + '<em>/100</em>', 'Circulation')
-        : selected === 'C' && m.marche_pmr_m != null
-          ? stat('route', fmt(m.marche_pmr_m, 2) + ' m', 'Trajet PMR')
-          : stat('route', m.nb_allees || 1, 'Allée' + (m.nb_allees > 1 ? 's' : ''))) +
-      stat('gauge', fmt(m.score_sur_100) + '<em>/100</em>', 'Score global')
+    stat('accessibility', m.pmr, 'PMR') +
+    (selected === 'B'
+      ? stat('route', fmt(m.circulation_sur_100) + '<em>/100</em>', 'Circulation')
+      : selected === 'C' && m.marche_pmr_m != null
+        ? stat('route', fmt(m.marche_pmr_m, 2) + ' m', 'Trajet PMR')
+        : stat('route', m.nb_allees || 1, 'Allée' + (m.nb_allees > 1 ? 's' : ''))) +
+    stat('gauge', fmt(m.score_sur_100) + '<em>/100</em>', 'Score global')
     : '';
   $('#metrics').hidden = !m;
   $('#metrics').title = l ? description[l.profil] : '';
   const timedOut = study.essais_angles?.some((t) => t.statut === 'Délai atteint');
   const blockReason = timedOut
     ? study.observations?.find((note) => /délai/i.test(note)) ||
-      'La recherche a expiré avant de trouver une implantation.'
+    'La recherche a expiré avant de trouver une implantation.'
     : study.diagnostics_acces?.find(
-        (d) => d.message && !['raccorde', 'non_retenu', 'candidat', 'selon_variante'].includes(d.statut),
-      )?.message ||
-      (study.parametres?.adaptive_access ? study.observations?.at(-1) : study.observations?.[0]) ||
-      'Vérifiez les accès, les dimensions et les observations.';
+      (d) => d.message && !['raccorde', 'non_retenu', 'candidat', 'selon_variante'].includes(d.statut),
+    )?.message ||
+    (study.parametres?.adaptive_access ? study.observations?.at(-1) : study.observations?.[0]) ||
+    'Vérifiez les accès, les dimensions et les observations.';
   $('#variants').innerHTML = !l
     ? '<div class="empty"><b>' +
-      (kind === 'preview'
-        ? 'Plan à analyser'
-        : timedOut
-          ? 'Délai de calcul atteint'
-          : 'Aucune variante réalisable trouvée') +
-      '</b><span>' +
-      (kind === 'preview'
-        ? 'Ajustez les paramètres puis générez vos variantes.'
-        : html(blockReason)) +
-      '</span><button class="outline" data-action="mode" data-value="analysis">Voir l’analyse ' +
-      ic('arrow-right') +
-      '</button></div>'
+    (kind === 'preview'
+      ? 'Plan à analyser'
+      : timedOut
+        ? 'Délai de calcul atteint'
+        : 'Aucune variante réalisable trouvée') +
+    '</b><span>' +
+    (kind === 'preview'
+      ? 'Ajustez les paramètres puis générez vos variantes.'
+      : html(blockReason)) +
+    '</span><button class="outline" data-action="mode" data-value="analysis">Voir l’analyse ' +
+    ic('arrow-right') +
+    '</button></div>'
     : study.variantes
-        .map(
-          ({ profil: p, indicateurs: m }) =>
-            '<button data-action="select" data-value="' +
-            p +
-            '" aria-pressed="' +
-            (p === selected) +
-            '" title="' +
-            description[p] +
-            '"><div><strong><span class="letter">' +
-            p +
-            '</span>' +
-            titles[p] +
-            '</strong><b>' +
-            m.total +
-            ' <small>places</small></b></div><canvas class="mini" width="260" height="160"></canvas></button>',
-        )
-        .join('');
+      .map(
+        ({ profil: p, indicateurs: m }) =>
+          '<button data-action="select" data-value="' +
+          p +
+          '" aria-pressed="' +
+          (p === selected) +
+          '" title="' +
+          description[p] +
+          '"><div><strong><span class="letter">' +
+          p +
+          '</span>' +
+          titles[p] +
+          '</strong><b>' +
+          m.total +
+          ' <small>places</small></b></div><canvas class="mini" width="260" height="160"></canvas></button>',
+      )
+      .join('');
   all('.mini').forEach((canvas, i) => preview(canvas, study, study.variantes[i]));
   icons();
 }
@@ -702,16 +704,16 @@ function pick() {
   modal(
     'Ouvrir un plan',
     '<button class="drop" data-action="upload">' +
-      ic('file-up') +
-      '<div>Importer mon plan<small>DXF ou DWG · 100 Mo max.</small></div>' +
-      ic('upload') +
-      '</button>' +
-      '<input type="search" id="plan-search" aria-label="Rechercher un plan" placeholder="Rechercher parmi les ' +
-      plans.length +
-      ' plans">' +
-      '<div id="plan-list">' +
-      catalogue() +
-      '</div>',
+    ic('file-up') +
+    '<div>Importer mon plan<small>DXF ou DWG · 100 Mo max.</small></div>' +
+    ic('upload') +
+    '</button>' +
+    '<input type="search" id="plan-search" aria-label="Rechercher un plan" placeholder="Rechercher parmi les ' +
+    plans.length +
+    ' plans">' +
+    '<div id="plan-list">' +
+    catalogue() +
+    '</div>',
   );
   $('#plan-search').oninput = (e) => {
     $('#plan-list').innerHTML = catalogue(e.target.value) || '<p>Aucun plan trouvé.</p>';
@@ -740,20 +742,20 @@ function uploadDialog() {
   modal(
     'Paramètres du dessin',
     '<h3>' +
-      html(upload.file.name) +
-      '</h3><label class="row">Unité du dessin<select id="upload-unit">' +
-      ['auto', 'm', 'cm', 'mm', 'po', 'pi']
-        .map((u) => option(u, u === 'auto' ? 'Automatique' : u, input.units))
-        .join('') +
-      '</select></label><label class="row toggle">Détecter les formes avec OpenCV<input type="checkbox" id="upload-vision" ' +
-      (input.vision ? 'checked' : '') +
-      '></label><details><summary>Vérifier les calques (' +
-      Object.keys(upload.layers).length +
-      ')</summary>' +
-      opts +
-      '</details><div class="foot"><button class="primary" data-action="preview">Ouvrir le plan ' +
-      ic('arrow-right') +
-      '</button></div>',
+    html(upload.file.name) +
+    '</h3><label class="row">Unité du dessin<select id="upload-unit">' +
+    ['auto', 'm', 'cm', 'mm', 'po', 'pi']
+      .map((u) => option(u, u === 'auto' ? 'Automatique' : u, input.units))
+      .join('') +
+    '</select></label><label class="row toggle">Détecter les formes avec OpenCV<input type="checkbox" id="upload-vision" ' +
+    (input.vision ? 'checked' : '') +
+    '></label><details><summary>Vérifier les calques (' +
+    Object.keys(upload.layers).length +
+    ')</summary>' +
+    opts +
+    '</details><div class="foot"><button class="primary" data-action="preview">Ouvrir le plan ' +
+    ic('arrow-right') +
+    '</button></div>',
   );
 }
 function openUpload() {
@@ -1002,16 +1004,16 @@ function visionCompare() {
       modal(
         'Comparaison OpenCV',
         '<div class="two">' +
-          cards +
-          '</div><p>Les éléments issus de la détection sont en orange. Cette comparaison conserve les paramètres de votre étude.</p>' +
-          (total
-            ? '<h3>Contrôle sur le plan annoté · IoU ≥ ' +
-              fmt(100 * results.seuil_iou) +
-              ' %</h3>' +
-              row('Détections correctes', total.correctes) +
-              row('Détections erronées', total.erronees) +
-              row('Éléments manqués', total.manquees)
-            : '<p>Aucune annotation de référence pour mesurer la précision sur ce dessin.</p>'),
+        cards +
+        '</div><p>Les éléments issus de la détection sont en orange. Cette comparaison conserve les paramètres de votre étude.</p>' +
+        (total
+          ? '<h3>Contrôle sur le plan annoté · IoU ≥ ' +
+          fmt(100 * results.seuil_iou) +
+          ' %</h3>' +
+          row('Détections correctes', total.correctes) +
+          row('Détections erronées', total.erronees) +
+          row('Éléments manqués', total.manquees)
+          : '<p>Aucune annotation de référence pour mesurer la précision sur ce dessin.</p>'),
         true,
       );
       all('dialog canvas').forEach((c, i) => preview(c, [before, after][i], null, true));
@@ -1041,44 +1043,44 @@ function analysis() {
   const accessBlock =
     accessDiags.length || activeAccess
       ? '<section class="block"><h3>' +
-        ic('route') +
-        'Accès véhicules et manœuvres</h3>' +
-        row('Mode d’accès', study.parametres.adaptive_access ? 'Adaptatif' : 'Classique') +
-        (activeAccess
-          ? row('Largeur mesurée du seuil', fmt(activeAccess.largeur_seuil_m, 2) + ' m') +
-            row('Largeur utilisable du raccordement', fmt(activeAccess.largeur_raccordement_m, 2) + ' m') +
-            row('Largeur de l’allée intérieure', fmt(activeAccess.largeur_allee_m, 2) + ' m') +
+      ic('route') +
+      'Accès véhicules et manœuvres</h3>' +
+      row('Mode d’accès', study.parametres.adaptive_access ? 'Adaptatif' : 'Classique') +
+      (activeAccess
+        ? row('Largeur mesurée du seuil', fmt(activeAccess.largeur_seuil_m, 2) + ' m') +
+        row('Largeur utilisable du raccordement', fmt(activeAccess.largeur_raccordement_m, 2) + ' m') +
+        row('Largeur de l’allée intérieure', fmt(activeAccess.largeur_allee_m, 2) + ' m') +
+        row(
+          'Trajet de raccordement',
+          activeAccess.mode +
+          (activeAccess.rayon_braquage_m ? ' · R = ' + fmt(activeAccess.rayon_braquage_m, 2) + ' m' : ''),
+        ) +
+        row('Zone de manœuvre réservée', fmt(activeAccess.surface_manoeuvre_m2, 2) + ' m²')
+        : '') +
+      accessDiags
+        .map(
+          (d) =>
             row(
-              'Trajet de raccordement',
-              activeAccess.mode +
-                (activeAccess.rayon_braquage_m ? ' · R = ' + fmt(activeAccess.rayon_braquage_m, 2) + ' m' : ''),
-            ) +
-            row('Zone de manœuvre réservée', fmt(activeAccess.surface_manoeuvre_m2, 2) + ' m²')
-          : '') +
-        accessDiags
-          .map(
-            (d) =>
-              row(
-                'Seuil ' + d.seuil_id + ' (' + fmt(d.largeur_seuil_m, 2) + ' m)',
-                d.etude_specifique_requise
-                  ? 'Étude spécifique requise'
-                  : ({ raccorde: 'Raccordé', non_retenu: 'Raccordement non retenu' })[d.statut] ||
-                    d.statut.replaceAll('_', ' '),
-              ) + (d.message ? '<p>' + html(d.message) + '</p>' : ''),
-          )
-          .join('') +
-        (hypAcces
-          ? '<small>Hypothèses 2D : gabarit ' +
-            fmt(hypAcces.gabarit_vehicule_m?.largeur, 2) +
-            ' × ' +
-            fmt(hypAcces.gabarit_vehicule_m?.longueur, 2) +
-            ' m · marge latérale ' +
-            fmt(hypAcces.marge_laterale_raccordement_m, 2) +
-            ' m · rayon axe ≥ ' +
-            fmt(hypAcces.rayon_braquage_minimal_axe_m, 2) +
-            ' m. Sans validation des pentes.</small>'
-          : '') +
-        '</section>'
+              'Seuil ' + d.seuil_id + ' (' + fmt(d.largeur_seuil_m, 2) + ' m)',
+              d.etude_specifique_requise
+                ? 'Étude spécifique requise'
+                : ({ raccorde: 'Raccordé', non_retenu: 'Raccordement non retenu' })[d.statut] ||
+                d.statut.replaceAll('_', ' '),
+            ) + (d.message ? '<p>' + html(d.message) + '</p>' : ''),
+        )
+        .join('') +
+      (hypAcces
+        ? '<small>Hypothèses 2D : gabarit ' +
+        fmt(hypAcces.gabarit_vehicule_m?.largeur, 2) +
+        ' × ' +
+        fmt(hypAcces.gabarit_vehicule_m?.longueur, 2) +
+        ' m · marge latérale ' +
+        fmt(hypAcces.marge_laterale_raccordement_m, 2) +
+        ' m · rayon axe ≥ ' +
+        fmt(hypAcces.rayon_braquage_minimal_axe_m, 2) +
+        ' m. Sans validation des pentes.</small>'
+        : '') +
+      '</section>'
       : '';
   $('#report').innerHTML =
     heading('Analyse du plan', p.fichier + ' · ' + info[kind]) +
@@ -1087,8 +1089,8 @@ function analysis() {
     'Lecture du dessin</h3><canvas class="technical" id="cad" width="880" height="430"></canvas>' +
     (hyp.length
       ? '<label class="row toggle">Afficher les ' +
-        hyp.length +
-        ' détections OpenCV en orange<input type="checkbox" id="inferred" checked></label>'
+      hyp.length +
+      ' détections OpenCV en orange<input type="checkbox" id="inferred" checked></label>'
       : '') +
     row('Surface du terrain', fmt(p.surface_m2, 2) + ' m²') +
     row('Disponible avant implantation', fmt(study.surface_disponible_m2, 2) + ' m²') +
@@ -1104,16 +1106,16 @@ function analysis() {
     (unknown.length ? '<p>Calques à vérifier · ' + unknown.map(html).join(', ') + '</p>' : '') +
     (hyp.length
       ? '<details><summary>Hypothèses à confirmer</summary>' +
-        hyp.map((h) => row(h.calque + ' · ' + h.id, label(h.categorie))).join('') +
-        '</details>'
+      hyp.map((h) => row(h.calque + ' · ' + h.id, label(h.categorie))).join('') +
+      '</details>'
       : '') +
     (kind === 'history'
       ? '<p>Cette archive contient les résultats et les indicateurs. Rouvrez le fichier original pour retrouver tous ses calques.</p>'
       : '<div class="flow"><button class="primary" data-action="vision-compare">' +
-        ic('columns-2') +
-        'Comparer avec et sans OpenCV</button><button class="outline" data-action="source-settings">Réglages ' +
-        ic('settings-2') +
-        '</button></div>') +
+      ic('columns-2') +
+      'Comparer avec et sans OpenCV</button><button class="outline" data-action="source-settings">Réglages ' +
+      ic('settings-2') +
+      '</button></div>') +
     '</section></div>' +
     (accessBlock ? accessBlock : '') +
     '<div class="two"><section class="block"><h3>' +
@@ -1136,7 +1138,9 @@ function analysis() {
     row('Suivi MLflow', tracked.run_id || tracked.suivi_mlflow || '—') +
     '<button class="outline" data-action="history" data-value="data">Données et versions ' +
     ic('arrow-right') +
-    '</button></section></div>';
+    '</button></section></div>' +
+    '<div id="vision-details-slot"></div>';
+  renderVisionDetails($('#vision-details-slot'), study.features || []);
   drawAnalysis(true);
 }
 function drawAnalysis(show) {
@@ -1207,14 +1211,14 @@ async function history(tab) {
   modal(
     'Historique et données',
     '<div class="tabs"><button class="' +
-      (tab !== 'data' ? 'active' : '') +
-      '" data-action="history">Historique local</button><button class="' +
-      (tab === 'data' ? 'active' : '') +
-      '" data-action="history" data-value="data">Données et versions</button></div>' +
-      (tab === 'data'
-        ? data
-        : rows ||
-          '<p>Aucune étude enregistrée. Utilisez « Enregistrer » sur une implantation pour la retrouver ici.</p>'),
+    (tab !== 'data' ? 'active' : '') +
+    '" data-action="history">Historique local</button><button class="' +
+    (tab === 'data' ? 'active' : '') +
+    '" data-action="history" data-value="data">Données et versions</button></div>' +
+    (tab === 'data'
+      ? data
+      : rows ||
+      '<p>Aucune étude enregistrée. Utilisez « Enregistrer » sur une implantation pour la retrouver ici.</p>'),
   );
 }
 function exportsModal() {
@@ -1231,37 +1235,37 @@ function exportsModal() {
   modal(
     'Exporter l’étude',
     '<h3>Variantes à inclure</h3>' +
-      study.variantes
-        .map(
-          ({ profil: p, indicateurs: m }) =>
-            '<label class="check"><input class="included" type="checkbox" value="' +
-            p +
-            '" ' +
-            ((rankLimit ? ranked().some((l) => l.profil === p) : p === selected) ? 'checked' : '') +
-            '>' +
-            p +
-            ' · ' +
-            titles[p] +
-            '<small>' +
-            m.total +
-            ' places</small></label>',
-        )
-        .join('') +
-      '<button class="under" data-action="all">Tout sélectionner</button><h3>Format du fichier</h3><div class="pair">' +
-      formats
-        .map(
-          ([k, i, t]) =>
-            '<button class="outline" data-action="download" data-value="' +
-            k +
-            '">' +
-            ic(i) +
-            t +
-            '</button>',
-        )
-        .join('') +
-      '</div><p>Pour plusieurs plans DXF, choisissez le dossier ZIP. Il inclut aussi le rapport PDF et les indicateurs.</p><small>' +
-      html(study.validation) +
-      '</small>',
+    study.variantes
+      .map(
+        ({ profil: p, indicateurs: m }) =>
+          '<label class="check"><input class="included" type="checkbox" value="' +
+          p +
+          '" ' +
+          ((rankLimit ? ranked().some((l) => l.profil === p) : p === selected) ? 'checked' : '') +
+          '>' +
+          p +
+          ' · ' +
+          titles[p] +
+          '<small>' +
+          m.total +
+          ' places</small></label>',
+      )
+      .join('') +
+    '<button class="under" data-action="all">Tout sélectionner</button><h3>Format du fichier</h3><div class="pair">' +
+    formats
+      .map(
+        ([k, i, t]) =>
+          '<button class="outline" data-action="download" data-value="' +
+          k +
+          '">' +
+          ic(i) +
+          t +
+          '</button>',
+      )
+      .join('') +
+    '</div><p>Pour plusieurs plans DXF, choisissez le dossier ZIP. Il inclut aussi le rapport PDF et les indicateurs.</p><small>' +
+    html(study.validation) +
+    '</small>',
   );
 }
 function download(blob, name) {
@@ -1295,20 +1299,20 @@ function assistant() {
   modal(
     'Assistant de conception',
     '<p>Choisissez une commande ou saisissez votre demande en français. Les modifications de paramètres restent en attente de calcul.</p>' +
-      prompts
-        .map(
-          (p) =>
-            '<button class="pick" data-action="prompt" data-value="' +
-            p +
-            '">' +
-            ic('arrow-up-right') +
-            p +
-            '</button>',
-        )
-        .join('') +
-      '<form id="command"><input maxlength="300" placeholder="Ex. Ajouter 2 places PMR" aria-label="Votre demande" required><button class="primary" aria-label="Envoyer">' +
-      ic('send') +
-      '</button></form><p id="reply" role="status"></p>',
+    prompts
+      .map(
+        (p) =>
+          '<button class="pick" data-action="prompt" data-value="' +
+          p +
+          '">' +
+          ic('arrow-up-right') +
+          p +
+          '</button>',
+      )
+      .join('') +
+    '<form id="command"><input maxlength="300" placeholder="Ex. Ajouter 2 places PMR" aria-label="Votre demande" required><button class="primary" aria-label="Envoyer">' +
+    ic('send') +
+    '</button></form><p id="reply" role="status"></p>',
   );
   $('#command').onsubmit = (e) => {
     e.preventDefault();

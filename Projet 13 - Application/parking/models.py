@@ -38,7 +38,8 @@ class Feature:
     kind: str
     geometry: BaseGeometry
     inferred: bool = False
-
+    source: str = "non renseignée"
+    confidence: float | None = None
 
 @dataclass(frozen=True)
 class Plan:

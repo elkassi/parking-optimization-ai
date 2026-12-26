@@ -97,8 +97,12 @@ def _swing(arc, nearby):
                     return index, sector
     return None
 
-
-def infer_shapes(unknown: list[Feature], boundary) -> tuple[list[Feature], list[Feature]]:
+def infer_shapes(
+    unknown: list[Feature],
+    boundary,
+    *,
+    use_model: bool = True,
+) -> tuple[list[Feature], list[Feature]]:
     """Return tentative obstacles and the unexplained entities, retaining source layers."""
     segments = [i for i, item in enumerate(unknown)
                 if item.geometry.geom_type == "LineString" and len(item.geometry.coords) == 2]
@@ -117,15 +121,18 @@ def infer_shapes(unknown: list[Feature], boundary) -> tuple[list[Feature], list[
                 if other not in used and unknown[other].layer == item.layer:
                     yield other, unknown[other].geometry
 
+        source = "regle"
+        confidence = None
         if shape.geom_type == "Polygon" and not shape.interiors:
             kind, evidence = _footprint(shape, nearby)
-            if kind is None:
+            if kind is None and use_model:
                 # Repli / assistance par le modèle RandomForest si disponible
                 feats = _extract_polygon_features(shape)
                 if feats is not None:
-                    ml_label, confidence = predict_shape_features(feats)
-                    if ml_label in {"mur", "poteau", "porte", "escalier"} and confidence is not None and confidence >= 0.80:
+                    ml_label, ml_conf = predict_shape_features(feats)
+                    if ml_label in {"mur", "poteau", "porte", "escalier"} and ml_conf is not None and ml_conf >= 0.80:
                         kind, evidence = ml_label, set()
+                        source, confidence = "modele", ml_conf
             if kind is None:
                 continue
             if kind == "grand_cercle":
@@ -141,11 +148,9 @@ def infer_shapes(unknown: list[Feature], boundary) -> tuple[list[Feature], list[
             kind, evidence = "porte", {leaf}
         else:
             continue
-        inferred.append(replace(item, kind=kind, geometry=shape, inferred=True))
+        inferred.append(replace(item, kind=kind, geometry=shape, inferred=True, source=source, confidence=confidence))
         used.update({index, *evidence})
-    # Un grand cercle isolé peut être un symbole. Deux poteaux distincts sur le
-    # même calque, dont un rond, sont nécessaires pour proposer cette hypothèse.
-    # Seuls les petits poteaux servent de référence, quel que soit l'ordre du DXF.
+
     for index, item in large_circles:
         peers = columns.get(item.layer, ())
         if len(peers) < 2:
@@ -153,10 +158,9 @@ def infer_shapes(unknown: list[Feature], boundary) -> tuple[list[Feature], list[
         circular = next((p for p in peers if 4 * math.pi * p.area / p.length**2 >= 0.96
                          and p.disjoint(item.geometry)), None)
         if circular is not None and any(p.disjoint(circular) and p.disjoint(item.geometry) for p in peers):
-            inferred.append(replace(item, kind="poteau", inferred=True))
+            inferred.append(replace(item, kind="poteau", inferred=True, source="regle", confidence=None))
             used.add(index)
     return inferred, [item for i, item in enumerate(unknown) if i not in used]
-
 
 def load_shape_classifier(model_path: str | Path | None = None):
     """Charge le classifieur joblib s'il existe et est valide, sinon None (repli règles)."""

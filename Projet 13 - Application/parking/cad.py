@@ -228,12 +228,12 @@ def load_plan(name: str, contents: bytes, settings: Settings) -> Plan:
             if kind:
                 shape_parts.append(geometry)
             elif child_kind:
-                features.append(Feature(_identity(child, str(processed)), child_layer, child_kind, geometry))
+                features.append(Feature(_identity(child, str(processed)), child_layer, child_kind, geometry, source="calque", confidence=None))
             else:
                 unknown.append(Feature(_identity(child, str(processed)), child_layer, "", geometry))
         if shape_parts:
             geometry = shape_parts[0] if len(shape_parts) == 1 else unary_union(shape_parts)
-            features.append(Feature(_identity(entity, str(processed)), layer, kind, geometry))
+            features.append(Feature(_identity(entity, str(processed)), layer, kind, geometry, source="calque", confidence=None))
 
     outlines = [feature.geometry for feature in features if feature.kind == "emprise"]
     boundary = surface(unary_union(outlines))
