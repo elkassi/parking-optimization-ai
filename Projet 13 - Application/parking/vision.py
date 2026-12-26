@@ -120,6 +120,13 @@ def infer_shapes(unknown: list[Feature], boundary) -> tuple[list[Feature], list[
         if shape.geom_type == "Polygon" and not shape.interiors:
             kind, evidence = _footprint(shape, nearby)
             if kind is None:
+                # Repli / assistance par le modèle RandomForest si disponible
+                feats = _extract_polygon_features(shape)
+                if feats is not None:
+                    ml_label, confidence = predict_shape_features(feats)
+                    if ml_label in {"mur", "poteau", "porte", "escalier"} and confidence is not None and confidence >= 0.80:
+                        kind, evidence = ml_label, set()
+            if kind is None:
                 continue
             if kind == "grand_cercle":
                 large_circles.append((index, item))
@@ -149,7 +156,6 @@ def infer_shapes(unknown: list[Feature], boundary) -> tuple[list[Feature], list[
             inferred.append(replace(item, kind="poteau", inferred=True))
             used.add(index)
     return inferred, [item for i, item in enumerate(unknown) if i not in used]
-
 
 
 def load_shape_classifier(model_path: str | Path | None = None):
@@ -192,3 +198,31 @@ def predict_shape_features(
         return label, confidence
     except Exception:
         return None, None
+
+
+def _extract_polygon_features(shape: Polygon, nb_steps: int = 0) -> list[float] | None:
+    """Extrait les 8 caractéristiques géométriques attendues par shape_classifier."""
+    if shape.geom_type != "Polygon" or shape.interiors:
+        return None
+    points = _contour(shape.exterior.coords)
+    rectangle = cv2.minAreaRect(points)
+    width, length = sorted(rectangle[1])
+    if width <= 0 or length <= 0:
+        return None
+    area = float(cv2.contourArea(points))
+    perimeter = float(cv2.arcLength(points, True))
+    if perimeter <= 0:
+        return None
+    vertices = cv2.approxPolyDP(points, 0.025 * width, True)
+    circularity = 4.0 * math.pi * area / (perimeter ** 2)
+    rectangularity = area / (width * length)
+    return [
+        float(width),
+        float(length),
+        float(length / width),
+        area,
+        circularity,
+        rectangularity,
+        float(len(vertices)),
+        float(nb_steps),
+    ]
