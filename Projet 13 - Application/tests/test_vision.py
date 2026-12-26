@@ -27,6 +27,9 @@ from parking.models import Settings
 from parking.optimize import analyse
 from parking.vision_compare import construire_vues_avant_apres
 
+import hashlib
+from parking.vision import load_shape_classifier, predict_shape_features
+
 
 EXAMPLE = Path(__file__).resolve().parents[1] / "exemples" / "plan_vision.dxf"
 
@@ -510,3 +513,55 @@ def test_annotations_limitees_aux_donnees_test_en_metres():
     assert _annotations(raw, "cm") is None
     vue = construire_vues_avant_apres(EXAMPLE.name, raw, Settings())["avec_detection"]
     assert vue.evaluation is None and not vue.annotations_disponibles
+
+
+
+def test_shape_classifier_metadata_contract_and_sha256():
+    models_dir = Path("models")
+    model_path = models_dir / "shape_classifier.joblib"
+    meta_path = models_dir / "shape_classifier.json"
+    assert model_path.is_file()
+    assert meta_path.is_file()
+
+    meta = json.loads(meta_path.read_text(encoding="utf-8"))
+    for key in (
+        "version",
+        "date",
+        "algorithme",
+        "parametres",
+        "classes",
+        "donnees",
+        "metriques",
+        "sha256_modele",
+    ):
+        assert key in meta
+
+    actual_sha = hashlib.sha256(model_path.read_bytes()).hexdigest()
+    assert meta["sha256_modele"] == actual_sha
+    assert meta["classes"] == ["mur", "poteau", "porte", "escalier", "autre"]
+
+
+def test_shape_classifier_predicts_with_confidence():
+    # Exemple typique de mur : largeur 0.25m, longueur 6.0m, 4 sommets, 0 marche
+    w, l = 0.25, 6.0
+    area = w * l
+    perim = 2.0 * (w + l)
+    feats = [w, l, l / w, area, 4.0 * 3.14159265 * area / (perim**2), 1.0, 4.0, 0.0]
+
+    label, confidence = predict_shape_features(feats)
+    assert label == "mur"
+    assert confidence is not None
+    assert 0.0 <= confidence <= 1.0
+
+
+def test_shape_classifier_fallback_on_missing_model_and_invalid_input(tmp_path):
+    missing_model = tmp_path / "absent.joblib"
+    assert load_shape_classifier(missing_model) is None
+    assert predict_shape_features([0.2, 5.0, 25.0, 1.0, 0.1, 1.0, 4.0, 0.0], missing_model) == (
+        None,
+        None,
+    )
+
+    # Entrées invalides (mauvaise taille, NaN)
+    assert predict_shape_features([1.0, 2.0]) == (None, None)
+    assert predict_shape_features([float("nan")] * 8) == (None, None)

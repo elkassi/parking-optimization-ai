@@ -14,6 +14,11 @@ from shapely.strtree import STRtree
 from .models import Feature
 
 
+from pathlib import Path
+
+DEFAULT_MODEL_PATH = Path(__file__).resolve().parent.parent / "models" / "shape_classifier.joblib"
+_EXPECTED_FEATURE_COUNT = 8
+
 def _contour(points):
     # Local coordinates preserve sub-centimetre detail in georeferenced drawings.
     coords = np.asarray(points, dtype=float)
@@ -144,3 +149,46 @@ def infer_shapes(unknown: list[Feature], boundary) -> tuple[list[Feature], list[
             inferred.append(replace(item, kind="poteau", inferred=True))
             used.add(index)
     return inferred, [item for i, item in enumerate(unknown) if i not in used]
+
+
+
+def load_shape_classifier(model_path: str | Path | None = None):
+    """Charge le classifieur joblib s'il existe et est valide, sinon None (repli règles)."""
+    path = Path(model_path) if model_path is not None else DEFAULT_MODEL_PATH
+    if not path.is_file():
+        return None
+    try:
+        import joblib
+
+        model = joblib.load(path)
+        if not hasattr(model, "predict"):
+            return None
+        return model
+    except Exception:
+        return None
+
+
+def predict_shape_features(
+    features: list[float] | tuple[float, ...] | np.ndarray,
+    model_path: str | Path | None = None,
+) -> tuple[str | None, float | None]:
+    """Prédit (classe, confiance) à partir des 8 caractéristiques géométriques.
+
+    Retourne (None, None) si le modèle est absent, corrompu ou si l'entrée est invalide.
+    """
+    model = load_shape_classifier(model_path)
+    if model is None:
+        return None, None
+    try:
+        arr = np.asarray(features, dtype=float)
+        if arr.ndim != 1 or arr.shape[0] != _EXPECTED_FEATURE_COUNT or not np.all(np.isfinite(arr)):
+            return None, None
+        X = arr.reshape(1, -1)
+        label = str(model.predict(X)[0])
+        confidence = None
+        if hasattr(model, "predict_proba"):
+            proba = np.asarray(model.predict_proba(X)[0], dtype=float)
+            confidence = round(float(np.max(proba)), 4)
+        return label, confidence
+    except Exception:
+        return None, None
