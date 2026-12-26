@@ -8,6 +8,8 @@
 
 Dans cette copie du projet, double-cliquez sur [Ouvrir Parkform.bat](Projet%2013%20-%20Application/Ouvrir%20Parkform.bat) pour lancer l’espace de travail 2D et 3D. Le [guide de démonstration](Projet%2013%20-%20Application/PARKFORM.md) présente les calculs, les commandes et les limites de la maquette. Ce lanceur utilise le moteur Python du projet. Les instructions de la branche `integration-v3` ci-dessous concernent l’interface Streamlit.
 
+Pour la soutenance, **Ouvrir les deux interfaces.bat** lance aussi Streamlit. **Verifier API.bat** montre les réponses HTTP 200, 401 et 429 sur une base temporaire. Consultez le [guide du backend](Projet%2013%20-%20Application/BACKEND.md) pour la démonstration SQLite et DVC, la clé API et Docker. Ces ajouts sont disponibles dans la branche `backend`.
+
 ## Tester la version intégrée
 
 La branche `integration-v3` réunit les contributions de `backend`, `opencv`, `ortools`, `mlflow` et `frontend`. Elle sert aux essais de l'équipe avant la validation de `main`. Chaque auteur conserve ses commits.

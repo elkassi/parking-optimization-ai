@@ -1,34 +1,74 @@
 # Historique des études et jeux de plans
 
-## Démonstration en deux minutes
+## Démonstration pour la soutenance
 
-1. Avant la démonstration, lancez **Synchroniser DVC.bat**, puis **Demarrer.bat** dans la même copie de **Projet 13 - Application**.
-2. Ouvrez **Données et versions → Versions DVC**. Montrez les trois contrôles et les plans en m, cm et mm. Les trois emprises mesurent 34 × 22 m. **Plans** indique le nombre d’études par dessin.
-3. Fermez la fenêtre, ouvrez **Comparaison** et relevez les résultats A à D du garage annoté. Cliquez sur **Enregistrer l’étude**. Ouvrez **Données et versions → Études → Références et paramètres** pour voir les identifiants, l’empreinte, la version DVC et l’état du suivi MLflow.
-4. Demandez à l’assistant « Ajouter 3 places réservées aux PMR ». Enregistrez le nouveau calcul. Après redémarrage, **Historique local** présente deux études avec la même empreinte et des identifiants distincts. La consultation et le téléchargement du JSON ne déclenchent aucun calcul.
-5. Sélectionnez **Démo OpenCV** et enregistrez son résultat. Ce plan ne fait pas partie du jeu DVC du garage. Le détail de l’étude explique pourquoi la version est absente.
+Dans le dossier **Projet 13 - Application**, ouvrez **Ouvrir Parkform.bat** une première fois. Puis lancez **Synchroniser DVC.bat**. Pour montrer aussi la première interface, utilisez **Ouvrir les deux interfaces.bat**. Parkform s’ouvre sur le port 8517 et Streamlit sur le port 8515. Les deux lisent le même fichier SQLite local. Les calculs en cours restent propres à chaque interface.
 
-Les deux interfaces utilisent le même fichier local, `.runtime/parking.sqlite3`. L’historique est propre à chaque poste. La variable `PARKING_DB_PATH` permet de choisir un autre fichier, par exemple une base de test. Les fichiers SQLite sont exclus de Git.
+1. Dans Parkform, ouvrez **Historique, données et versions** (icône d’horloge en haut à droite), puis **Données et versions**. Montrez le pointeur DVC, le fichier, le cache et l’index SQLite. Dépliez la version pour voir les trois DXF. Les unités d’origine sont le mètre, le centimètre et le millimètre. Les trois plans mesurent 34 × 22 m après conversion.
+2. Choisissez **Garage annoté**, cliquez sur **Enregistrer** et ouvrez **Historique local**. Dépliez **Références de l’étude**. L’empreinte SHA-256 identifie le dessin, la version DVC identifie le jeu de plans et l’identifiant de génération distingue les calculs. Le lien MLflow apparaît si le suivi a réussi.
+3. Passez le minimum de places PMR à trois, générez les variantes et enregistrez à nouveau. **Plans** compte les études par fichier. Dans **Historique local**, les deux études partagent la même empreinte et ont des identifiants distincts. Rouvrez la première, puis téléchargez son JSON. Aucun recalcul n’est nécessaire.
+4. Lancez **Verifier API.bat**. Le script démarre un serveur isolé sur un port libre, génère une clé temporaire et utilise une base jetable. Il affiche les codes reçus sans révéler la clé. La vérification peut tourner pendant la démonstration de Parkform.
 
-## API FastAPI · tâche #1
+| Réponse observée | Explication à donner |
+| --- | --- |
+| 200 sur la santé du serveur | Le serveur répond sans exposer les études. |
+| 401 sur deux demandes | Le premier appel omet la clé et le second fournit une clé erronée. Le serveur rejette les deux avant de lire un dessin. |
+| 200 sur les deux adresses de l’historique | Avec la bonne clé, un client récent et un ancien client peuvent consulter les mêmes données. |
+| 429 et délai de reprise | Le test limite volontairement le serveur à quatre appels en une minute, échecs compris. Changer d’adresse ne réinitialise pas le compteur. |
 
-Les commandes PowerShell de ce guide partent du dossier **Projet 13 - Application** après un premier lancement de **Demarrer.bat**.
+Les fichiers SQLite restent sur le poste. La base par défaut est `.runtime/parking.sqlite3`. Définissez `PARKING_DB_PATH` avant le lancement pour en sélectionner une autre. La synchronisation DVC partage le jeu de plans de référence. Elle ne partage pas les études privées.
+
+## API FastAPI
+
+Les exemples PowerShell partent du dossier de l’application. Pour activer la clé sur Parkform et son API, fermez un éventuel serveur déjà ouvert sur le port 8517, puis exécutez les commandes suivantes. La saisie est masquée. Utilisez une clé non vide en caractères ASCII, sans espaces.
 
 ```powershell
-.\.venv\Scripts\python.exe -m uvicorn parking_api:app --host 127.0.0.1 --port 8514
+$env:P13_API_KEY = [System.Net.NetworkCredential]::new('', (Read-Host 'Clé API' -AsSecureString)).Password
+if (-not $env:P13_API_KEY.Trim()) { throw "Clé obligatoire" }
+& ".\Ouvrir Parkform.bat"
 ```
 
-Ouvrez [la documentation interactive](http://127.0.0.1:8514/docs). Dans **POST /analyser**, choisissez **Try it out**, sélectionnez `exemples/01_plan_test_m.dxf` dans `fichier`, laissez `parametres` à `{}`, puis cliquez sur **Execute**.
+Ne transmettez jamais la clé dans une URL, une capture ou un commit. Une fois le serveur arrêté, effacez la variable de session avec `Remove-Item Env:P13_API_KEY`.
 
-| Route | Résultat |
+Dans [Parkform](http://127.0.0.1:8517/), saisissez la clé dans le champ masqué. La page la garde en mémoire jusqu’au rechargement. Dans [Swagger](http://127.0.0.1:8517/docs), sélectionnez **Authorize** et saisissez la même clé. Essayez **POST /api/v1/analyser** avec `exemples/01_plan_test_m.dxf` dans `fichier` et `{}` dans `parametres`. Copiez l’identifiant reçu pour relire l’étude.
+
+| Opération | Résultat |
 | --- | --- |
-| `POST /analyser` | Enregistre un calcul valide et renvoie les champs V2 ainsi que `analyse_id`, `cree_le` en UTC, `plan_sha256`, `version_dvc`, `generation_id`, `run_id` et `suivi_mlflow`. |
-| `GET /analyses?limite=20&decalage=0` | Liste les études récentes avec leur nombre de variantes et leur meilleure capacité. La limite va de 1 à 100. |
-| `GET /analyses/{analyse_id}` | Renvoie le résultat d’origine, géométries comprises. Copiez l’identifiant obtenu à l’étape précédente. |
+| `GET /api/v1/sante` | Vérifie que le serveur répond. |
+| `GET /api/v1/demo` | Calcule une démonstration sans créer d’étude. |
+| `POST /api/v1/analyser` | Calcule et enregistre le résultat avec ses références SQLite, DVC et MLflow si disponibles. |
+| `GET /api/v1/analyses?limite=20&decalage=0` | Liste les études récentes, avec une limite de 1 à 100. |
+| `GET /api/v1/analyses/{analyse_id}` | Relit le résultat d’origine avec ses géométries. |
+| `POST /api/v1/exporter/{format}` | Produit un DXF, un PDF ou un ZIP sans enregistrer d’étude. |
+| `GET /api/v1/studio/catalog?section=versions&limit=10&offset=0` | Consulte le catalogue en lecture seule. Les sections disponibles sont `studies`, `plans` et `versions`. |
 
-Un identifiant inconnu renvoie HTTP 404. Un plan illisible ou des paramètres invalides renvoient HTTP 422 sans créer d’étude. Une base inaccessible renvoie HTTP 503. Un plan valide sans solution conserve le diagnostic et zéro variante. La démo et les exports seuls ne créent aucune étude.
+Le serveur autonome du port 8514 fournit les six premières routes. Le serveur Parkform fournit aussi les opérations de l’interface sous `/api/v1/studio/`. Les anciennes adresses telles que `/analyses` et `/studio-api/plans` restent actives. Swagger présente les adresses versionnées. Les deux serveurs partagent le contrôle d’accès et le code métier.
 
-L’API locale ne demande pas d’authentification. Gardez-la sur `127.0.0.1`. Les résultats contiennent le nom du dessin et des géométries dérivées. Le fichier DXF ou DWG brut reste à part.
+- Les appels métier exigent l’en-tête `X-API-Key` dès qu’une clé est configurée. Les deux lanceurs Windows autorisent la démonstration sans clé uniquement sur la boucle locale avec `P13_LOCAL_DEMO=1`. Un démarrage direct sans clé ni mode de démonstration refuse ces appels. La page de connexion, les ressources graphiques, la documentation et la santé restent publiques.
+- Le quota par défaut est de 120 demandes par adresse cliente sur une fenêtre glissante de 60 secondes. `P13_RATE_LIMIT` et `P13_RATE_WINDOW_SECONDS` acceptent des entiers positifs au démarrage. Le quota appartient au processus, y compris pour les anciennes routes. Le serveur renvoie `Retry-After` en secondes en cas de dépassement. Utilisez un seul processus pour cette démonstration locale.
+- Une étude inconnue donne 404, un plan illisible ou des réglages invalides donnent 422 et une base indisponible donne 503. Un plan valide sans solution conserve le diagnostic et zéro variante.
+
+## Exécuter Parkform avec Docker
+
+Dans PowerShell, depuis le dossier de l’application, lancez Docker Desktop en mode Linux puis exécutez les commandes suivantes.
+
+```powershell
+docker build -t parkform:backend .
+$env:P13_API_KEY = [System.Net.NetworkCredential]::new('', (Read-Host 'Clé API' -AsSecureString)).Password
+docker run --rm --name parkform-demo -p 127.0.0.1:8527:8517 -e P13_API_KEY -v parkform-etudes:/data parkform:backend
+```
+
+Ouvrez [Parkform dans Docker](http://127.0.0.1:8527/) ou [Swagger](http://127.0.0.1:8527/docs). Le port 8527 évite un conflit avec Parkform installé sous Windows. Arrêtez avec **Ctrl+C** puis exécutez `Remove-Item Env:P13_API_KEY` dans cette console. Le volume `parkform-etudes` conserve la base du conteneur indépendamment de la base Windows.
+
+L’image démarre sous un utilisateur sans privilèges et exige une clé. Elle contient Parkform, FastAPI, les plans de démonstration et le pointeur DVC. Les données privées et les bases locales sont exclues. Le conteneur ne fournit ni Streamlit, ni la synchronisation DVC, ni le serveur MLflow, ni le convertisseur LibreDWG. Pour montrer le cache DVC vérifié et les trois plans indexés, utilisez la copie Windows synchronisée. Pour Docker, choisissez un DXF.
+
+Les fichiers `requirements*.txt` fixent les versions des dépendances directes. Python 3.13 est recommandé. Le choix de NumPy dépend de la version de Python. Pour contrôler les tests du backend depuis l’environnement de développement, lancez les commandes suivantes.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pytest -q tests/test_api_access.py tests/test_studio_catalog.py
+.\.venv\Scripts\python.exe -m pytest -q
+```
 
 ## Organisation de SQLite
 

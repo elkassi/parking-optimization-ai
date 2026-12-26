@@ -11,6 +11,8 @@ Pensez à enregistrer ou à exporter l’étude avant d’arrêter le serveur av
 
 Si le navigateur ne s’ouvre pas, vérifiez les messages de la console et ouvrez [l’adresse locale](http://127.0.0.1:8517/) dès que le serveur est prêt. Pour utiliser l’ancienne interface Streamlit, lancez **Demarrer.bat** et ouvrez [le port 8515](http://127.0.0.1:8515/). Le [guide du projet](README.md) décrit aussi les outils de suivi facultatifs.
 
+Pour afficher les deux interfaces en même temps, lancez **Ouvrir les deux interfaces.bat**. Le port 8517 sert aussi [la documentation de l’API](http://127.0.0.1:8517/docs). Si le serveur demande une clé, utilisez celle définie dans `P13_API_KEY`. Le [guide du backend](BACKEND.md) explique le mode local, le mode avec clé et le test automatique **Verifier API.bat**.
+
 ## Parcours de démonstration
 
 1. **Conception** s’ouvre sur l’emprise adaptée de la rue d’Angleterre à Tanger. Basculez entre la maquette 3D et le plan 2D. Faites glisser pour tourner, utilisez Maj et le glissement pour déplacer, puis la molette pour zoomer. Un survol ou un appui sur une place indique son numéro, ses dimensions et son angle.

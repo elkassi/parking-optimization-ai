@@ -28,6 +28,7 @@ if errorlevel 1 goto failed
 if errorlevel 1 goto failed
 :run
 if /i "%~1"=="--installer-v3" exit /b 0
+if /i "%~1"=="--avec-parkform" start "Parkform" "%ComSpec%" /d /c call "Ouvrir Parkform.bat"
 curl.exe --max-time 2 --fail --silent "http://127.0.0.1:8515/_stcore/health" >nul 2>nul
 if not errorlevel 1 (
     start "" "http://127.0.0.1:8515"

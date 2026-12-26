@@ -2,13 +2,17 @@
 
 Cette application aide à choisir une implantation de parking sur un niveau 2D. Elle lit un dessin d’architecture, recherche les surfaces disponibles, propose des places et compare plusieurs solutions. Les calculs restent sur le poste de travail.
 
+## Présenter le backend dans Parkform
+
+Dans cette copie, ouvrez **Ouvrir Parkform.bat** pour accéder à Parkform ou **Ouvrir les deux interfaces.bat** pour voir aussi Streamlit. **Verifier API.bat** illustre les réponses HTTP 200, 401 et 429 avec une base temporaire. Le [guide du backend](BACKEND.md) détaille le parcours SQLite et DVC, la clé API, les anciennes adresses et le lancement Docker.
+
 ## Tester la V3 intégrée
 
 Dans une copie Git de `integration-v3`, double-cliquez sur **Lancer V3.bat**. Sous Windows, Git et Python 3.13 sont recommandés. Prévoyez une connexion Internet au premier démarrage et quelques minutes pour les calculs de référence. Gardez les trois fenêtres de service ouvertes pendant la démonstration. Fermez-les pour arrêter la session. L’installation de [LibreDWG](Installer%20DWG.ps1) est nécessaire pour le DWG uniquement.
 
 1. Dans [l’application](http://127.0.0.1:8515), gardez **Garage annoté** et les paramètres initiaux. Vérifiez les quatre profils A à D. Ouvrez **Tableau de bord** pour comparer les essais OR-Tools à 45°, 60° et 90°, puis les combinaisons d’angles. Les mesures préenregistrées dépendent du contenu du plan et des réglages. Un changement du minimum PMR peut donc masquer ces références.
 2. Cliquez sur **Enregistrer l’étude** une fois. Retrouvez-la dans **Historique local**, puis dans **Données et versions**. Les trois fichiers du jeu DVC représentent le même garage en mètres, centimètres et millimètres. Les autres plans peuvent être étudiés sans figurer dans cette version du jeu.
-3. Au bas du **Tableau de bord**, repérez l’identifiant MLflow et les effectifs par variante. Dans [MLflow](http://127.0.0.1:5002), choisissez **Experiments**, puis **p13-etudes**. Vérifiez que cette exécution porte le même identifiant d’étude. [FastAPI](http://127.0.0.1:8514/docs) donne aussi accès à l’historique via `GET /analyses`.
+3. Au bas du **Tableau de bord**, repérez l’identifiant MLflow et les effectifs par variante. Dans [MLflow](http://127.0.0.1:5002), choisissez **Experiments**, puis **p13-etudes**. Vérifiez que cette exécution porte le même identifiant d’étude. [FastAPI](http://127.0.0.1:8514/docs) donne aussi accès à l’historique via `GET /api/v1/analyses`.
 4. Dans **Démo OpenCV**, ouvrez **Lecture du plan** et activez **Comparer sans et avec détection**. Les repères confrontent les hypothèses aux annotations de ce plan. Les résultats sur cet exemple ne garantissent pas les mêmes performances sur un dessin inédit.
 5. Utilisez le **Tableau de bord** pour exporter uniquement deux variantes. Vérifiez les deux DXF, le PDF et le JSON dans le ZIP. **Exports** permet de récupérer le dossier complet.
 
@@ -103,9 +107,10 @@ Le [guide du backend](BACKEND.md) détaille SQLite, les routes FastAPI et le jeu
 Les interfaces Streamlit et FastAPI utilisent le même calcul. Depuis le dossier de l’application, après le premier lancement, les commandes suivantes permettent de démarrer chaque service séparément.
 
     .venv\Scripts\python.exe -m streamlit run app.py
-    .venv\Scripts\python.exe -m uvicorn parking_api:app --host 127.0.0.1 --port 8514
+    $env:P13_API_KEY = [System.Net.NetworkCredential]::new('', (Read-Host 'Clé API' -AsSecureString)).Password
+    .venv\Scripts\python.exe -m uvicorn parking_api:app --no-proxy-headers --host 127.0.0.1 --port 8514
 
-La [documentation de l’API](http://127.0.0.1:8514/docs) est disponible quand FastAPI fonctionne. Les paramètres incluent `angle` (valeur `"auto"`, 90, 60, 45 ou 0), `min_pmr`, `vision` et `variants` (1 à 4).
+La [documentation de l’API](http://127.0.0.1:8514/docs) est disponible quand FastAPI fonctionne. Cliquez sur **Authorize** et saisissez la clé de cette session. Les paramètres incluent `angle` (valeur `"auto"`, 90, 60, 45 ou 0), `min_pmr`, `vision` et `variants` (1 à 4).
 
     .venv\Scripts\python.exe -m ensurepip --upgrade
     .venv\Scripts\python.exe -m pip install -r requirements-dev.txt
