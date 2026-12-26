@@ -24,7 +24,20 @@ Si le navigateur ne s’ouvre pas, vérifiez les messages de la console et ouvre
 
 Le [catalogue de 23 dessins](recette/README.md) comprend huit cas précalculés. Les autres s’ouvrent en aperçu, puis le bouton **Générer les variantes** lance le calcul. Un DWG nécessite le convertisseur local. Rechercher **Mghogha** pour accéder aux deux sous-sols estimés de Tanger. Pour actualiser les références après un changement du moteur, utilisez par exemple `python studio_snapshot.py t01` dans l’environnement du projet.
 
-Les places, allées et cheminements proviennent de la géométrie calculée sur un niveau 2D. Les arbres, voitures, rues voisines, volumes bâtis et hauteurs sont illustratifs. Le menu **Calques** permet de masquer le décor. Les accès proposés sur une simple emprise doivent être contrôlés sur le plan réel. Dans **Réglages avancés**, l’option **Accès adaptatif** (désactivée par défaut) teste un chemin de raccordement rectiligne ou en virage (gabarit 1,90 × 4,70 m, marge latérale 0,30 m, largeur utile ≥ 2,50 m, rayon d’axe ≥ 5,00 m avec surlargeur de balayage avant) ainsi qu’une zone de manœuvre réservée entre un seuil étroit et une allée intérieure à pleine largeur, sans valider les pentes ; un monte-voitures dont la plateforme ou le dégagement n’est pas documenté renvoie « Étude spécifique requise ». Les résultats dépendent des angles et des voies testés et du temps de recherche. Ils ne garantissent ni un optimum global ni une conformité réglementaire.
+Les places, allées et cheminements proviennent de la géométrie calculée sur un niveau 2D. Les arbres, voitures, rues voisines, volumes bâtis et hauteurs sont illustratifs. Le menu **Calques** permet de masquer le décor. Les accès proposés sur une simple emprise doivent être contrôlés sur le plan réel.
+
+### Vérifier un accès étroit
+
+Dans **Réglages avancés**, activez **Accès adaptatif**, puis cliquez sur **Générer les variantes**. L’option est désactivée par défaut. Le moteur conserve les voies directes réalisables et cherche, si nécessaire, un raccordement entre l’ouverture et une allée intérieure de la largeur demandée.
+
+Le modèle suit l’essieu arrière d’un véhicule de 1,90 × 4,70 m. Il prévoit 0,30 m de marge latérale par côté et un rayon d’axe d’au moins 5 m. Dans les virages, il réserve la surface parcourue par le véhicule entier, y compris les porte-à-faux avant et arrière. À la jonction, le véhicule s’aligne sur l’allée avant de poursuivre son trajet. Le contrôle porte sur le raccordement en 2D. Les pentes, la hauteur libre et les manœuvres individuelles de stationnement restent à vérifier.
+
+Pour reproduire les deux essais de Tanger, recherchez **Mghogha** et conservez une allée de 6 m et un minimum de deux places PMR.
+
+- **05 · Rampe**. Avec l’ouverture estimée à 4,70 m, le mode classique ne propose aucune implantation. En mode adaptatif, les quatre variantes calculées comptent chacune cinq places, dont deux PMR. Dans **Analyse**, vérifiez le raccordement de 4,20 m de la variante sélectionnée. La longueur totale des voies inclut ce raccordement et ne compte qu’une fois les tronçons communs.
+- **02 · Monte-voitures**. L’application affiche « Étude spécifique requise ». En mode adaptatif, un monte-voitures sans dimensions utiles, orientation de sortie et aire de dégagement documentées ne peut pas servir d’entrée, quelle que soit la largeur du seuil. Une autre entrée exploitable permet de poursuivre le calcul.
+
+Ces deux plans sont des estimations. Les résultats dépendent des voies et des angles testés ainsi que du temps de recherche. Ils ne garantissent ni un optimum global ni une conformité réglementaire.
 
 ## Reconstruire l’interface après modification
 

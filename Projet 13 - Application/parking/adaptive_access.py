@@ -6,7 +6,7 @@ Hypothèses géométriques (étude 2D sur un seul niveau, sans validation des pe
 - Marge latérale minimale de sécurité en raccordement : 0,30 m de chaque côté, soit une
   largeur minimale utilisable de 2,50 m en passage rectiligne à sens unique / alternat.
 - Rayon minimal de braquage sur l'axe du raccordement : 5,00 m, avec surlargeur extérieure
-  de balayage avant calculée cinématiquement en fonction de l'angle de déviation.
+  calculée à partir du gabarit complet en rotation autour du centre du virage.
 - Zone de manœuvre réservée à la jonction avec l'allée intérieure (longueur cible 5,00 m
   à pleine largeur d'allée ou enveloppe complète de virage) avant tout placement de places.
 - Monte-voitures : distingué d'un ascenseur piéton lorsqu'une gaine d'ascenseur de gabarit
@@ -19,8 +19,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import math
-from typing import Iterable
+from typing import Iterable, Literal
 
+import numpy as np
+import shapely
 from shapely import affinity
 from shapely.geometry import LineString, MultiLineString, Point, Polygon, box
 from shapely.geometry.base import BaseGeometry
@@ -233,30 +235,28 @@ def inspect_portals(plan: Plan, settings: Settings, obstacles: BaseGeometry) -> 
     return inspections
 
 
-def _annulus_sector(
-    center: tuple[float, float],
-    r_inner: float,
-    r_outer: float,
-    a_start: float,
-    delta_signed: float,
-    steps: int = 18,
-) -> Polygon:
-    r_in = max(0.05, r_inner)
-    outer_pts = [
-        (
-            center[0] + r_outer * math.cos(a_start + delta_signed * i / steps),
-            center[1] + r_outer * math.sin(a_start + delta_signed * i / steps),
-        )
-        for i in range(steps + 1)
-    ]
-    inner_pts = [
-        (
-            center[0] + r_in * math.cos(a_start + delta_signed * i / steps),
-            center[1] + r_in * math.sin(a_start + delta_signed * i / steps),
-        )
-        for i in range(steps, -1, -1)
-    ]
-    return Polygon(outer_pts + inner_pts)
+def _swept_bend(center, radius, angles, sign):
+    """Enveloppe continue du gabarit en virage, essieu arrière sur l'axe.
+
+    Chaque coin décrit un arc autour du même centre. Entre deux poses, ses
+    deux tangentes et la corde enferment l'arc entier. L'enveloppe convexe
+    des quatre triangles contient donc aussi le véhicule entre les poses.
+    La subdivision limite le surcroît de surface sans laisser de lacunes.
+    """
+    half = MIN_CONNECTOR_WIDTH / 2
+    rear = VEHICLE_LENGTH - FRONT_SWEEP_ARM
+    # Repère local du virage : distance radiale et distance longitudinale.
+    corners = np.array([
+        (radius + side, sign * arm)
+        for side in (-half, half) for arm in (-rear, FRONT_SWEEP_ARM)
+    ])
+    c, s = np.cos(angles), np.sin(angles)
+    rotations = np.stack((c, s, -s, c), axis=1).reshape(-1, 2, 2)
+    poses = corners @ rotations
+    # Intersection des tangentes aux deux extrémités de chaque arc.
+    tangents = (poses[:-1] + poses[1:]) / (1 + np.cos(angles[1] - angles[0]))
+    points = np.concatenate((poses[:-1], tangents, poses[1:]), axis=1) + center
+    return shapely.union_all(shapely.convex_hull(shapely.multipoints(points)))
 
 
 def build_swept_connector(
@@ -265,7 +265,9 @@ def build_swept_connector(
     turn_radius: float = MIN_TURN_RADIUS,
     min_entry_straight: float = 0.25,
 ) -> tuple[LineString, BaseGeometry, Literal["rectiligne", "virage"], float | None] | None:
-    """Construit l'axe arrondi et la surface balayée 2D sur tout le parcours."""
+    """Axe de l'essieu arrière à partir du seuil et emprise du véhicule en mouvement."""
+    if turn_radius < MIN_TURN_RADIUS:
+        return None
     pts: list[tuple[float, float]] = []
     for p in waypoints:
         if not pts or math.dist(pts[-1], p) > LENGTH_EPS:
@@ -274,15 +276,9 @@ def build_swept_connector(
         return None
 
     half = max(width / 2, MIN_CONNECTOR_WIDTH / 2)
-    if len(pts) == 2:
-        line = LineString(pts)
-        if line.length < min_entry_straight:
-            return None
-        return line, line.buffer(half, cap_style="flat", join_style="mitre"), "rectiligne", None
-
-    seg_Count = len(pts) - 1
-    seg_lens = [math.dist(pts[i], pts[i + 1]) for i in range(seg_Count)]
-    seg_dirs = [_direction(pts[i], pts[i + 1]) for i in range(seg_Count)]
+    seg_count = len(pts) - 1
+    seg_lens = [math.dist(pts[i], pts[i + 1]) for i in range(seg_count)]
+    seg_dirs = [_direction(pts[i], pts[i + 1]) for i in range(seg_count)]
 
     tangents = [0.0] * len(pts)
     bends = []
@@ -295,7 +291,7 @@ def build_swept_connector(
         delta = math.acos(dot)
         if delta > math.radians(125.0):
             return None
-        if delta <= math.radians(3.0):
+        if delta <= 1e-7:
             bends.append(None)
             continue
         has_real_turn = True
@@ -305,11 +301,11 @@ def build_swept_connector(
         bends.append((delta, t, 1.0 if cross >= 0 else -1.0))
 
     # Vérifier que chaque segment droit dispose de la longueur nécessaire aux arcs
-    for k in range(seg_Count):
+    for k in range(seg_count):
         needed = tangents[k] + tangents[k + 1]
         if k == 0:
             needed += min_entry_straight
-        if seg_lens[k] < needed - LENGTH_EPS:
+        if seg_lens[k] < needed - 1e-9:
             return None
 
     curve_pts = [pts[0]]
@@ -321,9 +317,7 @@ def build_swept_connector(
         u_in = seg_dirs[i - 1]
         u_out = seg_dirs[i]
         if info is None:
-            seg = LineString([cursor, pts[i]])
-            if seg.length > LENGTH_EPS:
-                swept_parts.append(seg.buffer(half, cap_style="flat"))
+            if math.dist(cursor, pts[i]) > LENGTH_EPS:
                 curve_pts.append(pts[i])
                 cursor = pts[i]
             continue
@@ -331,35 +325,22 @@ def build_swept_connector(
         t_in = _translate(pts[i], u_in, -t)
         t_out = _translate(pts[i], u_out, t)
         if math.dist(cursor, t_in) > LENGTH_EPS:
-            straight_seg = LineString([cursor, t_in])
-            swept_parts.append(straight_seg.buffer(half, cap_style="flat"))
             curve_pts.append(t_in)
         n_in = (-u_in[1] * sign, u_in[0] * sign)
         center = _translate(t_in, n_in, turn_radius)
         a0 = math.atan2(t_in[1] - center[1], t_in[0] - center[0])
         delta_signed = sign * delta
-        steps = 16
-        for step in range(1, steps + 1):
-            ang = a0 + delta_signed * step / steps
-            curve_pts.append((center[0] + turn_radius * math.cos(ang), center[1] + turn_radius * math.sin(ang)))
-
-        arm = FRONT_SWEEP_ARM * math.sin(min(delta, math.pi / 2))
-        r_outer_veh = math.hypot(turn_radius + VEHICLE_WIDTH / 2, arm)
-        extra_outer = max(0.0, r_outer_veh - (turn_radius + VEHICLE_WIDTH / 2))
-        h_in = half
-        h_out = half + extra_outer
-        if turn_radius - h_in < 0.30:
+        if turn_radius - half < 0.30:
             return None
-        sector = _annulus_sector(center, turn_radius - h_in, turn_radius + h_out, a0, delta_signed, steps=steps)
-        swept_parts.append(sector)
-        # Transition douce d'entrée/sortie de virage
-        swept_parts.append(Point(t_in).buffer(half, quad_segs=8))
-        swept_parts.append(Point(t_out).buffer(half, quad_segs=8))
+        steps = max(2, math.ceil(math.degrees(delta) / 5))
+        angles = np.linspace(a0, a0 + delta_signed, steps + 1)
+        curve_pts.extend((center[0] + turn_radius * math.cos(a),
+                          center[1] + turn_radius * math.sin(a)) for a in angles[1:-1])
+        curve_pts.append(t_out)
+        swept_parts.append(_swept_bend(center, turn_radius, angles, sign))
         cursor = t_out
 
     if math.dist(cursor, pts[-1]) > LENGTH_EPS:
-        tail = LineString([cursor, pts[-1]])
-        swept_parts.append(tail.buffer(half, cap_style="flat"))
         curve_pts.append(pts[-1])
 
     dedup = [curve_pts[0]]
@@ -371,6 +352,12 @@ def build_swept_connector(
     line = LineString(dedup)
     if not line.is_simple:
         return None
+    # Le couloir nominal complète le gabarit si le raccordement est plus large.
+    # Réserver aussi l'avant à la dernière pose, même sur une arrivée droite.
+    nose = _translate(pts[-1], seg_dirs[-1], FRONT_SWEEP_ARM)
+    end = LineString([_translate(pts[-1], seg_dirs[-1], -LENGTH_EPS), nose])
+    swept_parts.append(end.buffer(MIN_CONNECTOR_WIDTH / 2, cap_style="flat"))
+    swept_parts.append(line.buffer(half, cap_style="flat"))
     swept = surface(unary_union(swept_parts))
     if swept.is_empty or swept.geom_type != "Polygon":
         return None
@@ -538,7 +525,28 @@ def _try_connect_single(
     for w_conn in widths:
         for start in _portal_starts(portal, w_conn):
             inward = portal.inward
-            lateral = (-inward[1], inward[0])
+            # Pendant l'entrée, le porte-à-faux arrière peut encore traverser
+            # l'ouverture libre, jamais les murs de part et d'autre du seuil.
+            offset = portal.threshold.project(Point(start))
+            lo, hi = next((a, b) for a, b in portal.usable_spans if a <= offset <= b)
+            opening = substring(portal.threshold, lo, hi)
+            a, b = opening.coords[0], opening.coords[-1]
+            rear = VEHICLE_LENGTH - FRONT_SWEEP_ARM
+            apron = Polygon([a, b, _translate(b, inward, -rear), _translate(a, inward, -rear)])
+            entry_limit = limit.union(apron.buffer(LENGTH_EPS))
+
+            def checked_connector(waypoints, radius):
+                built = build_swept_connector(waypoints, w_conn, turn_radius=radius)
+                if built is None:
+                    return None
+                axis, sweep, mode, used_r = built
+                if not limit.covers(axis) or not entry_limit.covers(sweep):
+                    return None
+                if not limit.covers(sweep):
+                    sweep = surface(sweep.intersection(plan.boundary))
+                if sweep.intersection(obstacles).area > AREA_EPS:
+                    return None
+                return axis, sweep, mode, used_r
 
             # 1) Raccordements en bout d'allée (rectiligne, virage en L, ou baïonnette de contournement)
             for oriented in orientations:
@@ -550,20 +558,24 @@ def _try_connect_single(
                     continue
                 j_pt = oriented.interpolate(man_len)
                 junction = (j_pt.x, j_pt.y)
-                parking_aisle = substring(oriented, man_len, total_len)
                 u_aisle = _direction(e0, e1)
 
                 dot_align = inward[0] * u_aisle[0] + inward[1] * u_aisle[1]
                 # Associer chaque trajectoire à l'abscisse où débutent les places sur l'allée
-                waypoint_specs: list[tuple[list[tuple[float, float]], float, float]] = []
+                waypoint_specs = []
+                approaches = []
 
-                entry_p = _translate(start, inward, 0.80)
+                entry_p = _translate(start, inward, 1.65)
                 pre_j = _translate(junction, u_aisle, -0.80)
                 if dot_align > 0.75:
                     saw_straight_attempt = True
-                    waypoint_specs.append(([start, e0], 0.0, man_len))
-                    waypoint_specs.append(([start, entry_p, pre_j, junction], 0.0, man_len))
-                    # Baïonnette S-curve vers une allée parallèle décalée (ex. poteau bloquant l'axe droit)
+                    # Un trajet direct doit déjà être aligné au seuil et à l'arrivée.
+                    direct = _direction(start, junction)
+                    if math.dist(direct, inward) < 1e-6 and math.dist(direct, u_aisle) < 1e-6:
+                        waypoint_specs.append(([start, junction], 0.0, man_len, MIN_TURN_RADIUS))
+                    for rad in TURN_RADII:
+                        waypoint_specs.append(([start, entry_p, pre_j, junction], 0.0, man_len, rad))
+                    # Baïonnette vers une allée parallèle décalée pour contourner un obstacle.
                     rel_x = (e0[0] - start[0]) * u_aisle[0] + (e0[1] - start[1]) * u_aisle[1]
                     for d1 in (1.9, 2.6):
                         p1 = _translate(start, inward, d1)
@@ -573,8 +585,9 @@ def _try_connect_single(
                             s_park = s_end + MIN_MANOEUVRE_LENGTH
                             if total_len - s_park >= max(settings.width * 2, w_aisle * 0.8):
                                 j1 = oriented.interpolate(s_join)
-                                j2 = oriented.interpolate(s_end)
-                                waypoint_specs.append(([start, p1, (j1.x, j1.y), (j2.x, j2.y)], s_join, s_park))
+                                j2 = oriented.interpolate(s_park)
+                                for rad in TURN_RADII:
+                                    waypoint_specs.append(([start, p1, (j1.x, j1.y), (j2.x, j2.y)], s_join, s_park, rad))
 
                 # B. Virage en L (intersection de la droite issue du seuil et de l'axe de l'allée prolongé)
                 saw_turn_attempt = True
@@ -584,7 +597,9 @@ def _try_connect_single(
                     t_in = (dx * u_aisle[1] - dy * u_aisle[0]) / denom
                     if t_in > 1.2:
                         corner = _translate(start, inward, t_in)
-                        waypoint_specs.append(([start, corner, junction], 0.0, man_len))
+                        # Laisser de la place pour sortir du virage tangent à l'allée.
+                        offset = (corner[0] - e0[0]) * u_aisle[0] + (corner[1] - e0[1]) * u_aisle[1]
+                        approaches.append(([start, corner], offset))
 
                 # C. Contournement oblique vers une allée non parallèle
                 for d_run in (2.2, 3.8, 5.5):
@@ -594,66 +609,77 @@ def _try_connect_single(
                         t_s = min(total_len * 0.45, max(man_len, proj_s + 2.5))
                         if total_len - t_s >= max(settings.width * 2, w_aisle * 0.8):
                             target = oriented.interpolate(t_s)
-                            waypoint_specs.append(([start, p1, (target.x, target.y)], max(0.0, t_s - man_len), t_s))
+                            approaches.append(([start, p1, (target.x, target.y)], t_s))
 
-                # Privilégier les raccordements directs qui préservent la plus grande longueur d'allée utile
-                waypoint_specs.sort(key=lambda item: item[2])
-                for wps, m_start, m_end in waypoint_specs:
+                # Les trajets en L ou obliques se terminent encore au croisement
+                # théorique. Construire leur sortie sur l'axe, jamais en biais.
+                for points, station in approaches:
+                    approach = _direction(points[-2], points[-1])
+                    dot = min(1.0, approach[0] * u_aisle[0] + approach[1] * u_aisle[1])
+                    if dot <= math.cos(math.radians(125)):
+                        continue
+                    for rad in TURN_RADII:
+                        tangent = rad * math.tan(math.acos(dot) / 2)
+                        m_end = max(man_len, station + tangent + 0.25)
+                        if total_len - m_end < max(settings.width * 2, w_aisle * 0.8):
+                            continue
+                        finish = _translate(e0, u_aisle, m_end)
+                        waypoint_specs.append(([*points, finish], m_end - man_len, m_end, rad))
+
+                for wps, m_start, m_end, rad in sorted(waypoint_specs, key=lambda item: item[2]):
+                    built = checked_connector(wps, rad)
+                    if built is None:
+                        continue
                     cur_parking_aisle = substring(oriented, m_end, total_len)
-                    radii = (MIN_TURN_RADIUS,) if len(wps) == 2 else TURN_RADII
-                    for rad in radii:
-                        built = build_swept_connector(wps, w_conn, turn_radius=rad)
-                        if built is None:
-                            continue
-                        path_line, conn_area, mode, used_r = built
-                        if not limit.covers(conn_area) or conn_area.intersection(obstacles).area > AREA_EPS:
-                            continue
-                        man_strip = substring(oriented, m_start, m_end).buffer(half_aisle, cap_style="flat")
-                        tail_len = min(1.6, path_line.length * 0.4)
-                        tail_flare = substring(path_line, path_line.length - tail_len, path_line.length).buffer(
-                            (w_conn + w_aisle) / 4, cap_style="round"
-                        )
-                        man_raw = surface(unary_union([man_strip, tail_flare])).intersection(plan.boundary)
-                        if not limit.covers(man_raw) or man_raw.intersection(obstacles).area > AREA_EPS:
-                            continue
-                        man_area = surface(man_raw.difference(conn_area))
-                        if man_area.area < w_aisle * 1.5:
-                            man_area = man_raw
+                    path_line, conn_area, mode, used_r = built
+                    man_strip = substring(oriented, m_start, m_end).buffer(half_aisle, cap_style="flat")
+                    tail_len = min(1.6, path_line.length * 0.4)
+                    tail_flare = substring(path_line, path_line.length - tail_len, path_line.length).buffer(
+                        (w_conn + w_aisle) / 4, cap_style="round"
+                    )
+                    man_raw = surface(unary_union([man_strip, tail_flare])).intersection(plan.boundary)
+                    if not limit.covers(man_raw) or man_raw.intersection(obstacles).area > AREA_EPS:
+                        continue
+                    man_area = surface(man_raw.difference(conn_area))
+                    if man_area.area < w_aisle * 1.5:
+                        man_area = man_raw
 
-                        parking_buf = cur_parking_aisle.buffer(half_aisle, cap_style="flat")
-                        if conn_area.intersection(parking_buf).area > w_conn * 0.75:
-                            continue
-                        full_road = surface(unary_union([conn_area, man_raw, parking_buf])).intersection(plan.boundary)
-                        if full_road.geom_type != "Polygon" or full_road.intersection(obstacles).area > AREA_EPS:
-                            continue
-                        if full_road.distance(portal.threshold) > 0.15:
-                            continue
-                        margin = parking_buf.distance(plan.boundary.boundary)
-                        if not obstacles.is_empty:
-                            margin = min(margin, full_road.distance(obstacles))
-                        bends = (1 if mode == "virage" else 0)
-                        acc = AccessPath(
-                            portal_id=portal.portal_id,
-                            threshold=portal.threshold,
-                            path=path_line,
-                            connector_area=conn_area.intersection(plan.boundary),
-                            manoeuvre_area=man_area,
-                            portal_width=portal.measured_width,
-                            connector_width=w_conn,
-                            aisle_width=w_aisle,
-                            mode=mode,
-                            turn_radius=used_r,
-                        )
-                        return Road(
-                            axis=cur_parking_aisle,
-                            area=full_road,
-                            inferred=False,
-                            margin=margin,
-                            bends=bends,
-                            aisles=(),
-                            connectors=(),
-                            accesses=(acc,),
-                        ), "ok"
+                    parking_buf = cur_parking_aisle.buffer(half_aisle, cap_style="flat")
+                    # Le porte-à-faux avant entre normalement dans l'allée.
+                    # L'axe du raccordement, lui, ne doit pas la recouper.
+                    if path_line.intersection(parking_buf).length > LENGTH_EPS:
+                        continue
+                    full_road = surface(unary_union([conn_area, man_raw, parking_buf])).intersection(plan.boundary)
+                    if full_road.geom_type != "Polygon" or full_road.intersection(obstacles).area > AREA_EPS:
+                        continue
+                    if full_road.distance(portal.threshold) > 0.15:
+                        continue
+                    margin = parking_buf.distance(plan.boundary.boundary)
+                    if not obstacles.is_empty:
+                        margin = min(margin, full_road.distance(obstacles))
+                    bends = (1 if mode == "virage" else 0)
+                    acc = AccessPath(
+                        portal_id=portal.portal_id,
+                        threshold=portal.threshold,
+                        path=path_line,
+                        connector_area=conn_area.intersection(plan.boundary),
+                        manoeuvre_area=man_area,
+                        portal_width=portal.measured_width,
+                        connector_width=w_conn,
+                        aisle_width=w_aisle,
+                        mode=mode,
+                        turn_radius=used_r,
+                    )
+                    return Road(
+                        axis=cur_parking_aisle,
+                        area=full_road,
+                        inferred=False,
+                        margin=margin,
+                        bends=bends,
+                        aisles=(),
+                        connectors=(),
+                        accesses=(acc,),
+                    ), "ok"
 
             # 2) Jonction en T sur le flanc d'une allée intérieure perpendiculaire/oblique
             u_aisle = _direction(aisle.coords[0], aisle.coords[-1])
@@ -666,20 +692,17 @@ def _try_connect_single(
                     s_hit = aisle.project(hit)
                     if half_aisle + 1.0 <= s_hit <= aisle.length - half_aisle - 1.0:
                         t_pt = (hit.x, hit.y)
-                        # Tester un raccordement droit en T (avec évasement de braquage) ET un virage arrondi
-                        # 2a. Virage arrondi vers l'une des deux directions de l'allée
+                        # Virage arrondi vers l’une des deux directions de l’allée.
                         for target_s in (min(aisle.length, s_hit + MIN_TURN_RADIUS + 1.5),
                                          max(0.0, s_hit - MIN_TURN_RADIUS - 1.5)):
                             if abs(target_s - s_hit) < MIN_TURN_RADIUS * 0.8:
                                 continue
                             tgt = aisle.interpolate(target_s)
                             for rad in TURN_RADII:
-                                built = build_swept_connector([start, t_pt, (tgt.x, tgt.y)], w_conn, turn_radius=rad)
+                                built = checked_connector([start, t_pt, (tgt.x, tgt.y)], rad)
                                 if built is None:
                                     continue
                                 path_line, conn_area, mode, used_r = built
-                                if not limit.covers(conn_area) or conn_area.intersection(obstacles).area > AREA_EPS:
-                                    continue
                                 mouth = substring(
                                     aisle,
                                     max(0.0, min(s_hit, target_s) - 1.0),
@@ -730,9 +753,12 @@ def adaptive_roads(
     settings: Settings,
     obstacles: BaseGeometry,
     limit: int = 6,
+    *,
+    inspections: list[PortalInspection] | None = None,
 ) -> tuple[list[Road], list[dict], list[str]]:
     """Génère les voies avec accès adaptatif et retourne diagnostics et observations."""
-    inspections = inspect_portals(plan, settings, obstacles)
+    if inspections is None:
+        inspections = inspect_portals(plan, settings, obstacles)
     diagnostics = [
         {
             "seuil_id": p.portal_id,
@@ -755,7 +781,7 @@ def adaptive_roads(
         if p.reason:
             notes.append(p.reason)
 
-    if not usable_portals:
+    if not usable_portals or limit <= 0:
         return [], diagnostics, notes
 
     interior_aisles = discover_interior_aisles(plan, settings, obstacles, usable_portals)
@@ -858,15 +884,6 @@ def adaptive_roads(
         connected_ids = {acc.portal_id for r in roads for acc in r.accesses}
         for d in diagnostics:
             if d["seuil_id"] in connected_ids:
-                best_acc = next(acc for r in roads for acc in r.accesses if acc.portal_id == d["seuil_id"])
-                d["statut"] = "raccorde"
-                d["largeur_raccordement_m"] = round(best_acc.connector_width, 2)
-                d["mode_raccordement"] = best_acc.mode
-                d["rayon_braquage_m"] = round(best_acc.turn_radius, 2) if best_acc.turn_radius else None
-                d["message"] = (
-                    f"Seuil {best_acc.portal_id} ({best_acc.portal_width:.2f} m) raccordé en mode "
-                    f"{best_acc.mode} (largeur utile {best_acc.connector_width:.2f} m) à une allée "
-                    f"intérieure de {best_acc.aisle_width:.2f} m avec zone de manœuvre réservée."
-                )
+                d["statut"] = "candidat"
 
     return roads, diagnostics, notes

@@ -515,17 +515,38 @@ def analyse(plan: Plan, settings: Settings, *, grid_step: float = DEFAULT_GRID_S
 
     def road_options():
         nonlocal access_diagnostics, adaptive_notes
-        classic = list(_roads(plan, settings, obstacles))[:5]
+        direct_plan = plan
+        if settings.adaptive_access:
+            from .adaptive_access import adaptive_roads, inspect_portals
+            inspections = inspect_portals(plan, settings, obstacles)
+            gates = plan.of_kind("acces_vehicule")
+            if gates:
+                # Both direct generators infer entrances when given an empty gate list.
+                # If all declared gates are blocked or narrow, skip both generators.
+                # The direct generators already check the full lane against obstacles.
+                # The extra 5 cm per wall used to position a narrow connector must
+                # not disqualify an existing aisle of exactly the requested width.
+                direct_gates = tuple(
+                    gate for gate, entry in zip(gates, inspections)
+                    if entry.status == "utilisable" and entry.measured_width >= settings.aisle_width - LENGTH_EPS
+                )
+                other = tuple(f for f in plan.features if f.kind != "acces_vehicule")
+                direct_plan = replace(plan, features=other + direct_gates) if direct_gates else None
+                notes.extend(entry.reason for entry in inspections if entry.reason)
+
+        classic = list(_roads(direct_plan, settings, obstacles))[:5] if direct_plan is not None else []
         yield from classic
-        if settings.multi_aisle:
+        if settings.multi_aisle and direct_plan is not None:
             from .multi_aisle import networks
             best = max(t["meilleure_capacite"] for t in trials.values())
-            yield from networks(plan, settings, obstacles, best, limit=3)
+            yield from networks(direct_plan, settings, obstacles, best, limit=3)
         if settings.adaptive_access:
-            from .adaptive_access import adaptive_roads
-            ad_roads, access_diagnostics, adaptive_notes = adaptive_roads(plan, settings, obstacles, limit=6)
-            if not classic or max(t["meilleure_capacite"] for t in trials.values()) == 0:
-                yield from ad_roads
+            # If a direct solution was retained, only the portal report is needed.
+            use_adaptive = not classic or not any(t["meilleure_capacite"] for t in trials.values())
+            ad_roads, access_diagnostics, adaptive_notes = adaptive_roads(
+                plan, settings, obstacles, limit=6 if use_adaptive else 0, inspections=inspections
+            )
+            yield from ad_roads
 
     for road in road_options():
         reserved = []
@@ -640,11 +661,9 @@ def analyse(plan: Plan, settings: Settings, *, grid_step: float = DEFAULT_GRID_S
         from .circulation import refine
         layouts = refine(plan, settings, obstacles, usable, layouts, pool, notes)
     if any(v.road.accesses for v in layouts):
-        first_acc = next(acc for v in layouts for acc in v.road.accesses)
         notes.append(
-            f"Accès adaptatif retenu : seuil de {first_acc.portal_width:.2f} m raccordé en mode "
-            f"{first_acc.mode} (largeur utile {first_acc.connector_width:.2f} m) avec zone de manœuvre réservée "
-            f"vers l’allée intérieure de {first_acc.aisle_width:.2f} m. Étude 2D sans validation des pentes."
+            "Accès adaptatif retenu. Les dimensions du raccordement et de la zone de manœuvre "
+            "figurent dans chaque variante concernée. Étude 2D sans validation des pentes."
         )
     if any(v.road.aisles for v in layouts):
         notes.append("Les allées sont reliées par une voie transversale. Vérifiez les virages et les manœuvres en bout d’allée.")

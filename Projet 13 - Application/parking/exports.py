@@ -208,7 +208,7 @@ def result_data(analysis: Analysis, selected_layouts=None) -> dict:
     if analysis.settings.adaptive_access or analysis.access_diagnostics:
         from .adaptive_access import HYPOTHESES_ACCES
         extra_top["hypotheses_acces"] = HYPOTHESES_ACCES()
-        extra_top["diagnostics_acces"] = list(analysis.access_diagnostics)
+        extra_top["diagnostics_acces"] = list(analysis.diagnostics_for(layouts))
 
     return {
         "plan": {"fichier": plan.name, "unite_source": plan.source_units, "surface_m2": round(plan.boundary.area, 2),
@@ -239,7 +239,8 @@ def result_data(analysis: Analysis, selected_layouts=None) -> dict:
              "axes_allees": [mapping(axis) for axis in layout.road.aisles or (layout.road.axis,)],
              "axes_liaison": [mapping(axis) for axis in layout.road.connectors],
              **(
-                 {"acces_adaptatifs": [_serialize_access(acc) for acc in layout.road.accesses]}
+                 {"acces_adaptatifs": [_serialize_access(acc) for acc in layout.road.accesses],
+                  "diagnostics_acces": list(analysis.diagnostics_for((layout,)))}
                  if (layout.road.accesses or analysis.settings.adaptive_access) else {}
              ),
              "surface_libre": mapping(layout.residual),

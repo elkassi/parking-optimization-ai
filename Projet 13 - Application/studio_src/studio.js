@@ -609,13 +609,22 @@ function renderPlan() {
     : '';
   $('#metrics').hidden = !m;
   $('#metrics').title = l ? description[l.profil] : '';
-  const blockReason =
-    study.diagnostics_acces?.find((d) => d.message)?.message ||
-    study.observations?.[0] ||
-    'Vérifiez les accès, les dimensions et les observations.';
+  const timedOut = study.essais_angles?.some((t) => t.statut === 'Délai atteint');
+  const blockReason = timedOut
+    ? study.observations?.find((note) => /délai/i.test(note)) ||
+      'La recherche a expiré avant de trouver une implantation.'
+    : study.diagnostics_acces?.find(
+        (d) => d.message && !['raccorde', 'non_retenu', 'candidat', 'selon_variante'].includes(d.statut),
+      )?.message ||
+      (study.parametres?.adaptive_access ? study.observations?.at(-1) : study.observations?.[0]) ||
+      'Vérifiez les accès, les dimensions et les observations.';
   $('#variants').innerHTML = !l
     ? '<div class="empty"><b>' +
-      (kind === 'preview' ? 'Plan à analyser' : 'Aucune variante réalisable trouvée') +
+      (kind === 'preview'
+        ? 'Plan à analyser'
+        : timedOut
+          ? 'Délai de calcul atteint'
+          : 'Aucune variante réalisable trouvée') +
       '</b><span>' +
       (kind === 'preview'
         ? 'Ajustez les paramètres puis générez vos variantes.'
@@ -1023,8 +1032,11 @@ function analysis() {
     preview: 'Aperçu du plan',
     solve: 'Résultat du calcul',
   };
-  const accessDiags = study.diagnostics_acces || [];
-  const activeAccess = (active()?.acces_adaptatifs || [])[0];
+  const variant = active();
+  // Les anciennes archives peuvent contenir les mesures d'une simple voie candidate.
+  const accessDiags = variant?.diagnostics_acces ??
+    (study.diagnostics_acces || []).filter((d) => d.statut !== 'raccorde');
+  const activeAccess = variant?.acces_adaptatifs?.[0];
   const hypAcces = study.hypotheses_acces;
   const accessBlock =
     accessDiags.length || activeAccess
@@ -1048,7 +1060,10 @@ function analysis() {
             (d) =>
               row(
                 'Seuil ' + d.seuil_id + ' (' + fmt(d.largeur_seuil_m, 2) + ' m)',
-                d.etude_specifique_requise ? 'Étude spécifique requise' : d.statut,
+                d.etude_specifique_requise
+                  ? 'Étude spécifique requise'
+                  : ({ raccorde: 'Raccordé', non_retenu: 'Raccordement non retenu' })[d.statut] ||
+                    d.statut.replaceAll('_', ' '),
               ) + (d.message ? '<p>' + html(d.message) + '</p>' : ''),
           )
           .join('') +
