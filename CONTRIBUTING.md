@@ -40,7 +40,7 @@ Lancez une première fois `Demarrer.bat` dans le dossier de l’application pour
 ```powershell
 cd "Projet 13 - Application"
 .\.venv\Scripts\python.exe -m ensurepip --upgrade
-.\.venv\Scripts\python.exe -m pip install pytest pypdf
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
 .\.venv\Scripts\python.exe -m pytest -q
 cd ..
 ```

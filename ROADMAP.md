@@ -1,6 +1,6 @@
 # Projet 13 · Feuille de route V3
 
-La [répartition dans le README](README.md#répartition-de-la-v3) indique qui travaille sur chaque branche. Les six tâches sont à réaliser. Les chemins ci-dessous partent du dossier `Projet 13 - Application`.
+La [répartition dans le README](README.md#répartition-de-la-v3) indique qui travaille sur chaque branche. Les tâches #1 et #2 sont implémentées sur `backend` et restent à intégrer dans `main`. Voir le [guide de vérification](Projet%2013%20-%20Application/BACKEND.md). Les chemins ci-dessous partent du dossier `Projet 13 - Application`.
 
 ## Par où commencer
 

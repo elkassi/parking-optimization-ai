@@ -1,0 +1,1119 @@
+{
+  "usage": "Tests de géométrie V3. Ces dessins synthétiques ne représentent aucun bâtiment réel.",
+  "version_ezdxf": "1.4.5",
+  "coordonnees": "en mètres, après conversion des unités du DXF",
+  "plans": [
+    {
+      "fichier": "S01_traversee.dxf",
+      "sha256": "488d134072fba9c1ad5e1541a7f022e1beea411b9c6a4b63b07c1f91edadf2b9",
+      "scenario": "Traversée horizontale, deux poteaux ronds, cage d’escalier et porte.",
+      "origine": "synthétique",
+      "version_dxf": "R2000",
+      "version_acad": "AC1015",
+      "unite_source": "m",
+      "emprise_m": [
+        0.0,
+        0.0,
+        26.0,
+        20.0
+      ],
+      "aire_m2": 520.0,
+      "capacite_manuelle": null,
+      "objets": [
+        {
+          "id": "S01-00",
+          "handle": "30",
+          "classe": "emprise",
+          "calque": "EMPRISE",
+          "forme": "polygone",
+          "points_m": [
+            [
+              0,
+              0
+            ],
+            [
+              26,
+              0
+            ],
+            [
+              26,
+              20
+            ],
+            [
+              0,
+              20
+            ]
+          ]
+        },
+        {
+          "id": "S01-01",
+          "handle": "32",
+          "classe": "acces_vehicule",
+          "calque": "ACCES_VEHICULE",
+          "forme": "segment",
+          "points_m": [
+            [
+              0,
+              7
+            ],
+            [
+              0,
+              13
+            ]
+          ]
+        },
+        {
+          "id": "S01-02",
+          "handle": "33",
+          "classe": "acces_vehicule",
+          "calque": "ACCES_VEHICULE",
+          "forme": "segment",
+          "points_m": [
+            [
+              26,
+              7
+            ],
+            [
+              26,
+              13
+            ]
+          ]
+        },
+        {
+          "id": "S01-03",
+          "handle": "35",
+          "classe": "acces_pieton",
+          "calque": "ACCES_PIETON",
+          "forme": "segment",
+          "points_m": [
+            [
+              12,
+              20
+            ],
+            [
+              14,
+              20
+            ]
+          ]
+        },
+        {
+          "id": "S01-04",
+          "handle": "37",
+          "classe": "poteau",
+          "calque": "POTEAU",
+          "forme": "cercle",
+          "centre_m": [
+            7,
+            4
+          ],
+          "rayon_m": 0.3
+        },
+        {
+          "id": "S01-05",
+          "handle": "38",
+          "classe": "poteau",
+          "calque": "POTEAU",
+          "forme": "cercle",
+          "centre_m": [
+            19,
+            4
+          ],
+          "rayon_m": 0.3
+        },
+        {
+          "id": "S01-06",
+          "handle": "3A",
+          "classe": "escalier",
+          "calque": "ESCALIER",
+          "forme": "polygone",
+          "points_m": [
+            [
+              0.5,
+              15
+            ],
+            [
+              4,
+              15
+            ],
+            [
+              4,
+              19.5
+            ],
+            [
+              0.5,
+              19.5
+            ]
+          ]
+        },
+        {
+          "id": "S01-07",
+          "handle": "3C",
+          "classe": "porte",
+          "calque": "PORTE",
+          "forme": "segment",
+          "points_m": [
+            [
+              4,
+              16.5
+            ],
+            [
+              4,
+              18
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "fichier": "S02_aile_L.dxf",
+      "sha256": "594cf8e2ea926f8fc9cfcc145c9d16ea3b3f2b140018a34a7484b0208cc8966c",
+      "scenario": "Aile en L, traversée verticale, gaine d’ascenseur et poteaux carrés.",
+      "origine": "synthétique",
+      "version_dxf": "R2004",
+      "version_acad": "AC1018",
+      "unite_source": "cm",
+      "emprise_m": [
+        0.0,
+        0.0,
+        25.0,
+        27.0
+      ],
+      "aire_m2": 579.0,
+      "capacite_manuelle": null,
+      "objets": [
+        {
+          "id": "S02-00",
+          "handle": "30",
+          "classe": "emprise",
+          "calque": "EMPRISE",
+          "forme": "polygone",
+          "points_m": [
+            [
+              0,
+              0
+            ],
+            [
+              25,
+              0
+            ],
+            [
+              25,
+              15
+            ],
+            [
+              17,
+              15
+            ],
+            [
+              17,
+              27
+            ],
+            [
+              0,
+              27
+            ]
+          ]
+        },
+        {
+          "id": "S02-01",
+          "handle": "32",
+          "classe": "acces_vehicule",
+          "calque": "ACCES_VEHICULE",
+          "forme": "segment",
+          "points_m": [
+            [
+              7.5,
+              0
+            ],
+            [
+              13.5,
+              0
+            ]
+          ]
+        },
+        {
+          "id": "S02-02",
+          "handle": "33",
+          "classe": "acces_vehicule",
+          "calque": "ACCES_VEHICULE",
+          "forme": "segment",
+          "points_m": [
+            [
+              7.5,
+              27
+            ],
+            [
+              13.5,
+              27
+            ]
+          ]
+        },
+        {
+          "id": "S02-03",
+          "handle": "35",
+          "classe": "acces_pieton",
+          "calque": "ACCES_PIETON",
+          "forme": "segment",
+          "points_m": [
+            [
+              0,
+              16
+            ],
+            [
+              0,
+              18
+            ]
+          ]
+        },
+        {
+          "id": "S02-04",
+          "handle": "37",
+          "classe": "ascenseur",
+          "calque": "ASCENSEUR",
+          "forme": "polygone",
+          "points_m": [
+            [
+              20,
+              9
+            ],
+            [
+              22.5,
+              9
+            ],
+            [
+              22.5,
+              12
+            ],
+            [
+              20,
+              12
+            ]
+          ]
+        },
+        {
+          "id": "S02-05",
+          "handle": "39",
+          "classe": "poteau",
+          "calque": "POTEAU",
+          "forme": "polygone",
+          "points_m": [
+            [
+              15,
+              6
+            ],
+            [
+              15.6,
+              6
+            ],
+            [
+              15.6,
+              6.6
+            ],
+            [
+              15,
+              6.6
+            ]
+          ]
+        },
+        {
+          "id": "S02-06",
+          "handle": "3A",
+          "classe": "poteau",
+          "calque": "POTEAU",
+          "forme": "polygone",
+          "points_m": [
+            [
+              5,
+              8
+            ],
+            [
+              5.6,
+              8
+            ],
+            [
+              5.6,
+              8.6
+            ],
+            [
+              5,
+              8.6
+            ]
+          ]
+        },
+        {
+          "id": "S02-07",
+          "handle": "3C",
+          "classe": "mur",
+          "calque": "MUR",
+          "forme": "polygone",
+          "points_m": [
+            [
+              0.5,
+              24
+            ],
+            [
+              4,
+              24
+            ],
+            [
+              4,
+              24.25
+            ],
+            [
+              0.5,
+              24.25
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "fichier": "S03_trapeze.dxf",
+      "sha256": "490b000af668f0a581f8e891c968516b58dde3838f386f5ce7ea1e7b744aaca9",
+      "scenario": "Trapèze, accès véhicule unique à l’ouest et réserve oblique à l’est.",
+      "origine": "synthétique",
+      "version_dxf": "R2007",
+      "version_acad": "AC1021",
+      "unite_source": "mm",
+      "emprise_m": [
+        0.0,
+        0.0,
+        27.0,
+        22.0
+      ],
+      "aire_m2": 528.0,
+      "capacite_manuelle": null,
+      "objets": [
+        {
+          "id": "S03-00",
+          "handle": "30",
+          "classe": "emprise",
+          "calque": "EMPRISE",
+          "forme": "polygone",
+          "points_m": [
+            [
+              0,
+              0
+            ],
+            [
+              27,
+              0
+            ],
+            [
+              21,
+              22
+            ],
+            [
+              0,
+              22
+            ]
+          ]
+        },
+        {
+          "id": "S03-01",
+          "handle": "32",
+          "classe": "acces_vehicule",
+          "calque": "ACCES_VEHICULE",
+          "forme": "segment",
+          "points_m": [
+            [
+              0,
+              8
+            ],
+            [
+              0,
+              14
+            ]
+          ]
+        },
+        {
+          "id": "S03-02",
+          "handle": "34",
+          "classe": "acces_pieton",
+          "calque": "ACCES_PIETON",
+          "forme": "segment",
+          "points_m": [
+            [
+              8,
+              0
+            ],
+            [
+              10,
+              0
+            ]
+          ]
+        },
+        {
+          "id": "S03-03",
+          "handle": "36",
+          "classe": "exclusion",
+          "calque": "EXCLUSION",
+          "forme": "polygone",
+          "points_m": [
+            [
+              18,
+              1
+            ],
+            [
+              25,
+              1
+            ],
+            [
+              23,
+              6
+            ],
+            [
+              19,
+              6
+            ]
+          ]
+        },
+        {
+          "id": "S03-04",
+          "handle": "38",
+          "classe": "mur",
+          "calque": "MUR",
+          "forme": "polygone",
+          "points_m": [
+            [
+              5,
+              16
+            ],
+            [
+              5.25,
+              16
+            ],
+            [
+              5.25,
+              21
+            ],
+            [
+              5,
+              21
+            ]
+          ]
+        },
+        {
+          "id": "S03-05",
+          "handle": "3A",
+          "classe": "poteau",
+          "calque": "POTEAU",
+          "forme": "cercle",
+          "centre_m": [
+            14,
+            17
+          ],
+          "rayon_m": 0.4
+        }
+      ]
+    },
+    {
+      "fichier": "S04_cour_U.dxf",
+      "sha256": "ab6f070845ad088ec976bc5bc4b62f71fd695d78a98ee06949766695315017e4",
+      "scenario": "Cour en U, deux accès piétons, rampe réservée au sud et locaux en fond d’aile.",
+      "origine": "synthétique",
+      "version_dxf": "R2010",
+      "version_acad": "AC1024",
+      "unite_source": "m",
+      "emprise_m": [
+        0.0,
+        0.0,
+        30.0,
+        24.0
+      ],
+      "aire_m2": 648.0,
+      "capacite_manuelle": null,
+      "objets": [
+        {
+          "id": "S04-00",
+          "handle": "30",
+          "classe": "emprise",
+          "calque": "EMPRISE",
+          "forme": "polygone",
+          "points_m": [
+            [
+              0,
+              0
+            ],
+            [
+              30,
+              0
+            ],
+            [
+              30,
+              24
+            ],
+            [
+              20,
+              24
+            ],
+            [
+              20,
+              16
+            ],
+            [
+              11,
+              16
+            ],
+            [
+              11,
+              24
+            ],
+            [
+              0,
+              24
+            ]
+          ]
+        },
+        {
+          "id": "S04-01",
+          "handle": "32",
+          "classe": "acces_vehicule",
+          "calque": "ACCES_VEHICULE",
+          "forme": "segment",
+          "points_m": [
+            [
+              0,
+              7
+            ],
+            [
+              0,
+              13
+            ]
+          ]
+        },
+        {
+          "id": "S04-02",
+          "handle": "33",
+          "classe": "acces_vehicule",
+          "calque": "ACCES_VEHICULE",
+          "forme": "segment",
+          "points_m": [
+            [
+              30,
+              7
+            ],
+            [
+              30,
+              13
+            ]
+          ]
+        },
+        {
+          "id": "S04-03",
+          "handle": "35",
+          "classe": "acces_pieton",
+          "calque": "ACCES_PIETON",
+          "forme": "segment",
+          "points_m": [
+            [
+              5,
+              24
+            ],
+            [
+              7,
+              24
+            ]
+          ]
+        },
+        {
+          "id": "S04-04",
+          "handle": "36",
+          "classe": "acces_pieton",
+          "calque": "ACCES_PIETON",
+          "forme": "segment",
+          "points_m": [
+            [
+              23,
+              24
+            ],
+            [
+              25,
+              24
+            ]
+          ]
+        },
+        {
+          "id": "S04-05",
+          "handle": "38",
+          "classe": "rampe",
+          "calque": "RAMPE",
+          "forme": "polygone",
+          "points_m": [
+            [
+              9,
+              0
+            ],
+            [
+              20,
+              0
+            ],
+            [
+              20,
+              4
+            ],
+            [
+              9,
+              4
+            ]
+          ]
+        },
+        {
+          "id": "S04-06",
+          "handle": "3A",
+          "classe": "escalier",
+          "calque": "ESCALIER",
+          "forme": "polygone",
+          "points_m": [
+            [
+              0.5,
+              19
+            ],
+            [
+              3,
+              19
+            ],
+            [
+              3,
+              23.5
+            ],
+            [
+              0.5,
+              23.5
+            ]
+          ]
+        },
+        {
+          "id": "S04-07",
+          "handle": "3C",
+          "classe": "ascenseur",
+          "calque": "ASCENSEUR",
+          "forme": "polygone",
+          "points_m": [
+            [
+              27,
+              20
+            ],
+            [
+              29.5,
+              20
+            ],
+            [
+              29.5,
+              23
+            ],
+            [
+              27,
+              23
+            ]
+          ]
+        },
+        {
+          "id": "S04-08",
+          "handle": "3E",
+          "classe": "poteau",
+          "calque": "POTEAU",
+          "forme": "cercle",
+          "centre_m": [
+            15,
+            5.5
+          ],
+          "rayon_m": 0.35
+        }
+      ]
+    },
+    {
+      "fichier": "S05_portails_decales.dxf",
+      "sha256": "a06eb98a288ef2c92df7fae063965286cb9155c50a14baf1f36df9403df49c3f",
+      "scenario": "Deux angles coupés et portails décalés, pour tester une voie avec changements de direction.",
+      "origine": "synthétique",
+      "version_dxf": "R2013",
+      "version_acad": "AC1027",
+      "unite_source": "cm",
+      "emprise_m": [
+        0.0,
+        0.0,
+        29.0,
+        23.0
+      ],
+      "aire_m2": 646.5,
+      "capacite_manuelle": null,
+      "objets": [
+        {
+          "id": "S05-00",
+          "handle": "30",
+          "classe": "emprise",
+          "calque": "EMPRISE",
+          "forme": "polygone",
+          "points_m": [
+            [
+              0,
+              0
+            ],
+            [
+              24,
+              0
+            ],
+            [
+              29,
+              5
+            ],
+            [
+              29,
+              23
+            ],
+            [
+              4,
+              23
+            ],
+            [
+              0,
+              19
+            ]
+          ]
+        },
+        {
+          "id": "S05-01",
+          "handle": "32",
+          "classe": "acces_vehicule",
+          "calque": "ACCES_VEHICULE",
+          "forme": "segment",
+          "points_m": [
+            [
+              0,
+              6.5
+            ],
+            [
+              0,
+              12.5
+            ]
+          ]
+        },
+        {
+          "id": "S05-02",
+          "handle": "33",
+          "classe": "acces_vehicule",
+          "calque": "ACCES_VEHICULE",
+          "forme": "segment",
+          "points_m": [
+            [
+              29,
+              10.5
+            ],
+            [
+              29,
+              16.5
+            ]
+          ]
+        },
+        {
+          "id": "S05-03",
+          "handle": "35",
+          "classe": "acces_pieton",
+          "calque": "ACCES_PIETON",
+          "forme": "segment",
+          "points_m": [
+            [
+              9,
+              23
+            ],
+            [
+              11,
+              23
+            ]
+          ]
+        },
+        {
+          "id": "S05-04",
+          "handle": "36",
+          "classe": "acces_pieton",
+          "calque": "ACCES_PIETON",
+          "forme": "segment",
+          "points_m": [
+            [
+              17,
+              0
+            ],
+            [
+              19,
+              0
+            ]
+          ]
+        },
+        {
+          "id": "S05-05",
+          "handle": "38",
+          "classe": "exclusion",
+          "calque": "EXCLUSION",
+          "forme": "polygone",
+          "points_m": [
+            [
+              0.5,
+              0.5
+            ],
+            [
+              4,
+              0.5
+            ],
+            [
+              4,
+              4.5
+            ],
+            [
+              0.5,
+              4.5
+            ]
+          ]
+        },
+        {
+          "id": "S05-06",
+          "handle": "3A",
+          "classe": "mur",
+          "calque": "MUR",
+          "forme": "polygone",
+          "points_m": [
+            [
+              24,
+              19
+            ],
+            [
+              24.25,
+              19
+            ],
+            [
+              24.25,
+              22.5
+            ],
+            [
+              24,
+              22.5
+            ]
+          ]
+        },
+        {
+          "id": "S05-07",
+          "handle": "3C",
+          "classe": "poteau",
+          "calque": "POTEAU",
+          "forme": "polygone",
+          "points_m": [
+            [
+              13.5,
+              4
+            ],
+            [
+              14.1,
+              4
+            ],
+            [
+              14.1,
+              4.6
+            ],
+            [
+              13.5,
+              4.6
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "fichier": "S06_t_decentre.dxf",
+      "sha256": "c62bd451ae79420227b7cfbc131023f353c31a5457c2c48918d9dad065089306",
+      "scenario": "Emprise en T à coordonnées négatives, accès unique au sud et cheminement piéton latéral.",
+      "origine": "synthétique",
+      "version_dxf": "R2018",
+      "version_acad": "AC1032",
+      "unite_source": "mm",
+      "emprise_m": [
+        -27.0,
+        -11.0,
+        2.0,
+        16.0
+      ],
+      "aire_m2": 603.0,
+      "capacite_manuelle": null,
+      "objets": [
+        {
+          "id": "S06-00",
+          "handle": "30",
+          "classe": "emprise",
+          "calque": "EMPRISE",
+          "forme": "polygone",
+          "points_m": [
+            [
+              -21,
+              -11
+            ],
+            [
+              -4,
+              -11
+            ],
+            [
+              -4,
+              4
+            ],
+            [
+              2,
+              4
+            ],
+            [
+              2,
+              16
+            ],
+            [
+              -27,
+              16
+            ],
+            [
+              -27,
+              4
+            ],
+            [
+              -21,
+              4
+            ]
+          ]
+        },
+        {
+          "id": "S06-01",
+          "handle": "32",
+          "classe": "acces_vehicule",
+          "calque": "ACCES_VEHICULE",
+          "forme": "segment",
+          "points_m": [
+            [
+              -15.5,
+              -11
+            ],
+            [
+              -9.5,
+              -11
+            ]
+          ]
+        },
+        {
+          "id": "S06-02",
+          "handle": "34",
+          "classe": "acces_pieton",
+          "calque": "ACCES_PIETON",
+          "forme": "segment",
+          "points_m": [
+            [
+              -27,
+              8
+            ],
+            [
+              -27,
+              10
+            ]
+          ]
+        },
+        {
+          "id": "S06-03",
+          "handle": "36",
+          "classe": "escalier",
+          "calque": "ESCALIER",
+          "forme": "polygone",
+          "points_m": [
+            [
+              -26.5,
+              12
+            ],
+            [
+              -23,
+              12
+            ],
+            [
+              -23,
+              15.5
+            ],
+            [
+              -26.5,
+              15.5
+            ]
+          ]
+        },
+        {
+          "id": "S06-04",
+          "handle": "38",
+          "classe": "porte",
+          "calque": "PORTE",
+          "forme": "segment",
+          "points_m": [
+            [
+              -25,
+              12
+            ],
+            [
+              -23.8,
+              12
+            ]
+          ]
+        },
+        {
+          "id": "S06-05",
+          "handle": "3A",
+          "classe": "exclusion",
+          "calque": "EXCLUSION",
+          "forme": "polygone",
+          "points_m": [
+            [
+              -3,
+              6
+            ],
+            [
+              1,
+              6
+            ],
+            [
+              1,
+              12
+            ],
+            [
+              -3,
+              12
+            ]
+          ]
+        },
+        {
+          "id": "S06-06",
+          "handle": "3C",
+          "classe": "poteau",
+          "calque": "POTEAU",
+          "forme": "cercle",
+          "centre_m": [
+            -17,
+            -5
+          ],
+          "rayon_m": 0.35
+        },
+        {
+          "id": "S06-07",
+          "handle": "3E",
+          "classe": "mur",
+          "calque": "MUR",
+          "forme": "polygone",
+          "points_m": [
+            [
+              -8,
+              0
+            ],
+            [
+              -4.5,
+              0
+            ],
+            [
+              -4.5,
+              0.25
+            ],
+            [
+              -8,
+              0.25
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

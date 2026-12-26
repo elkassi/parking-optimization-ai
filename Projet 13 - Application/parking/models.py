@@ -1,9 +1,10 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Literal
 
 from pydantic import BaseModel, Field
-from shapely.geometry import LineString
+from shapely.geometry import LineString, MultiLineString
 from shapely.geometry.base import BaseGeometry
+from shapely.ops import unary_union
 
 
 class Settings(BaseModel, frozen=True):
@@ -11,11 +12,15 @@ class Settings(BaseModel, frozen=True):
     layer_overrides: dict[str, str] = Field(default_factory=dict)
     angle: Literal["auto", 0, 45, 60, 90] = "auto"
     vision: bool = False
+    vision_model: bool = True
     width: float = Field(default=2.5, ge=1.8, le=4)
     depth: float = Field(default=5, ge=3.5, le=8)
     pmr_width: float = Field(default=3.3, ge=2.8, le=5)
     transfer_width: float = Field(default=0.8, ge=0.5, le=1.8)
     pedestrian_width: float = Field(default=1.5, ge=0.9, le=3)
+    multi_aisle: bool = True
+    adaptive_access: bool = False
+    circulation_retention: int = Field(default=95, ge=90, le=100)
     aisle_width: float = Field(default=6, ge=3, le=9)
     clearance: float = Field(default=0.2, ge=0, le=2)
     min_pmr: int = Field(default=2, ge=0, le=20)
@@ -34,7 +39,8 @@ class Feature:
     kind: str
     geometry: BaseGeometry
     inferred: bool = False
-
+    source: str = "non renseignée"
+    confidence: float | None = None
 
 @dataclass(frozen=True)
 class Plan:
@@ -44,18 +50,48 @@ class Plan:
     features: tuple[Feature, ...]
     unclassified_layers: dict[str, int]
     warnings: tuple[str, ...]
+    attribution: str = ""
+    vision_stats: dict = field(default_factory=dict)
 
     def of_kind(self, *kinds: str) -> tuple[Feature, ...]:
         return tuple(feature for feature in self.features if feature.kind in kinds)
 
 
 @dataclass(frozen=True)
+class AccessPath:
+    portal_id: str
+    threshold: LineString
+    path: LineString
+    connector_area: BaseGeometry
+    manoeuvre_area: BaseGeometry
+    portal_width: float
+    connector_width: float
+    aisle_width: float
+    mode: Literal["rectiligne", "virage"]
+    turn_radius: float | None = None
+
+
+@dataclass(frozen=True)
 class Road:
-    axis: LineString
+    axis: LineString | MultiLineString
     area: BaseGeometry
     inferred: bool = False
     margin: float = 0.0
     bends: int = 0
+    aisles: tuple[LineString, ...] = ()
+    connectors: tuple[LineString, ...] = ()
+    accesses: tuple[AccessPath, ...] = ()
+
+    @property
+    def aisle_count(self):
+        return len(self.aisles) or 1
+
+    @property
+    def axis_length(self) -> float:
+        """Longueur du réseau, sans compter deux fois un tronçon partagé."""
+        if not self.accesses:
+            return self.axis.length
+        return unary_union([self.axis, *(access.path for access in self.accesses)]).length
 
 
 @dataclass(frozen=True)
@@ -112,6 +148,41 @@ class Analysis:
     elapsed: float
     notes: tuple[str, ...] = ()
     trials: tuple[dict, ...] = ()
+    access_diagnostics: tuple[dict, ...] = ()
+
+    def __post_init__(self):
+        if self.access_diagnostics:
+            object.__setattr__(self, "access_diagnostics", self.diagnostics_for(self.layouts))
+
+    def diagnostics_for(self, layouts: tuple[Layout, ...]) -> tuple[dict, ...]:
+        """Ne donner une mesure commune que si toutes les variantes la partagent."""
+        result = []
+        for diagnostic in self.access_diagnostics:
+            if diagnostic["statut"] not in ("candidat", "raccorde", "selon_variante"):
+                result.append(diagnostic)
+                continue
+            portal = diagnostic["seuil_id"]
+            paths = [a for layout in layouts for a in layout.road.accesses if a.portal_id == portal]
+            dimensions = {(a.connector_width, a.mode, a.turn_radius) for a in paths}
+            d = dict(diagnostic)
+            for key in ("largeur_raccordement_m", "mode_raccordement", "rayon_braquage_m"):
+                d.pop(key, None)
+            if not paths:
+                d.update(statut="non_retenu", message="Aucun raccordement adaptatif retenu pour ce seuil.")
+            elif len(paths) != len(layouts) or len(dimensions) != 1:
+                d.update(statut="selon_variante", message="Le raccordement dépend de la variante sélectionnée.")
+            else:
+                access = paths[0]
+                d.update(
+                    statut="raccorde",
+                    largeur_raccordement_m=round(access.connector_width, 2),
+                    mode_raccordement=access.mode,
+                    rayon_braquage_m=round(access.turn_radius, 2) if access.turn_radius is not None else None,
+                    message=f"Seuil {portal} raccordé en mode {access.mode} avec une largeur utile "
+                            f"de {access.connector_width:.2f} m.",
+                )
+            result.append(d)
+        return tuple(result)
 
     def residual_areas(self, layout: Layout) -> dict[str, float]:
         """Screen each connected patch. Passing these tests does not prove that a stall fits."""
@@ -140,7 +211,8 @@ class Analysis:
             "standard": layout.count - layout.pmr,
             "pmr": layout.pmr,
             "m2_par_place": round(self.plan.boundary.area / layout.count, 2),
-            "voie_m": round(layout.road.axis.length, 2),
+            "nb_allees": layout.road.aisle_count,
+            "voie_m": round(layout.road.axis_length, 2),
             "marche_pmr_m": round(distance, 2) if distance is not None else None,
             "degagement_min_m": round(min(space.obstacle_distance for space in layout.spaces), 2),
             "angle_deg": next((s.angle for s in layout.spaces if not s.accessible), None),

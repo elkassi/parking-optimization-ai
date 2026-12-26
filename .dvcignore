@@ -1,0 +1,9 @@
+# Seul le jeu normalisé du garage synthétique est suivi par DVC.
+.venv/
+.runtime/
+.tools/
+__pycache__/
+.pytest_cache/
+*.sqlite*
+*.db
+*.zip

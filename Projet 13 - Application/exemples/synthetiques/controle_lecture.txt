@@ -1,0 +1,6 @@
+S01_traversee.dxf | AC1015 | m | 520.00 m² | 8 objets | OK
+S02_aile_L.dxf | AC1018 | cm | 579.00 m² | 8 objets | OK
+S03_trapeze.dxf | AC1021 | mm | 528.00 m² | 6 objets | OK
+S04_cour_U.dxf | AC1024 | m | 648.00 m² | 9 objets | OK
+S05_portails_decales.dxf | AC1027 | cm | 646.50 m² | 8 objets | OK
+S06_t_decentre.dxf | AC1032 | mm | 603.00 m² | 8 objets | OK
