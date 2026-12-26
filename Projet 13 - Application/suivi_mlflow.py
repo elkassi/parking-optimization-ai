@@ -12,6 +12,10 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parent
 RESULTATS = ROOT / "resultats"
+MODELES = ROOT / "models"
+MODELE_EXPERIMENT = "p13-modele-formes"
+MODELE_JOBLIB = "shape_classifier.joblib"
+MODELE_JSON = "shape_classifier.json"
 OPENCV_COLUMNS = {
     "plan",
     "plan_sha256",
@@ -109,6 +113,134 @@ def _bool(value: object) -> bool:
 
 def _safe_name(value: object) -> str:
     return "".join(ch if ch.isalnum() or ch in "_-" else "_" for ch in str(value))
+
+
+def _model_value(value: object) -> str:
+    if value is None or str(value).strip() == "":
+        return "inconnu"
+    return str(value)
+
+
+def _model_params(data: dict) -> dict[str, str]:
+    params = data.get("parametres")
+    if not isinstance(params, dict):
+        return {}
+    result: dict[str, str] = {}
+    for key, value in params.items():
+        if value is None:
+            continue
+        if isinstance(value, (dict, list)):
+            value = json.dumps(value, ensure_ascii=False, sort_keys=True)
+        result[str(key)] = str(value)
+    return result
+
+
+def _model_metrics(data: dict) -> dict[str, float]:
+    result: dict[str, float] = {}
+    metriques = data.get("metriques")
+    if not isinstance(metriques, dict):
+        metriques = {}
+    global_metrics = metriques.get("global", {})
+    if isinstance(global_metrics, dict):
+        for key in ("precision", "rappel", "f1"):
+            value = _number(global_metrics.get(key))
+            if value is not None:
+                result[key] = value
+
+    per_class = metriques.get("par_classe", {})
+    if isinstance(per_class, dict):
+        for classe, metrics in per_class.items():
+            if not isinstance(metrics, dict):
+                continue
+            prefix = _safe_name(classe)
+            for key in ("precision", "rappel", "f1"):
+                value = _number(metrics.get(key))
+                if value is not None:
+                    result[f"{key}_{prefix}"] = value
+    return result
+
+
+def _model_tags(data: dict) -> dict[str, str]:
+    donnees = data.get("donnees")
+    if not isinstance(donnees, dict):
+        donnees = {}
+    return {
+        "version": _model_value(data.get("version")),
+        "algorithme": _model_value(data.get("algorithme")),
+        "date": _model_value(data.get("date")),
+        "donnees_sha256": _model_value(donnees.get("sha256")),
+        "sha256_modele": _model_value(data.get("sha256_modele")),
+        "code_version": code_version(),
+    }
+
+
+def _existing_model_run(client, experiment_id: str, version: str):
+    if version == "inconnu":
+        return None
+    escaped = version.replace("\\", "\\\\").replace("'", "\\'")
+    runs = client.search_runs(
+        [experiment_id],
+        filter_string=f"tags.version = '{escaped}'",
+        max_results=1,
+    )
+    return runs[0] if runs else None
+
+
+def suivi_modele(mlflow, modele_dir: Path = MODELES) -> int:
+    """Enregistre une version du modèle sans créer de doublon."""
+    modele_dir = Path(modele_dir)
+    joblib_path = modele_dir / MODELE_JOBLIB
+    json_path = modele_dir / MODELE_JSON
+    if not joblib_path.is_file() or not json_path.is_file():
+        print("[IGNORE] Modèle absent : suivi ignoré")
+        return 0
+
+    try:
+        data = json.loads(json_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        print(f"[ERREUR] JSON du modèle illisible : {error}")
+        return -1
+    if not isinstance(data, dict):
+        print("[ERREUR] JSON du modèle invalide : objet attendu.")
+        return -1
+
+    model_hash = sha256(joblib_path)
+    expected_hash = data.get("sha256_modele")
+    if expected_hash is not None and str(expected_hash).strip():
+        if model_hash != str(expected_hash).strip():
+            print(
+                "[ERREUR] Empreinte du modèle différente : "
+                f"attendu {expected_hash}, calculé {model_hash}"
+            )
+            return -1
+
+    from mlflow.tracking import MlflowClient
+
+    client = MlflowClient(tracking_uri=mlflow.get_tracking_uri())
+    experiment = client.get_experiment_by_name(MODELE_EXPERIMENT)
+    experiment_id = (
+        experiment.experiment_id
+        if experiment
+        else client.create_experiment(MODELE_EXPERIMENT)
+    )
+    tags = _model_tags(data)
+    if _existing_model_run(client, experiment_id, tags["version"]) is not None:
+        print(f"[IGNORE] Version déjà enregistrée : {tags['version']}")
+        return 0
+
+    mlflow.set_experiment(MODELE_EXPERIMENT)
+    with mlflow.start_run(run_name=f"modele-formes-{tags['version']}"):
+        for key, value in tags.items():
+            mlflow.set_tag(key, value)
+        params = _model_params(data)
+        if params:
+            mlflow.log_params(params)
+        metrics = _model_metrics(data)
+        if metrics:
+            mlflow.log_metrics(metrics)
+        mlflow.log_artifact(str(joblib_path))
+        mlflow.log_artifact(str(json_path))
+    return 1
 
 
 def _verify_plan(plan_name: object, plan_hash: object) -> None:
@@ -513,6 +645,13 @@ def main(argv: list[str] | None = None) -> int:
         default=os.getenv("MLFLOW_TRACKING_URI", "sqlite:///mlflow.db"),
     )
     parser.add_argument("--resultats-dir", type=Path, default=RESULTATS)
+    parser.add_argument(
+        "--modele",
+        nargs="?",
+        const=MODELES,
+        type=Path,
+        help="suivre shape_classifier.joblib et shape_classifier.json",
+    )
     args = parser.parse_args(argv)
 
     try:
@@ -523,8 +662,13 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         mlflow.set_tracking_uri(args.tracking_uri)
-        count = suivi_opencv(mlflow, args.resultats_dir)
-        count += suivi_ortools(mlflow, args.resultats_dir)
+        if args.modele is not None:
+            count = suivi_modele(mlflow, args.modele)
+            if count == -1:
+                return 1
+        else:
+            count = suivi_opencv(mlflow, args.resultats_dir)
+            count += suivi_ortools(mlflow, args.resultats_dir)
         if count == 0:
             print("[IGNORE] Aucun résultat disponible.")
             return 2

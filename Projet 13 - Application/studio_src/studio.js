@@ -4,6 +4,7 @@ import { renderBenchmarks } from './benchmarks.js';
 import { catalogView } from './catalog.js';
 import { renderVisionDetails } from './vision-details.js';
 import { Viewer, preview } from './map.js';
+import { fillStudyTracking, fillSummary } from './tracking-details.js';
 import {
   createIcons,
   Pentagon,
@@ -1155,6 +1156,7 @@ function analysis() {
     row('Analyse SQLite', tracked.analyse_id || 'Non enregistrée') +
     row('Génération', tracked.generation_id) +
     row('Suivi MLflow', tracked.run_id || tracked.suivi_mlflow || '—') +
+    '<div id="tracking-details"></div>' +
     '<button class="outline" data-action="history" data-value="data">Données et versions ' +
     ic('arrow-right') +
     '</button></section></div>' +
@@ -1183,6 +1185,7 @@ function analysis() {
     stats: study.plan?.vision_stats || null,
   });
   drawAnalysis(true);
+  fillStudyTracking($('#tracking-details'), api, tracked.analyse_id);
 }
 function drawAnalysis(show) {
   const features =
@@ -1203,7 +1206,13 @@ async function history(tab) {
   const body = dialog.querySelector('.modalBody');
   const page = await request(api + 'catalog?' + params);
   if (!dialog.open || !body.isConnected) return;
-  modal('Historique et données', catalogView(page, { html, fmt, row, ic, runId: tracked?.run_id }), true);
+  const trackingSlot = section === 'versions' ? '<div id="tracking-summary"></div>' : '';
+  modal(
+    'Historique et données',
+    catalogView(page, { html, fmt, row, ic, runId: tracked?.run_id }) + trackingSlot,
+    true,
+  );
+  if (section === 'versions') fillSummary($('#tracking-summary'), api);
 }
 function exportsModal() {
   if (kind === 'history') {

@@ -1635,3 +1635,22 @@ dialog.large {
 .src-regle { background: #fef3c7; color: #92400e; }
 .src-modele { background: #ccfbf1; color: #115e59; }
 .src-unknown { background: #f1f5f9; color: #64748b; }
+
+/* Suivi MLflow (tracking-details.js) */
+.tracking-note {
+  font-size: 12px;
+  color: var(--muted, #667);
+}
+.tracking-note.warn {
+  color: #a3261b;
+}
+tr.tracking-diff td {
+  color: #a3261b;
+  font-weight: 600;
+}
+a.tracking-link {
+  display: inline-flex;
+  align-items: center;
+  margin: 8px 8px 0 0;
+  text-decoration: none;
+}

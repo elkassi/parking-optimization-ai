@@ -1,5 +1,6 @@
 from contextlib import contextmanager
 import csv
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -9,7 +10,7 @@ import sys
 import pytest
 
 from parking.suivi_application import lire_metriques, suivre_etude
-from suivi_mlflow import suivi_opencv, suivi_ortools
+from suivi_mlflow import main, suivi_modele, suivi_opencv, suivi_ortools
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -92,6 +93,17 @@ def write_csv(path, columns, rows):
         writer = csv.DictWriter(handle, fieldnames=columns)
         writer.writeheader()
         writer.writerows(rows)
+
+
+def write_model(directory, metadata):
+    joblib = directory / "shape_classifier.joblib"
+    joblib.write_bytes(b"fake sklearn model")
+    metadata["sha256_modele"] = hashlib.sha256(joblib.read_bytes()).hexdigest()
+    (directory / "shape_classifier.json").write_text(
+        json.dumps(metadata, ensure_ascii=False),
+        encoding="utf-8",
+    )
+    return metadata
 
 
 def test_opencv_new_modes_and_missing_time(tmp_path):
@@ -351,3 +363,167 @@ def test_cli_writes_temporary_sqlite(tmp_path):
     )
     assert runs
     assert any(run.data.metrics.get("total_precision") == 1 for run in runs)
+
+
+def test_model_cli_writes_temporary_sqlite_and_artifacts(tmp_path):
+    pytest.importorskip("mlflow")
+    model_dir = tmp_path / "modele"
+    model_dir.mkdir()
+    metadata = write_model(
+        model_dir,
+        {
+            "version": "1.0.0",
+            "date": "2026-12-27T10:00:00",
+            "algorithme": "RandomForestClassifier",
+            "parametres": {"n_estimators": 100, "random_state": 42},
+            "classes": ["mur", "poteau", "porte", "escalier", "autre"],
+            "donnees": {
+                "sha256": "donnees-abc",
+                "nb_entrainement": 120,
+                "nb_test": 30,
+                "graine": 42,
+            },
+            "metriques": {
+                "global": {"precision": 0.8, "rappel": 0.7, "f1": 0.75},
+                "par_classe": {
+                    "mur": {"precision": 0.9, "rappel": 0.8, "f1": 0.85}
+                },
+            },
+        },
+    )
+    uri = f"sqlite:///{tmp_path / 'mlflow.db'}"
+    result = subprocess.run(
+        [
+            sys.executable,
+            str(ROOT / "suivi_mlflow.py"),
+            "--modele",
+            str(model_dir),
+            "--tracking-uri",
+            uri,
+        ],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "[OK]" in result.stdout
+
+    from mlflow.tracking import MlflowClient
+
+    client = MlflowClient(tracking_uri=uri)
+    experiment = client.get_experiment_by_name("p13-modele-formes")
+    runs = client.search_runs([experiment.experiment_id])
+    assert len(runs) == 1
+    run = runs[0]
+    assert run.data.params["n_estimators"] == "100"
+    assert run.data.params["random_state"] == "42"
+    assert run.data.metrics["f1"] == 0.75
+    assert run.data.metrics["f1_mur"] == 0.85
+    assert run.data.tags["version"] == metadata["version"]
+    assert run.data.tags["algorithme"] == metadata["algorithme"]
+    assert run.data.tags["date"] == metadata["date"]
+    assert run.data.tags["donnees_sha256"] == metadata["donnees"]["sha256"]
+    assert run.data.tags["sha256_modele"] == metadata["sha256_modele"]
+    assert run.data.tags["code_version"] != "inconnu"
+    assert {item.path for item in client.list_artifacts(run.info.run_id)} == {
+        "shape_classifier.joblib",
+        "shape_classifier.json",
+    }
+
+
+def test_model_json_absent_is_ignored(tmp_path):
+    pytest.importorskip("mlflow")
+    model_dir = tmp_path / "modele"
+    model_dir.mkdir()
+    (model_dir / "shape_classifier.joblib").write_bytes(b"fake sklearn model")
+
+    assert suivi_modele(__import__("mlflow"), model_dir) == 0
+
+
+def test_model_missing_field_stays_unknown(tmp_path):
+    pytest.importorskip("mlflow")
+    model_dir = tmp_path / "modele"
+    model_dir.mkdir()
+    metadata = write_model(
+        model_dir,
+        {
+            "version": "1.0.0",
+            "algorithme": "RandomForestClassifier",
+            "parametres": {"n_estimators": 100},
+            "donnees": {"sha256": "donnees-abc"},
+            "metriques": {
+                "global": {"precision": 0.8},
+                "par_classe": {"mur": {"precision": 0.9}},
+            },
+        },
+    )
+    uri = f"sqlite:///{tmp_path / 'mlflow.db'}"
+    import mlflow
+
+    mlflow.set_tracking_uri(uri)
+    assert suivi_modele(mlflow, model_dir) == 1
+    client = mlflow.tracking.MlflowClient(tracking_uri=uri)
+    run = client.search_runs(
+        [client.get_experiment_by_name("p13-modele-formes").experiment_id]
+    )[0]
+    assert run.data.tags["date"] == "inconnu"
+    assert "random_state" not in run.data.params
+    assert "rappel" not in run.data.metrics
+    assert "rappel_mur" not in run.data.metrics
+    assert run.data.tags["sha256_modele"] == metadata["sha256_modele"]
+
+
+def test_model_hash_mismatch_is_not_registered(tmp_path, capsys):
+    pytest.importorskip("mlflow")
+    model_dir = tmp_path / "modele"
+    model_dir.mkdir()
+    metadata = write_model(model_dir, {"version": "1.0.0"})
+    metadata["sha256_modele"] = "mauvaise-empreinte"
+    (model_dir / "shape_classifier.json").write_text(
+        json.dumps(metadata),
+        encoding="utf-8",
+    )
+
+    import mlflow
+
+    mlflow.set_tracking_uri(f"sqlite:///{tmp_path / 'mlflow.db'}")
+    assert suivi_modele(mlflow, model_dir) == -1
+    assert "Empreinte du modèle différente" in capsys.readouterr().out
+    client = mlflow.tracking.MlflowClient(tracking_uri=mlflow.get_tracking_uri())
+    assert client.get_experiment_by_name("p13-modele-formes") is None
+
+
+def test_model_same_version_is_not_registered_twice(tmp_path):
+    pytest.importorskip("mlflow")
+    model_dir = tmp_path / "modele"
+    model_dir.mkdir()
+    write_model(model_dir, {"version": "1.0.0"})
+    uri = f"sqlite:///{tmp_path / 'mlflow.db'}"
+    import mlflow
+
+    mlflow.set_tracking_uri(uri)
+    assert suivi_modele(mlflow, model_dir) == 1
+    assert suivi_modele(mlflow, model_dir) == 0
+    client = mlflow.tracking.MlflowClient(tracking_uri=uri)
+    experiment = client.get_experiment_by_name("p13-modele-formes")
+    assert len(client.search_runs([experiment.experiment_id])) == 1
+
+
+def test_model_main_without_mlflow_is_non_blocking(tmp_path, monkeypatch, capsys):
+    real_import = __import__
+
+    def unavailable(name, *args, **kwargs):
+        if name == "mlflow":
+            raise ImportError("mlflow indisponible")
+        return real_import(name, *args, **kwargs)
+
+    monkeypatch.setattr("builtins.__import__", unavailable)
+    assert main(
+        [
+            "--modele",
+            str(tmp_path),
+            "--tracking-uri",
+            f"sqlite:///{tmp_path / 'mlflow.db'}",
+        ]
+    ) == 2
+    assert "MLflow non installé" in capsys.readouterr().out

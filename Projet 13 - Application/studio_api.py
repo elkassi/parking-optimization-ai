@@ -15,7 +15,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ValidationError
 from shapely.geometry import mapping
 
-from parking import catalog, history
+from parking import catalog, history, tracking_details
 from parking.api_access import include_api
 from parking.assistant import parse_request
 from parking.cad import MAX_FILE_BYTES, inspect_layers, load_plan, physical_obstacles
@@ -334,6 +334,23 @@ def archived_benchmarks(analyse_id: str, response: Response):
         raise HTTPException(404, "Analyse introuvable.")
     response.headers["Cache-Control"] = "no-store"
     return archived_study_benchmarks(saved)
+
+
+@studio_router.get("/tracking/{analyse_id}")
+def tracking_study(analyse_id: str):
+    """Suivi d'une étude enregistrée, sans créer de run ni utiliser le dernier run global."""
+    if not analyse_id.isalnum() or len(analyse_id) > 64:
+        raise HTTPException(404, "Étude inconnue.")
+    detail = tracking_details.details_etude(analyse_id)
+    if detail is None:
+        raise HTTPException(404, "Étude inconnue.")
+    return detail
+
+
+@studio_router.get("/tracking")
+def tracking_summary():
+    """Résumé des expériences p13-etudes et p13-modele-formes."""
+    return tracking_details.resume_suivi()
 
 
 studio_router.include_router(catalog_router)
