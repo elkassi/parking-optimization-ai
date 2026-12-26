@@ -132,3 +132,67 @@ enregistrée.
 
 Cette procédure restaure le binaire du modèle. Elle ne modifie pas
 l’historique MLflow.
+
+## Suivi MLflow dans Parkform
+
+Parkform (`Ouvrir Parkform.bat`, http://127.0.0.1:8517/) affiche le suivi à deux endroits :
+
+- **Analyse → Traçabilité** : pour l’étude ouverte, l’état de lecture du run, l’expérience
+  `p13-etudes`, l’état du run et un tableau des places et PMR par profil A à D. Les colonnes
+  SQLite viennent de l’historique local, les colonnes MLflow des métriques réelles
+  `profil_A_total`, `profil_A_pmr`, etc. Un profil absent reste vide.
+- **Historique et données → Données et versions** : le suivi des études (`p13-etudes`) et,
+  séparément, le suivi du modèle (`p13-modele-formes`) avec la version, l’algorithme, les
+  paramètres, l’empreinte des données, les métriques globales et par classe et la présence
+  des artefacts `.joblib` et `.json`.
+
+La lecture passe par deux routes en lecture seule :
+
+| Route | Rôle |
+|---|---|
+| `GET /studio-api/tracking/{analyse_id}` | Suivi d’une étude enregistrée |
+| `GET /studio-api/tracking` | Résumé des deux expériences |
+
+Règles appliquées par le lecteur `parking/tracking_details.py` :
+
+- L’étude est retrouvée dans SQLite, puis son `run_id`. Le dernier run global n’est jamais utilisé
+  à la place d’un run manquant.
+- Les identifiants `generation_id`, `plan_sha256` et `analyse_id` du run sont comparés à SQLite.
+  En cas d’écart, un avertissement s’affiche et les métriques sont masquées.
+- Une fiche `models/shape_classifier.json` ne prouve pas qu’un run existe : la version n’est
+  déclarée « enregistrée » que si un run de même version et de même empreinte est trouvé.
+- Les scores du modèle sont mesurés sur des formes synthétiques. Ils ne sont ni la confiance
+  d’un objet détecté, ni une performance sur des plans réels.
+- Aucune URI de suivi, aucun chemin local et aucun secret ne sont renvoyés au navigateur.
+
+### Quand un run est-il créé ?
+
+| Interface | Moment |
+|---|---|
+| Parkform | Uniquement à « Enregistrer ». Générer, prévisualiser ou afficher ne crée aucun run. Un deuxième enregistrement du même calcul renvoie la même étude et le même run. |
+| Streamlit | Un run est créé à chaque nouveau calcul accepté (`generation_id`), puis complété avec `analyse_id` à l’enregistrement. |
+
+### Variables d’environnement
+
+| Variable | Effet |
+|---|---|
+| `MLFLOW_TRACKING_URI` | Stockage MLflow (par défaut `sqlite:///mlflow.db`) |
+| `PARKING_DB_PATH` | Base SQLite des études |
+| `P13_MLFLOW_DISABLED=1` | Désactive le suivi. L’enregistrement, l’interface et les exports continuent. |
+| `P13_MLFLOW_UI` | Adresse HTTP(S) de l’interface MLflow. Le bouton « Ouvrir MLflow » n’apparaît que si elle est valide. |
+
+### Essai dans un stockage temporaire (PowerShell)
+
+```powershell
+$essai = Join-Path $env:TEMP ([guid]::NewGuid().ToString())
+New-Item -ItemType Directory -Path $essai | Out-Null
+$env:MLFLOW_TRACKING_URI = "sqlite:///$($essai -replace '\\','/')/mlflow.db"
+$env:PARKING_DB_PATH = "$essai\parking.sqlite3"
+$env:P13_MLFLOW_UI = "http://127.0.0.1:5000"
+python -m pip install -r requirements-mlflow.txt
+python -m uvicorn studio_api:app --host 127.0.0.1 --port 8527
+```
+
+Ouvrir http://127.0.0.1:8527/, choisir « Garage annoté », générer, enregistrer, puis ouvrir
+Analyse. Dans une autre fenêtre, avec les mêmes variables :
+`mlflow ui --backend-store-uri $env:MLFLOW_TRACKING_URI`.

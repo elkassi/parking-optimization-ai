@@ -113,3 +113,11 @@ ajoute ensuite les identifiants au même run sans réécrire ses métriques.
 Pour le vérifier, comparer le `run_id` de l’historique avec celui de
 `p13-etudes`. Le suivi a lieu hors de la transaction SQLite et une panne
 MLflow ne supprime pas l’étude.
+
+## Suivi visible dans Parkform
+
+Le détail d’une étude s’affiche dans **Analyse → Traçabilité** et le résumé des expériences
+`p13-etudes` et `p13-modele-formes` dans **Données et versions**. Routes en lecture seule :
+`GET /studio-api/tracking/{analyse_id}` et `GET /studio-api/tracking`. Le bouton
+« Ouvrir MLflow » n’apparaît que si `P13_MLFLOW_UI` contient une adresse HTTP(S) valide.
+Voir `docs/guide_technique.md`, section « Suivi MLflow dans Parkform ».

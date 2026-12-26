@@ -1,5 +1,6 @@
 import './style.css';
 import { Viewer, preview } from './map.js';
+import { fillStudyTracking, fillSummary } from './tracking-details.js';
 import {
   createIcons,
   Pentagon,
@@ -1134,10 +1135,12 @@ function analysis() {
     row('Analyse SQLite', tracked.analyse_id || 'Non enregistrée') +
     row('Génération', tracked.generation_id) +
     row('Suivi MLflow', tracked.run_id || tracked.suivi_mlflow || '—') +
+    '<div id="tracking-details"></div>' +
     '<button class="outline" data-action="history" data-value="data">Données et versions ' +
     ic('arrow-right') +
     '</button></section></div>';
   drawAnalysis(true);
+  fillStudyTracking($('#tracking-details'), api, tracked.analyse_id);
 }
 function drawAnalysis(show) {
   const features =
@@ -1202,8 +1205,9 @@ async function history(tab) {
     '<h3>Suivi des calculs · MLflow</h3>' +
     row('Module', ml.status) +
     row('Expérience', ml.experiment) +
-    row('Dernier run de cette étude', tracked.run_id || '—') +
-    '<p>Les calculs sont suivis lors de l’enregistrement si MLflow est disponible. Le détail d’une étude se trouve dans Analyse.</p>';
+    row('Run de l’étude ouverte', tracked.run_id || '—') +
+    '<p>Les calculs sont suivis lors de l’enregistrement si MLflow est disponible. Le détail d’une étude se trouve dans Analyse.</p>' +
+    '<div id="tracking-summary"></div>';
   modal(
     'Historique et données',
     '<div class="tabs"><button class="' +
@@ -1216,6 +1220,7 @@ async function history(tab) {
         : rows ||
           '<p>Aucune étude enregistrée. Utilisez « Enregistrer » sur une implantation pour la retrouver ici.</p>'),
   );
+  if (tab === 'data') fillSummary($('#tracking-summary'), api);
 }
 function exportsModal() {
   if (kind === 'history') {
