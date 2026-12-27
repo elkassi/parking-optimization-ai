@@ -1,7 +1,24 @@
 % !TeX root = ../main.tex
 \section{Intégration de la reconnaissance}
-La lecture du dessin et la reconnaissance des formes sont séparées dans les modules \texttt{parking/cad.py} et \texttt{parking/vision.py}. Le premier rassemble les entités et normalise les coordonnées. Le second traite les formes candidates lorsque l'option de détection est active. Le résultat est rattaché au plan avant de lancer l'optimisation.
+La lecture du dessin et la reconnaissance des formes sont séparées dans les modules \texttt{parking/cad.py} et \texttt{parking/vision.py}. Le premier rassemble les entités et normalise les coordonnées en mètres (y compris lorsque le fichier source est exprimé en centimètres, comme vérifié dans \texttt{tests/test\_vision.py}). Le second traite les formes candidates lorsque l'option de détection est active. Le résultat est rattaché au plan avant de lancer l'optimisation.
 
-Le dessin \texttt{Demo-3-sources.dxf} permet d'examiner plusieurs origines d'identification dans la même vue. Dans l'onglet \emph{Analyse}, le lecteur peut rapprocher une ligne de la liste des objets et sa position sur le dessin. Cette localisation aide à vérifier si un symbole présenté comme un obstacle occupe effectivement la zone concernée.
+\subsection*{Origines d'identification et exemple vérifié}
+Sur un même dessin, chaque objet conservé porte la trace de son origine afin de distinguer ce qui provient du fichier DAO, des heuristiques OpenCV ou du classifieur. La figure~\ref{sara-fig-demo-3-sources} présente le tableau \emph{Origine des objets} et la mise en évidence des détections OpenCV sur \texttt{Demo-3-sources.dxf} (onglet \emph{Analyse}, mode \emph{Règles + modèle}, affichage des trois détections OpenCV en orange activé).
 
-L'état du modèle mérite une attention particulière. Un fichier de modèle peut être présent sans qu'aucune forme ne lui soit transmise. La lecture des statistiques distingue donc la disponibilité du classifieur, le nombre d'appels et les prédictions retenues. Le compteur de prédictions peut rester à zéro si toutes les formes ont déjà été reconnues ou si les réponses obtenues ont été rejetées.
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{figures/sara/demo-3-sources-origine.png}
+\caption{Origine des objets sur \texttt{Demo-3-sources.dxf} dans Parkform (détection OpenCV~: \emph{Règles + modèle}). Le lecteur peut vérifier la coexistence des trois origines, le compteur du modèle (\emph{2 appel(s), 2 prédiction(s) retenue(s)}) et les scores de confiance réservés au classifieur.}
+\label{sara-fig-demo-3-sources}
+\end{figure}
+
+Sur cette exécution, huit objets sont listés (5 issus des calques, 1 d'une règle OpenCV et 2 du modèle), confirmant l'ordre de priorité décrit au chapitre~2~:
+\begin{itemize}
+  \item \textbf{Calque explicite}~: l'emprise (\texttt{2F}), les accès (\texttt{30}, \texttt{31}, \texttt{32}) et le poteau~\texttt{33} (\texttt{POTEAU}) sont lus directement depuis leurs calques sans score de confiance.
+  \item \textbf{Règle OpenCV}~: le poteau~\texttt{34} (\texttt{SYMBOLES}) est reconnu par les heuristiques géométriques sans solliciter le classifieur.
+  \item \textbf{Classifieur \emph{Random Forest}}~: les deux formes restantes sur \texttt{SYMBOLES} sont soumises au modèle (\emph{2 appel(s), 2 prédiction(s) retenue(s)})~: le poteau~\texttt{35} est classé avec une confiance de $99~\%$ et le mur~\texttt{36} avec une confiance de $82~\%$, tous deux au-dessus du seuil de rétention de $0{,}80$.
+  \item \textbf{Autres cas de test}~: sur \texttt{plan\_vision.dxf} avec \texttt{Settings(vision=True)}, les calques \texttt{S\_01} à \texttt{S\_04} sont résolus en 7~murs, 3~poteaux, 1~porte et 1~escalier (\texttt{inferred=True}). Dans \texttt{test\_\allowbreak explicit\_\allowbreak layer\_\allowbreak choices\_\allowbreak take\_\allowbreak priority}, les surcharges manuelles (\texttt{exclusion}/\texttt{ignore}) priment sur OpenCV. Enfin, dans \texttt{test\_\allowbreak ambiguous\_\allowbreak symbols\_\allowbreak stay\_\allowbreak unclassified\_\allowbreak and\_\allowbreak coordinates\_\allowbreak scale\_\allowbreak to\_\allowbreak metres}, un rectangle sans marches (\texttt{L\_1}), un arc sans vantail (\texttt{L\_2}) et un cercle hors emprise (\texttt{L\_3}) demeurent non classés.
+\end{itemize}
+
+\subsection*{État du modèle et limites des traces}
+L'état du modèle mérite une attention particulière. Un fichier de modèle peut être présent sans qu'aucune forme ne lui soit transmise. La lecture des statistiques distingue donc la disponibilité du classifieur, le nombre d'appels et les prédictions retenues. Le compteur de prédictions peut rester à zéro si toutes les formes ont déjà été reconnues par les calques ou par les règles, ou si les réponses obtenues ont été rejetées (confiance inférieure à $0{,}80$ ou classe \emph{autre}).
