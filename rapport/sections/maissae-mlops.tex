@@ -23,24 +23,28 @@ MLflow & Comment comparer des essais~? & Paramètres, métriques et étiquettes 
 \end{table}
 
 \subsection*{Rapprochement des mesures}
-Quatre identifiants relient ces outils. Le tableau~\ref{tab:maissae-identifiants} les présente sur un enregistrement du garage annoté. Seule l'empreinte du dessin est reproduite, tronquée. Il s'agit d'une valeur publique, déjà citée dans le répertoire de recette. Les trois autres identifiants sont tirés au hasard à chaque calcul et ne sont pas reproduits.
+Quatre identifiants relient ces outils. Le tableau~\ref{tab:maissae-identifiants} suit une même étude du garage annoté, enregistrée dans une base temporaire à la révision \texttt{\revision}. Les valeurs sont abrégées à leurs huit premiers caractères. L'empreinte du dessin est identique pour toutes les études de ce fichier, alors que les trois autres identifiants sont tirés au hasard et changent à chaque essai. La figure~\ref{fig:maissae-trace} reprend ces mêmes valeurs dans l'écran \emph{Traçabilité} de Parkform.
 
 \begin{table}[!htbp]
 \centering
-\small
-\caption{Identifiants d'une étude du garage annoté}
+\footnotesize
+\caption{Identifiants d'une étude du garage annoté (valeurs abrégées)}
 \label{tab:maissae-identifiants}
-\begin{tabularx}{\linewidth}{@{}llX@{}}
+\begin{tabularx}{\linewidth}{@{}l l >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
 \toprule
-\textbf{Identifiant} & \textbf{Valeur} & \textbf{Création et conservation}\\
+\textbf{Identifiant} & \textbf{Exemple} & \textbf{Création} & \textbf{Lecture dans Parkform}\\
 \midrule
-\texttt{plan\_sha256} & \texttt{dd8a320a\ldots} & SHA-256 des octets du fichier, identique pour toutes les études de ce dessin\\
-\texttt{generation\_id} & 32 car. hexa. & Créé à chaque calcul accepté, conservé lors des rafraîchissements\\
-\texttt{analyse\_id} & 32 car. hexa. & Tiré au hasard lors de l'enregistrement dans SQLite\\
-\texttt{run\_id} & 32 car. hexa. & Attribué par MLflow, puis enregistré dans \texttt{suivi\_analyses}\\
+\texttt{plan\_sha256} & \texttt{dd8a320a\ldots} & Calculé sur les octets du fichier & Ligne \emph{Empreinte SHA-256} ; étiquette du run\\
+\texttt{generation\_id} & \texttt{ffaece57\ldots} & Parkform~: à la première sauvegarde. Streamlit~: à chaque calcul accepté & Ligne \emph{Génération} des références de l'étude ; étiquette du run\\
+\texttt{analyse\_id} & \texttt{fcfa239b\ldots} & Tiré au hasard lors de l'enregistrement dans SQLite & Ligne \emph{Analyse SQLite} ; étiquette du run\\
+\texttt{run\_id} & \texttt{3c5fa9da\ldots} & Attribué par MLflow, puis inscrit dans \texttt{suivi\_analyses} & Ligne \emph{Suivi MLflow} ; ligne \emph{Run MLflow} des références\\
 \bottomrule
 \end{tabularx}
 \end{table}
+
+Les deux interfaces ne créent pas ces identifiants au même moment. Dans Parkform, un calcul produit seulement un jeton aléatoire, que le serveur garde en mémoire pour les exports et la sauvegarde. La réponse porte alors l'état \texttt{non\_enregistre}, sans identifiant de génération ni run. La première sauvegarde crée l'identifiant de génération, l'étude dans SQLite, puis le run MLflow. Une seconde requête avec le même jeton renvoie l'enregistrement déjà créé. Dans Streamlit, la génération naît à chaque calcul accepté et, lorsque le suivi est actif, le run est créé immédiatement avec l'état \texttt{genere}. La sauvegarde rattache ensuite l'étude à ce run, ce qui donne l'état \texttt{lie}.
+
+Le rattachement DVC suit une règle distincte. La version est cherchée dans l'index SQLite à partir de la seule empreinte du dessin, au moment où la génération est créée. D'après le code, ouvrir le plan depuis le catalogue n'empêche donc pas ce rattachement lorsqu'un jeu indexé contient cette empreinte. Ce cas n'a pas été rejoué. Dans l'essai de la figure~\ref{fig:maissae-trace}, l'index ne contenait aucune version et l'écran affiche \emph{Hors jeu indexé}.
 
 Une comparaison fiable vérifie d'abord l'empreinte du dessin. Elle confirme ensuite la génération, puis l'identifiant de l'étude. Les étiquettes du run portent les mêmes valeurs que SQLite. La lecture d'une étude peut donc détecter un run rattaché par erreur à une autre génération.
 

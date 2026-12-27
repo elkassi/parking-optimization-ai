@@ -105,3 +105,144 @@ Le rapprochement des résultats exige aussi de connaître la version du moteur. 
 \bottomrule
 \end{tabularx}
 \end{center}
+
+\subsection{Répartition des tâches au sein de l'équipe}
+Le projet réunit une équipe de cinq membres. Chaque module technique correspond à une branche Git dédiée et à une tâche (\textit{issue}) déjà suivie sur GitHub. Le tableau~\ref{tab:repartition} résume cette organisation. En parallèle du code, la rédaction du présent rapport a été réalisée collectivement par l'ensemble du groupe~: chaque membre a préparé et relu sa partie sur une branche dédiée (\texttt{redaction-\textit{prénom}}) avant regroupement dans la branche commune \texttt{rapport}.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Répartition des tâches et des branches GitHub entre les cinq membres.}
+\label{tab:repartition}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{4.05cm}X>{\raggedright\arraybackslash}p{1.2cm}@{}}
+\toprule
+\textbf{Membre} & \textbf{Branche Git} & \textbf{Responsabilité principale} & \textbf{Issues}\\
+\midrule
+Noureddine \textsc{El Kassi} \newline {\footnotesize\textit{(chef de projet)}} & \texttt{git switch backend} & API FastAPI, persistance SQLite, versionnement DVC, architecture et intégration. & \#1, \#2\\
+Sara \textsc{Akrouh} & \texttt{git switch opencv} & Lecture des plans, détection OpenCV et évaluation des obstacles. & \#3\\
+Haitham \textsc{Azemmour} & \texttt{git switch ortools} & Optimisation OR-Tools et comparaison des implantations à $45^\circ$, $60^\circ$ et $90^\circ$. & \#4\\
+Maissae \textsc{El Hilal} & \texttt{git switch mlflow} & Suivi MLOps avec MLflow des essais OpenCV et OR-Tools. & \#6\\
+Aya \textsc{Dkiouak} & \texttt{git switch frontend} & Interface utilisateur, comparaison et export des variantes sélectionnées. & \#5\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Planification du projet et diagramme de Gantt}
+Le projet s'est déroulé du 16~novembre au 26~décembre~2026, soit 41~jours calendaires répartis sur six semaines (S1 à S6). Le diagramme de Gantt de la figure~\ref{fig:gantt} présente l'enchaînement des phases communes, le travail parallèle sur les cinq branches techniques, la phase d'intégration et de recette ainsi que la rédaction collective du rapport.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=0.222cm,y=0.63cm]
+  % Bande d'en-tete des semaines
+  \fill[sauge] (0,9.75) rectangle (41,10.78);
+  \draw[encre!55,line width=0.5pt] (0,9.75) -- (41,9.75) (0,10.78) -- (41,10.78);
+  \foreach \x/\lab/\dates in {
+    3.5/S1/{16--22/11},
+    10.5/S2/{23--29/11},
+    17.5/S3/{30/11--6/12},
+    24.5/S4/{7--13/12},
+    31.5/S5/{14--20/12},
+    38/S6/{21--26/12}}{
+    \node[font=\scriptsize\bfseries,encre] at (\x,10.44) {\lab};
+    \node[font=\fontsize{4.9}{5.5}\selectfont,encre!85] at (\x,10.02) {\dates};
+  }
+  % Lignes verticales hebdomadaires et bordures
+  \foreach \x in {0,7,14,21,28,35,41}{
+    \draw[encre!22,dashed,line width=0.35pt] (\x,-0.45) -- (\x,9.75);
+    \draw[encre!45,line width=0.4pt] (\x,9.75) -- (\x,10.78);
+  }
+  % Lignes horizontales de fond alternees
+  \foreach \y in {8,6,4,2,0}{
+    \fill[black!3] (0,\y-0.38) rectangle (41,\y+0.38);
+  }
+  % Cadre exterieur de la grille
+  \draw[encre!45,line width=0.45pt] (0,-0.45) rectangle (41,9.75);
+
+  % Libelles des taches (colonne de gauche)
+  \node[anchor=east,font=\scriptsize] at (-0.6,9) {Cadrage et besoins \textit{(équipe)}};
+  \node[anchor=east,font=\scriptsize] at (-0.6,8) {Conception et architecture \textit{(équipe)}};
+  \node[anchor=east,font=\scriptsize] at (-0.6,7) {Backend, SQLite et DVC \textit{(Noureddine)}};
+  \node[anchor=east,font=\scriptsize] at (-0.6,6) {Vision OpenCV \textit{(Sara)}};
+  \node[anchor=east,font=\scriptsize] at (-0.6,5) {Optimisation OR-Tools \textit{(Haitham)}};
+  \node[anchor=east,font=\scriptsize] at (-0.6,4) {Suivi MLflow \textit{(Maissae)}};
+  \node[anchor=east,font=\scriptsize] at (-0.6,3) {Frontend et exports \textit{(Aya)}};
+  \node[anchor=east,font=\scriptsize] at (-0.6,2) {Intégration et recette \textit{(équipe)}};
+  \node[anchor=east,font=\scriptsize] at (-0.6,1) {Rédaction du rapport \textit{(équipe)}};
+  \node[anchor=east,font=\scriptsize\bfseries] at (-0.6,0) {Livraison finale};
+
+  % Barres : phases communes (encre)
+  \filldraw[fill=encre!78,draw=encre,rounded corners=1.2pt,line width=0.35pt] (0,8.76) rectangle (9,9.24);
+  \node[anchor=west,font=\tiny,encre] at (9.4,9) {16--24 nov.};
+
+  \filldraw[fill=encre!78,draw=encre,rounded corners=1.2pt,line width=0.35pt] (7,7.76) rectangle (19,8.24);
+  \node[anchor=west,font=\tiny,encre] at (19.4,8) {23 nov.--4 déc.};
+
+  % Barres : 5 modules techniques (vert)
+  \filldraw[fill=vert!80,draw=vert!90!black,rounded corners=1.2pt,line width=0.35pt] (14,6.76) rectangle (34,7.24);
+  \node[anchor=east,font=\tiny,encre] at (13.6,7) {30 nov.--19 déc.};
+
+  \filldraw[fill=vert!80,draw=vert!90!black,rounded corners=1.2pt,line width=0.35pt] (16,5.76) rectangle (35,6.24);
+  \node[anchor=east,font=\tiny,encre] at (15.6,6) {2--20 déc.};
+
+  \filldraw[fill=vert!80,draw=vert!90!black,rounded corners=1.2pt,line width=0.35pt] (16,4.76) rectangle (35,5.24);
+  \node[anchor=east,font=\tiny,encre] at (15.6,5) {2--20 déc.};
+
+  \filldraw[fill=vert!80,draw=vert!90!black,rounded corners=1.2pt,line width=0.35pt] (19,3.76) rectangle (36,4.24);
+  \node[anchor=east,font=\tiny,encre] at (18.6,4) {5--21 déc.};
+
+  \filldraw[fill=vert!80,draw=vert!90!black,rounded corners=1.2pt,line width=0.35pt] (19,2.76) rectangle (37,3.24);
+  \node[anchor=east,font=\tiny,encre] at (18.6,3) {5--22 déc.};
+
+  % Barre : integration et recette (encre)
+  \filldraw[fill=encre!78,draw=encre,rounded corners=1.2pt,line width=0.35pt] (32,1.76) rectangle (41,2.24);
+  \node[anchor=east,font=\tiny,encre] at (31.6,2) {18--26 déc.};
+
+  % Barre : redaction collective du rapport (bleu/encre doux)
+  \filldraw[fill=bleu!45!encre!55,draw=encre!75,rounded corners=1.2pt,line width=0.35pt] (28,0.76) rectangle (41,1.24);
+  \node[anchor=east,font=\tiny,encre] at (27.6,1) {14--26 déc.};
+
+  % Jalon final (losange le 26 decembre)
+  \filldraw[fill=encre,draw=encre,line width=0.4pt]
+    (40.5,0) -- (41,0.30) -- (41.5,0) -- (41,-0.30) -- cycle;
+  \node[anchor=east,font=\tiny\bfseries,encre] at (40.0,0) {26 déc.};
+\end{tikzpicture}
+\par\vspace{5pt}
+{\scriptsize
+\tikz[baseline=-0.4ex]\filldraw[fill=encre!78,draw=encre,line width=0.3pt] (0,0) rectangle (0.34,0.19);~Phases communes\hspace{1.1em}
+\tikz[baseline=-0.4ex]\filldraw[fill=vert!80,draw=vert!90!black,line width=0.3pt] (0,0) rectangle (0.34,0.19);~Modules (5 branches)\hspace{1.1em}
+\tikz[baseline=-0.4ex]\filldraw[fill=bleu!45!encre!55,draw=encre!75,line width=0.3pt] (0,0) rectangle (0.34,0.19);~Rapport collectif\hspace{1.1em}
+\tikz[baseline=-0.4ex]\filldraw[fill=encre,draw=encre,line width=0.3pt] (0,0.095) -- (0.11,0.21) -- (0.22,0.095) -- (0.11,-0.02) -- cycle;~Jalon (26 déc.)\par}
+\caption[Diagramme de Gantt du projet (16 novembre -- 26 décembre 2026)]{Planification synthétique du projet sur six semaines, du 16~novembre au 26~décembre~2026.}
+\label{fig:gantt}
+\end{figure}
+
+Après deux semaines de cadrage et de conception communes, les cinq modules ont progressé en parallèle afin de limiter les blocages entre membres. La publication et l'intégration sur GitHub se sont concentrées sur la dernière phase, du 18 au 26~décembre, période durant laquelle les demandes de fusion des tâches techniques et du rapport ont été regroupées et vérifiées.
+
+\subsection{Communication et intégration via GitHub}
+La coordination technique du groupe s'est appuyée sur le dépôt GitHub du projet. Plutôt que de modifier simultanément une même version des fichiers, chaque membre a travaillé de manière autonome sur la branche correspondant à sa tâche, en suivant un cycle commun en quatre étapes (figure~\ref{fig:workflow-github}).
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \draw[fill=sauge,draw=vert!75,rounded corners=3pt,line width=0.55pt] (0,0) rectangle (3.30,1.30);
+  \node[align=center,font=\fontsize{6.9}{8.4}\selectfont] at (1.65,0.65) {\textbf{1. Branche dédiée}\\Réalisation de la tâche\\(\texttt{git switch <branche>})};
+
+  \draw[->,>=latex,line width=0.75pt,encre] (3.38,0.65) -- (3.62,0.65);
+
+  \draw[fill=bleu,draw=encre!65,rounded corners=3pt,line width=0.55pt] (3.70,0) rectangle (7.00,1.30);
+  \node[align=center,font=\fontsize{6.9}{8.4}\selectfont] at (5.35,0.65) {\textbf{2. Publication}\\Enregistrement et envoi\\(\texttt{commit} et \texttt{git push})};
+
+  \draw[->,>=latex,line width=0.75pt,encre] (7.08,0.65) -- (7.32,0.65);
+
+  \draw[fill=sable,draw=orange!60!encre,rounded corners=3pt,line width=0.55pt] (7.40,0) rectangle (10.70,1.30);
+  \node[align=center,font=\fontsize{6.9}{8.4}\selectfont] at (9.05,0.65) {\textbf{3. Notification}\\Ouverture d'une PR\\et alerte du groupe};
+
+  \draw[->,>=latex,line width=0.75pt,encre] (10.78,0.65) -- (11.02,0.65);
+
+  \draw[fill=sauge,draw=vert!75,rounded corners=3pt,line width=0.55pt] (11.10,0) rectangle (14.40,1.30);
+  \node[align=center,font=\fontsize{6.9}{8.4}\selectfont] at (12.75,0.65) {\textbf{4. Fusion (\textit{merge})}\\Revue et intégration\\par le chef de projet};
+\end{tikzpicture}
+\caption[Cycle collaboratif et communication via GitHub]{Cycle de travail, de notification et d'intégration suivi par l'équipe sur GitHub.}
+\label{fig:workflow-github}
+\end{figure}
+
+Concrètement, lorsqu'un membre achève sa tâche ou une section du rapport, il pousse ses modifications (\texttt{git push}) sur sa branche, ouvre une demande de fusion (\textit{pull request}) reliée à son \textit{issue} et notifie le reste du groupe pour signaler que son travail est prêt. Le chef de projet (Noureddine \textsc{El Kassi}) vérifie alors la cohérence des changements et des tests, puis fusionne (\textit{merge}) la branche dans \texttt{main} pour le code applicatif ou dans \texttt{rapport} pour le document final. Ce fonctionnement a permis de conserver l'historique des contributions de chacun tout en évitant les conflits entre versions.
