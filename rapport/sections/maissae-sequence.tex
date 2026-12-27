@@ -1,0 +1,34 @@
+% !TeX root = ../main.tex
+\section{Séquence de génération et de sauvegarde}
+Le concepteur peut comparer plusieurs configurations avant de conserver celle qui l'intéresse. La séquence ci-dessous montre à quel moment le calcul devient une étude persistante et quand le suivi des expériences intervient.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\small]
+\foreach \x/\titre in {0/Parkform,4.5/Serveur,8.45/SQLite,12.35/MLflow}{
+  \node[bloc,minimum height=8mm,minimum width=2.3cm] at (\x,0) {\titre};
+  \draw[dashed,gray] (\x,-.42)--(\x,-7.25);
+}
+\draw[lien](0,-1.1)--node[above]{Plan et paramètres}(4.5,-1.1);
+\draw[lien,dashed](4.5,-1.85)--node[above]{Variantes et jeton}(0,-1.85);
+\draw[lien](0,-2.8)--node[above]{Enregistrer}(4.5,-2.8);
+\draw[lien](4.5,-3.55)--node[above]{Étude et profils}(8.45,-3.55);
+\draw[lien,dashed](8.45,-4.3)--node[above]{Identifiant}(4.5,-4.3);
+\draw[lien](4.5,-5.1)--node[above]{Suivi si le service est actif}(12.35,-5.1);
+\draw[lien,dashed](12.35,-5.93)--node[above]{Identifiant d'exécution éventuel}(4.5,-5.93);
+\draw[lien,dashed](4.5,-6.8)--node[above]{État de la sauvegarde}(0,-6.8);
+\end{tikzpicture}
+\caption{Échanges simplifiés lors d'un calcul suivi d'un enregistrement.}
+\label{fig:sequence}
+\end{figure}
+
+La première réponse suffit pour afficher le plan et étudier les quatre profils. Le jeton désigne le résultat du calcul en cours. L'utilisateur peut encore changer une hypothèse sans créer une nouvelle ligne dans l'historique à chaque essai.
+
+Lors de l'enregistrement, l'application conserve les mesures dans SQLite et tente de les rapprocher du suivi expérimental. Si MLflow est indisponible, l'étude reste consultable. Si le même calcul est enregistré à nouveau, son identifiant de génération permet de reconnaître cette répétition.
+
+À la réouverture, le rapprochement porte sur les identifiants du plan, de la génération et de l'étude. En cas d'incohérence, l'interface doit signaler l'écart et masquer les mesures externes qui ne peuvent pas être attribuées à l'étude.
+
+\subsection*{Cas de contrôle}
+Pour vérifier la séquence, on peut préparer deux calculs du garage, enregistrer le premier, puis consulter le second sans l'enregistrer. Le second calcul doit être visible dans la fenêtre de conception. L'historique doit encore contenir uniquement le premier. En rouvrant celui-ci, le concepteur doit retrouver ses paramètres initiaux, y compris si le minimum de places PMR a changé depuis.
+
+Ce mécanisme donne au concepteur une réponse vérifiable à deux questions distinctes. Quelle implantation a-t-il conservée dans SQLite et quelles mesures de cette implantation peut-il retrouver dans MLflow~?

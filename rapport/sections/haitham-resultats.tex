@@ -1,0 +1,74 @@
+% !TeX root = ../main.tex
+\section{Comparaison des profils du garage}
+Les quatre variantes du garage orientent les places à $90^\circ$ et incluent chacune deux places réservées. Le tableau~\ref{tab:garage} met en regard les mesures qui les départagent. Les valeurs de circulation et de score global sont exprimées sur 100.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Mesures du garage annoté, avec une voie de 6~m.}
+\label{tab:garage}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+\textbf{Profil} & \textbf{Places} & \textbf{Trajet PMR} & \textbf{Circulation} & \textbf{Score}\\
+\midrule
+A -- Capacité & 24 & 8,04~m & 58,33 & 72,88\\
+B -- Circulation & 22 & 13,65~m & 75,00 & 70,07\\
+C -- Accès PMR & 23 & 3,90~m & 58,33 & 75,17\\
+D -- Compromis & 24 & 3,91~m & 58,33 & 77,00\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+À capacité égale, D raccourcit le trajet moyen de $8{,}04-3{,}91=4{,}13$~m par rapport à A. Entre D et C, l'écart de trajet n'est que d'un centimètre, pour une place de différence. Cette précision numérique ne permet pas de conclure à une différence perceptible sur le terrain. Pour ce garage, D offre donc une proposition intéressante à examiner avec le concepteur.
+
+\section{Passage à plusieurs allées}
+Sur les 19 cas, la somme des capacités du profil A passe de 801 à 1\,356 places entre les révisions \texttt{32d2111} et \texttt{8f5ab4a}. Sept cas gagnent des places et douze restent stables. La progression cumulée de 69,3~\% est fortement influencée par les grands terrains. Elle ne représente pas le gain à attendre sur un site pris au hasard.
+
+Le cas de la zone sportive à Tanger passe de 67 à 229 places. À Oviedo, le passage de 63 à 226 places s'accompagne d'une baisse de l'indice de circulation de 48,77 à 8,13. Ces deux mesures expliquent l'intérêt d'examiner la circulation séparément de la capacité.
+
+\section{Arbitrage sur les terrains marocains}
+La campagne suivante, archivée sous la révision \texttt{15448cc}, compare les profils A et B du même moteur. Le tableau~\ref{tab:terrain} indique la capacité conservée par B et l'écart entre les indices de circulation des deux profils.
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Capacité et circulation sur quatre contours marocains.}
+\label{tab:terrain}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+\textbf{Terrain} & \textbf{A} & \textbf{B} & \textbf{Part conservée} & \textbf{Écart d'indice}\\
+\midrule
+Rue d'Angleterre & 51 & 49 & 96,1~\% & $+9{,}30$\\
+Malabata & 191 & 183 & 95,8~\% & $+46{,}66$\\
+Zone sportive & 229 & 219 & 95,6~\% & $+22{,}29$\\
+Stade Adrar & 176 & 168 & 95,5~\% & $+14{,}71$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+À Malabata, huit places sont cédées pour passer de 36,67 à 83,33 points de circulation. Ce gain est propre au réseau étudié. L'indice ne mesure ni un temps d'attente ni le passage effectif d'un véhicule. Les accès ajoutés aux contours OpenStreetMap sont des hypothèses de travail. Ces résultats ne décrivent donc pas les capacités officielles des parkings de Tanger ou d'Agadir.
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[x=.095cm,y=.96cm,font=\small]
+\foreach \v in {0,20,40,60,80,100}{
+  \draw[gray!35] (\v,.35)--(\v,4.6);
+  \node[below,font=\footnotesize] at (\v,.35) {\v};
+}
+\foreach \nom/\y/\ca/\cb in {Rue d'Angleterre/4/33.57/42.87,Malabata/3/36.67/83.33,Zone sportive/2/28.75/51.04,Stade Adrar/1/33.33/48.04}{
+  \node[anchor=east] at (-2,\y){\nom};
+  \draw[line width=2pt,vert!42] (\ca,\y)--(\cb,\y);
+  \fill[encre] (\ca,\y) circle(2.7pt);
+  \path[fill=vert] ([xshift=-2.8pt,yshift=-2.8pt]\cb,\y) rectangle ++(5.6pt,5.6pt);
+}
+\fill[encre] (1,-.43) circle(2.7pt);
+\node[anchor=west] at (3,-.43){A -- Capacité};
+\path[fill=vert] ([xshift=-2.8pt,yshift=-2.8pt]48,-.43) rectangle ++(5.6pt,5.6pt);
+\node[anchor=west] at (50,-.43){B -- Circulation};
+\end{tikzpicture}
+\caption{Indice de circulation sur 100. La longueur du segment représente l'écart entre les deux profils pour un même terrain.}
+\label{fig:ecart}
+\end{figure}
+
+La figure~\ref{fig:ecart} montre que le nombre de places cédées ne suffit pas à prévoir le gain de circulation. Le stade Adrar perd lui aussi huit places mais l'écart d'indice y atteint seulement 14,71 points. Le tracé des voies intervient donc dans la décision.
+
+\subsection*{Limite des essais en sous-sol}
+À Mghogha, les deux schémas pédagogiques comportent des ouvertures estimées à 4,70~m et 2,37~m. Le moteur de référence cherchait une voie de largeur constante de 6~m. Dans ces conditions, aucune des deux ouvertures ne pouvait être franchie. Un diagnostic utile doit distinguer la largeur du passage d'entrée, la géométrie de raccordement et la largeur nécessaire à l'intérieur. La vérification sur un plan coté reste indispensable.

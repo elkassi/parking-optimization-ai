@@ -1,0 +1,60 @@
+% !TeX root = ../main.tex
+\section{Première interface sous Streamlit}
+Pour comparer les interfaces, nous avons ouvert le garage annoté avec les mêmes réglages. La recherche automatique des angles est active, le minimum est fixé à deux places PMR et la lecture des calques suffit pour ce dessin. La détection complémentaire par OpenCV est désactivée.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/interface/streamlit.png}
+\caption{Streamlit, onglet \emph{Implantations}. Le profil A occupe deux rangées séparées par une voie centrale.}
+\label{fig:streamlit}
+\end{figure}
+
+La barre latérale de la figure~\ref{fig:streamlit} regroupe les réglages et les commandes de calcul. L'utilisateur choisit un profil au-dessus du plan. Les indicateurs donnent immédiatement la capacité, le nombre de places réservées, le trajet associé et le score global.
+
+Les places colorées en vert soutenu se situent dans la rangée supérieure. Leur nombre est déjà compris dans les 24 places affichées. La vue permet de vérifier le marquage, puis de télécharger le dessin DXF ou le rapport PDF. Le dossier complet réunit les documents destinés à l'examen de l'étude.
+
+\section{Conception en 2D dans Parkform}
+Le passage à Parkform modifie l'ordre de lecture. Les paramètres restent à gauche, mais le plan occupe désormais l'espace principal. Les vignettes situées au bas de l'écran permettent de sélectionner une variante sans perdre le contexte du dessin. La vue en deux dimensions sert à contrôler le contour et les positions individuelles.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/interface/parkform2d.png}
+\caption{Parkform en 2D. Les deux places bleues donnent sur le cheminement piéton représenté en jaune.}
+\label{fig:park2d}
+\end{figure}
+
+Sur la figure~\ref{fig:park2d}, la voie centrale sépare deux rangées. Dans la rangée inférieure, la numérotation passe de S05 à S06 de part et d'autre d'un poteau. L'espace laissé libre au milieu de la rangée découle de cet obstacle. Il ne suffit donc pas de mesurer la longueur de la façade pour déterminer le nombre de places.
+
+Le panneau de gauche indique une surface libre de $162{,}97$~m$^2$ pour le profil A. Une partie de cette surface est trop étroite ou ne donne pas sur la voie. Le dessin aide à comprendre pourquoi elle ne peut pas être intégralement convertie en places supplémentaires.
+
+La lecture des dimensions apporte un second contrôle. Une place standard mesure ici 2,50~m de largeur pour 5~m de profondeur. La règle visible sous le plan aide à apprécier la dimension d'un intervalle. Avant de réduire une marge pour gagner une place, le concepteur peut localiser l'obstacle concerné et vérifier si une zone de transfert ou un passage doit rester libre.
+
+\section{Lecture de l'implantation en perspective}
+La vue en trois dimensions reprend le profil sélectionné. Les véhicules donnent une échelle visuelle aux rangées et les repères de couleur signalent les emplacements accessibles. Les commandes de vue permettent d'observer la disposition depuis plusieurs directions.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/interface/parkform.png}
+\caption{Vue en perspective du même garage. La voie de 6~m et les deux emplacements PMR restent identifiables.}
+\label{fig:park3d}
+\end{figure}
+
+Le passage de la figure~\ref{fig:park2d} à la figure~\ref{fig:park3d} conserve les 24 places du profil A. Il conserve également la position du poteau central et des deux places réservées. Les véhicules visibles donnent une illustration de l'occupation du parking. Leur nombre à l'écran ne correspond pas à la capacité calculée.
+
+Les arbres, les véhicules et les abords servent à la présentation. Ils ne constituent pas un relevé du site. En particulier, le fait qu'une voiture apparaisse correctement placée entre deux lignes ne démontre pas qu'elle puisse effectuer toutes les manœuvres d'entrée et de sortie avec un rayon de braquage donné.
+
+La lecture du projet gagne à alterner les deux vues. Une fois l'accès repéré en perspective, le retour au plan permet de vérifier de quel côté du véhicule se situe la bande de transfert. Cette vérification est particulièrement utile avant de présenter une proposition à un interlocuteur qui ne travaille pas habituellement sur un logiciel de dessin.
+
+\section{Comparaison et export d'une sélection}
+Dans l'onglet \emph{Comparaison}, les quatre vignettes relient chaque disposition à ses mesures. Les filtres de profils et d'angles limitent les résultats affichés. Ils permettent d'examiner une question précise sans relancer le solveur.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/interface/comparaison.png}
+\caption{Comparaison du garage. La variante B libère de l'espace pour circuler, tandis que la variante C réduit le trajet PMR.}
+\label{fig:comparaison}
+\end{figure}
+
+La figure~\ref{fig:comparaison} permet de lire un compromis concret. Le passage de A à B coûte deux places et augmente l'indice de circulation de 16,67 points. Pour cet utilisateur, une capacité de 22 places peut donc être préférable si la circulation constitue la priorité.
+
+L'assistant permet de demander les trois meilleures implantations. Le classement par score place ici D devant C puis A. L'utilisateur peut contrôler cette sélection avant d'exporter les documents. Le dossier ZIP regroupe le rapport PDF, les indicateurs JSON et un dessin DXF par profil retenu.

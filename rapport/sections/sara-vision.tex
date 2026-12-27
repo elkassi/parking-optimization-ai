@@ -1,0 +1,59 @@
+% !TeX root = ../main.tex
+\section{Du dessin vectoriel aux obstacles}
+Un plan DXF contient des entités de dessin, par exemple des segments, des polylignes et des blocs. Le lecteur \texttt{ezdxf} en extrait les géométries. Pour un fichier DWG, le traitement passe par une conversion préalable au format DXF. L'échelle est appliquée avant de comparer une largeur à celle d'un obstacle ou d'une place.
+
+Lorsqu'un calque désigne explicitement un mur ou un poteau, le programme conserve cette information. Si la détection est activée, les formes restantes sont examinées par OpenCV et par les règles géométriques. La présence de marches répétées peut, par exemple, orienter l'interprétation d'un escalier. Une forme que les règles ne résolvent pas peut être soumise au classifieur.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\node[bloc,text width=3.6cm] (a) at (0,0) {Calque explicite};
+\node[bloc,text width=3.6cm] (b) at (4.9,0) {Règle géométrique};
+\node[bloc,text width=3.6cm] (c) at (9.8,0) {Forêt aléatoire};
+\draw[lien](a)--(b);
+\draw[lien](b)--(c);
+\node[bloc,fill=bleu,text width=8.5cm] (ok) at (2.45,-2) {Objet identifié et origine conservée};
+\node[bloc,fill=sable,text width=3.6cm] (ko) at (9.8,-2) {Examen manuel};
+\draw[lien] (a)--(a|-ok.north);
+\draw[lien] (b)--(b|-ok.north);
+\draw[lien] (c.south west)--(ok.north east);
+\draw[lien] (c)--(ko);
+\end{tikzpicture}
+\caption{Ordre de décision lorsque la détection et le modèle sont activés.}
+\label{fig:decision}
+\end{figure}
+
+Dans la figure~\ref{fig:decision}, les flèches horizontales traduisent une incertitude persistante. Dès qu'une étape attribue une catégorie à l'objet, celui-ci quitte la chaîne. Une prédiction rejetée peut conduire à une vérification manuelle. Ainsi, le nombre d'appels au modèle peut dépasser le nombre de classifications effectivement retenues.
+
+\section{Représentation d'une forme}
+Pour comparer des formes d'orientations différentes, le moteur utilise un rectangle englobant orienté. Ses deux dimensions, leur rapport, l'aire du contour, sa circularité, sa rectangularité, le nombre de sommets et le nombre de marches constituent huit caractéristiques numériques.
+
+Soient $S$ l'aire, $P$ le périmètre et $w$ et $l$ les côtés du rectangle englobant. Deux caractéristiques sans unité décrivent la compacité et le remplissage du rectangle,
+\[
+  C=\frac{4\pi S}{P^2}, \qquad R=\frac{S}{wl}.
+\]
+Un carré et un rectangle allongé remplissent chacun leur rectangle englobant. Leur rectangularité vaut donc un. Leur rapport de côtés et leur circularité diffèrent. La combinaison des caractéristiques aide à distinguer ces deux situations.
+
+\section{Apprentissage et décision}
+La forêt aléatoire regroupe 100 arbres de décision. Chaque arbre apprend des séparations à partir d'un échantillon des données et d'une partie des variables. Pour une forme nouvelle, le classifieur agrège les estimations des arbres sur cinq catégories possibles.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\textbf{Élément} & \textbf{Configuration archivée du classifieur}\\
+\midrule
+Catégories & Mur, poteau, porte, escalier, autre\\
+Échantillons & 600 formes synthétiques, soit 120 par catégorie\\
+Apprentissage & 450 formes, avec stratification par classe\\
+Test & 150 formes tenues à l'écart, soit 30 par classe\\
+Reproduction & Graine 42, version du modèle 1.0.0\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Le score de confiance décrit la prédiction du classifieur. L'interface conserve aussi l'origine de chaque objet. Ce renseignement est essentiel lors d'une démonstration. Un poteau correctement reconnu à partir de son calque ne donne aucune information sur la performance de la forêt aléatoire.
+
+Pour isoler la contribution du modèle, on conserve le dessin et l'échelle, puis on compare une lecture limitée aux calques, une lecture avec les règles et une lecture incluant le classifieur. Il faut alors examiner les objets dont la classe a changé. Le chapitre~5 présente séparément l'essai de détection sur plan annoté et les résultats obtenus sur les formes synthétiques.
+
+Le moteur retient une prédiction de mur, de poteau, de porte ou d'escalier si la confiance atteint $0{,}80$. Une prédiction de la catégorie \emph{autre} ne suffit pas à ajouter un obstacle. Ce seuil est un choix d'implémentation que des essais sur des symboles ambigus permettraient d'affiner.

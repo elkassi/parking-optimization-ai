@@ -1,0 +1,22 @@
+% !TeX root = ../main.tex
+\section{Services de calcul et de persistance}
+Le serveur web reçoit un dessin importé ou l'identifiant d'un plan d'exemple. Le traitement Python produit une représentation commune aux interfaces. Les géométries et les indicateurs sont transmis au navigateur sous forme structurée. L'application peut ainsi redessiner une variante sans répéter l'optimisation.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\textbf{Opération} & \textbf{Effet dans Parkform}\\
+\midrule
+\texttt{POST /preview} & Lire les entités et examiner la géométrie avant le calcul.\\
+\texttt{POST /solve} & Produire les variantes et le jeton de la génération.\\
+\texttt{POST /save/\{token\}} & Enregistrer le résultat associé à ce jeton.\\
+\texttt{GET /export/\ldots} & Télécharger une sélection de profils au format choisi.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Ces chemins sont relatifs au préfixe \texttt{/studio-api}. Ils séparent les opérations de consultation des opérations qui modifient l'historique. Le stockage local dans SQLite permet de conserver les résultats lorsque l'utilisateur ferme son navigateur.
+
+\section{Versionnement des données}
+Git identifie l'état du code utilisé. DVC conserve les références des versions du jeu de données. Pour reprendre un essai, le membre de l'équipe doit retrouver la version des dessins et vérifier leur correspondance avec les empreintes enregistrées dans l'étude. Un simple changement de nom ne permettrait pas d'établir cette correspondance.

@@ -1,0 +1,5 @@
+% !TeX root = ../main.tex
+\section{Détection et classification}
+L'essai de détection sur le dessin annoté compare les contours proposés aux objets attendus. Un recouvrement est mesuré par l'intersection des deux surfaces divisée par leur union, ou IoU. Au seuil de $0{,}5$, le scénario de démonstration sans OpenCV ne retrouve aucun des douze objets attendus. La détection activée en retrouve douze sans faux positif sur ce dessin.
+
+L'essai du classifieur répond à une autre question. Sur les 150 formes synthétiques réservées au test, le modèle classe correctement les 30 exemples de chaque catégorie. La précision, le rappel et le score F1 macro valent chacun 1,00. Ce résultat décrit le jeu synthétique issu du même générateur que les données d'apprentissage. Il reste à mesurer le comportement du modèle face à des symboles différents, à des traits interrompus et à des annotations provenant de bureaux d'études indépendants.

@@ -1,0 +1,31 @@
+% !TeX root = ../main.tex
+\section{Construction des positions candidates}
+Le contour intérieur définit une zone $P$. Les géométries des obstacles, augmentées des marges retenues, forment un ensemble $O$. Pour un réseau de circulation donné, les voies et les passages réservés occupent une zone $V$. La surface sur laquelle placer les rectangles de stationnement s'écrit sous forme simplifiée
+\[
+                 U = P \setminus (O \cup V).
+\]
+Le calcul géométrique réalisé avec Shapely écarte les candidats qui dépassent la limite exploitable ou coupent une zone interdite. La surface restante peut contenir plusieurs fragments. Deux fragments séparés par un poteau ne forment pas une place continue, même si la somme de leurs aires semble suffisante.
+
+Le moteur étudie différentes orientations de rangées. À $90^\circ$, les places sont perpendiculaires à la voie. À $60^\circ$ ou $45^\circ$, leur projection le long de la voie change. L'angle le plus avantageux dépend donc de la longueur de la rangée, de la profondeur disponible et de la position des obstacles.
+
+\section{Sélection sous contraintes}
+Soit $I$ l'ensemble des positions candidates d'une configuration, $I_{\mathrm{PMR}}$ le sous-ensemble des places réservées et $E$ les paires incompatibles. Une variable binaire $x_i$ vaut un si la position $i$ est retenue. Pour un minimum demandé $m$, le problème de capacité se résume à
+\begin{align*}
+ \text{maximiser}\quad &\sum_{i\in I}x_i\\
+ \text{sous contraintes}\quad &x_i+x_j\leq 1 &&\forall (i,j)\in E,\\
+ &\sum_{i\in I_{\mathrm{PMR}}}x_i\geq m,\\
+ &x_i\in\{0,1\} &&\forall i\in I.
+\end{align*}
+
+La première contrainte empêche de retenir deux positions en conflit. La deuxième impose que le quota PMR soit satisfait à l'intérieur de la capacité totale. Sur une variante de 24 places qui en comprend deux réservées, le nombre de places standard est donc 22.
+
+Le solveur CP-SAT de Google OR-Tools travaille sur les candidats fournis dans le temps alloué. Cette formulation décrit le cœur du profil de capacité. Les critères secondaires de départage et le choix entre réseaux interviennent aussi dans le résultat final.
+
+\section{Capacité, circulation et accès}
+Sur un grand terrain, une voie centrale peut laisser des bandes inutilisées. Un réseau de plusieurs allées dessert davantage de rangées, au prix de surfaces de circulation et de changements de direction supplémentaires. Le moteur doit comparer les réseaux à l'échelle du plan entier. Placer le plus grand nombre possible de rectangles sur chaque rangée prise isolément peut bloquer une liaison entre deux allées.
+
+Dans la campagne multi-allées présentée au chapitre~5, le profil B recherche un meilleur indice de circulation avec une cible de conservation de 95~\% de la capacité du profil A. Pour $N_A=191$, cette cible correspond à au moins $\lceil 0{,}95\times191\rceil=182$ places. Elle concerne les essais multi-allées de cette campagne et ne s'applique pas indistinctement à tous les garages.
+
+Pour les places réservées, la longueur du cheminement jusqu'à l'accès piéton permet de départager des configurations qui respectent le même quota. Le profil C privilégie cette distance. Le profil D met en balance plusieurs critères. Une réduction du trajet peut donc améliorer le classement sans modifier la capacité totale.
+
+Le résultat dépend enfin du pas d'exploration et du temps de résolution. L'absence d'une variante signifie que la recherche n'a retenu aucune implantation admissible dans les conditions étudiées. Elle ne démontre pas qu'un autre découpage du terrain serait impossible.

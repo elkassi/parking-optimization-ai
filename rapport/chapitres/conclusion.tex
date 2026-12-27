@@ -1,0 +1,21 @@
+% !TeX root = ../main.tex
+\chapitrelibre{Conclusion générale et perspectives}
+Le garage annoté fournit une réponse concrète à la problématique de départ. Deux implantations offrent 24 places et réservent chacune deux emplacements aux personnes à mobilité réduite. Pourtant, le cheminement moyen vers l'accès piéton passe de 8,04~m à 3,91~m. Le concepteur dispose ainsi d'un critère pour départager deux solutions qui semblaient équivalentes à la seule lecture de leur capacité.
+
+Le travail réalisé relie trois étapes. La lecture du dessin transforme les entités du plan en obstacles et en zones exploitables. Le moteur explore des positions compatibles avec les contraintes déclarées. La comparaison permet ensuite de retrouver l'effet des choix géométriques dans les indicateurs et dans les documents exportés. L'enregistrement des paramètres rend cette décision explicable lors d'une nouvelle étude.
+
+Les essais mettent en évidence deux limites. Les performances de classification mesurées sur des formes synthétiques ne préjugent pas de la diversité des dessins professionnels. Par ailleurs, le gain de capacité apporté par les allées multiples peut s'accompagner d'une circulation moins favorable. Une note de circulation ne remplace pas l'étude des trajectoires réelles.
+
+Une prochaine campagne devrait s'appuyer sur des plans de sous-sols cotés et annotés par des professionnels. Sur un même site, il serait utile de relever la largeur des entrées, les dégagements autour des poteaux et les trajectoires de véhicules de plusieurs gabarits. La comparaison avec une implantation validée permettrait de documenter les écarts entre la géométrie calculée et l'usage réel.
+
+\section*{Sources et repères de reproduction}
+\small
+\noindent\textbf{Spécification.} Projet 13, \emph{Cahier des charges}, version 3.0, exigences d'import, d'implantation, de comparaison et de recette.
+
+\noindent\textbf{Code et données.} Dépôt \href{https://github.com/elkassi/parking-optimization-ai/tree/9017903}{\texttt{elkassi/parking-optimization-ai}}, révision \texttt{\revision}. Consulter le \depot{recette/README.md}{catalogue}, le \depot{parking/schema.sql}{schéma SQL}, la \depot{models/shape_classifier.json}{fiche du modèle}, les \depot{recette/detection.json}{mesures de détection} et les \depot{recette/circulation/garage.json}{résultats du garage}.
+
+\noindent\textbf{Campagnes.} Les colonnes de capacité proviennent du fichier \depot{recette/Comparaison-19-plans.csv}{Comparaison-19-plans.csv}. Les écarts entre A et B proviennent de \depot{recette/Circulation-19-plans.csv}{Circulation-19-plans.csv}.
+
+\noindent\textbf{Interfaces.} Les figures du chapitre~4 ont été réalisées dans Streamlit et Parkform à partir du fichier \texttt{01\_plan\_test\_m.dxf}, avec l'angle automatique, deux places PMR au minimum et la détection OpenCV désactivée.
+
+\noindent\textbf{Plans adaptés.} Contours marocains d'après © les contributeurs d'\href{https://www.openstreetmap.org/copyright}{OpenStreetMap} (ODbL 1.0). Oviedo d'après Garcia-Gonzalez et coll., 2022, figure~1, \href{https://doi.org/10.3390/powders1040013}{doi:10.3390/powders1040013}, licence CC BY 4.0.

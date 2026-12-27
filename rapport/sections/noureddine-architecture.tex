@@ -1,0 +1,26 @@
+% !TeX root = ../main.tex
+\section{Architecture générale}
+Le concepteur peut ouvrir le même dessin dans deux interfaces. La première, développée avec Streamlit, appelle les fonctions Python du projet. Dans Parkform, un navigateur dialogue avec un serveur FastAPI. La séparation des interfaces et du calcul permet de modifier la présentation sans réécrire les règles de placement.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\node[bloc,fill=bleu,text width=5.4cm] (s) at (-3.28,0) {\textbf{Streamlit}\\Application Python};
+\node[bloc,fill=bleu,text width=5.4cm] (p) at (3.28,0) {\textbf{Parkform}\\Navigateur et vue 3D};
+\node[bloc,fill=sable,text width=5.4cm] (a) at (3.28,-1.95) {Serveur FastAPI};
+\node[bloc,text width=12cm] (m) at (0,-3.85) {\textbf{Noyau métier commun}\\Lecture CAO, reconnaissance, géométrie et optimisation};
+\node[bloc,fill=bleu,text width=3.45cm] (d) at (-4.32,-5.95) {SQLite\\Études enregistrées};
+\node[bloc,fill=bleu,text width=3.45cm] (e) at (0,-5.95) {Exports\\DXF, JSON, PDF};
+\node[bloc,fill=bleu,text width=3.45cm] (f) at (4.32,-5.95) {MLflow\\Suivi facultatif};
+\draw[lien] (s) -- node[note]{Appels Python} (s|-m.north);
+\draw[lien] (p) -- node[note]{HTTP} (a);
+\draw[lien] (a) -- (a|-m.north);
+\foreach \z in {d,e,f} \draw[lien] (\z|-m.south) -- (\z);
+\end{tikzpicture}
+\caption{Chemins d'exécution des deux interfaces et sorties du noyau commun.}
+\label{fig:architecture}
+\end{figure}
+
+La figure~\ref{fig:architecture} se lit du haut vers le bas. À droite, le navigateur envoie le plan ou son identifiant et les paramètres choisis. Le serveur renvoie les géométries et les indicateurs nécessaires à l'affichage. À gauche, Streamlit accède au même traitement dans son processus Python.
+
+Les trois sorties du schéma correspondent à des actions distinctes. Le téléchargement fournit les documents demandés, tandis que l'enregistrement conserve une étude dans SQLite. Le suivi MLflow peut alors compléter cette sauvegarde. Une simple prévisualisation doit rester sans effet sur l'historique.

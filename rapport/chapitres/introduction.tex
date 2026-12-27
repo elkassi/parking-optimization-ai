@@ -1,0 +1,15 @@
+% !TeX root = ../main.tex
+\chapitrelibre{Introduction générale}
+Sur un plan de sous-sol, une bande libre le long d'un mur semble pouvoir accueillir une rangée de véhicules. Il suffit pourtant qu'un poteau coupe la largeur utile ou que la voie débouche sur un obstacle pour rendre cette rangée inexploitable. Le concepteur doit alors déplacer les places, reconsidérer leurs angles et vérifier à nouveau les cheminements. Une modification locale peut ainsi remettre en cause l'organisation de tout un niveau.
+
+Le projet 13, réalisé à l'EMSI de Tanger dans le cadre du module de développement d'applications d'intelligence artificielle, porte sur cette phase d'étude. Son point de départ est un dessin architectural au format DXF ou DWG. Le résultat attendu est un ensemble de variantes chiffrées que le concepteur peut examiner, comparer et transmettre pour validation.
+
+\section*{Problématique}
+Comment exploiter les informations parfois incomplètes d'un plan pour proposer plusieurs implantations de stationnement, tout en rendant explicites les compromis entre le nombre de places, la circulation et l'accessibilité aux personnes à mobilité réduite (PMR)~?
+
+La question comporte deux difficultés. La première concerne la lecture du dessin. Un rectangle peut représenter un poteau, une gaine ou un élément de mobilier. La seconde concerne la décision. Le classement des implantations change selon que le concepteur privilégie la capacité, la largeur des voies ou la proximité d'un accès piéton.
+
+\section*{Démarche retenue}
+Nous suivons un même garage de 34~m sur 22~m depuis la lecture du plan jusqu'à l'export. Cet exemple permet de retrouver une mesure sur le dessin, dans l'interface puis dans les résultats archivés. Des terrains de géométries différentes, dont plusieurs contours situés à Tanger et à Agadir, permettent ensuite d'examiner les limites de cette première étude.
+
+Le premier chapitre précise les besoins et les critères de recette. Le deuxième décrit les échanges entre les composants. Le troisième expose les méthodes de reconnaissance et d'optimisation. Le quatrième présente la réalisation et le passage de Streamlit à Parkform. Le dernier chapitre confronte les mesures aux objectifs et précise les vérifications qui restent nécessaires avant toute utilisation sur site.

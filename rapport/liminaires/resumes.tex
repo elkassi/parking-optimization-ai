@@ -1,0 +1,21 @@
+% !TeX root = ../main.tex
+\chapitrelibre{Résumé et abstract}
+\section*{Résumé}
+Un parking de 24 places peut imposer un trajet deux fois plus long qu'un autre de même capacité pour rejoindre un accès à pied. Ce constat, observé sur le garage d'essai du projet, motive le développement de Parkform. À partir d'un plan de dessin assisté par ordinateur, l'application propose des implantations et mesure les conséquences de chaque choix sur la capacité, la circulation et l'accessibilité.
+
+La lecture des calques fournit une première description des obstacles. OpenCV et des règles géométriques complètent cette lecture. Une forêt aléatoire intervient sur les formes encore ambiguës. Le moteur construit ensuite des rangées et des voies, puis sélectionne des places compatibles à l'aide du solveur CP-SAT. Les variantes sont présentées dans une interface web et peuvent être exportées pour examen.
+
+L'étude distingue les essais de reconnaissance sur des formes synthétiques des comparaisons d'implantations sur 19 plans. Les résultats dépendent de l'échelle et des accès déclarés. La validation des dimensions et de la conformité reste du ressort d'un professionnel.
+
+\noindent\textbf{Mots-clés}\quad Stationnement, CAO, vision par ordinateur, optimisation sous contraintes, accessibilité.
+
+\begin{otherlanguage}{english}
+\section*{Abstract}
+Two layouts can accommodate the same number of cars while providing very different walking distances from accessible spaces to the pedestrian entrance. Parkform makes this trade-off visible by producing alternative parking layouts from a two-dimensional CAD plan.
+
+The application reads drawing layers, applies geometric rules and uses a random forest to classify unresolved shapes. A constraint solver selects compatible spaces along candidate aisles. The user can compare layouts, save a study and export a selection for review.
+
+We evaluate shape recognition on synthetic examples and compare parking layouts across 19 drawings. The results describe the geometry and assumptions supplied to the system. A qualified professional must still check the dimensions, vehicle movements and regulatory requirements for each site.
+
+\noindent\textbf{Keywords}\quad Parking layout, CAD, computer vision, constraint programming, accessibility.
+\end{otherlanguage}

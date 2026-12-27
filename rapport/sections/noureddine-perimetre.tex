@@ -1,0 +1,31 @@
+% !TeX root = ../main.tex
+\section{Périmètre et hypothèses}
+Le moteur traite un niveau en deux dimensions. Une vue en perspective aide à lire les rangées et à repérer les obstacles. Le calcul utilise la projection au sol. Une différence de hauteur, une pente de rampe ou le gabarit vertical d'un véhicule exigent des informations supplémentaires.
+
+Les dimensions configurées dans le logiciel servent d'hypothèses de calcul. La lecture d'un fichier DWG dépend de la disponibilité d'un convertisseur. Lorsqu'un dessin porte une unité ambiguë ou qu'un symbole ne peut être interprété avec suffisamment de certitude, la correction du plan revient à l'utilisateur.
+
+\section{Critères de recette}
+Chaque exigence est associée à un contrôle observable. Le cahier des charges fixe l'objectif. Les fichiers d'essai permettent de distinguer un défaut de lecture, une absence de solution et une erreur de restitution.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}p{3.35cm}X@{}}
+\toprule
+\textbf{Exigence} & \textbf{Contrôle proposé}\\
+\midrule
+Lecture du dessin & Ouvrir le même garage en mètres, centimètres et millimètres. Retrouver une emprise de 748~m$^2$.\\
+Reconnaissance & Comparer les objets détectés aux annotations et examiner les absences ainsi que les faux positifs.\\
+Accessibilité & Partir de deux places réservées, en demander trois de plus et contrôler le minimum de cinq après recalcul.\\
+Comparaison & Classer les variantes du garage par score et vérifier que les trois profils choisis restent dans cet ordre à l'export.\\
+Traçabilité & Enregistrer deux fois un même calcul et contrôler son identifiant dans l'historique local.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Comparaison avec une étude manuelle}
+Dans un dessin préparé à la main, deux variantes peuvent diverger parce que le concepteur a modifié à la fois l'angle des places et la largeur de voie. Il devient alors difficile d'attribuer un gain de capacité à un seul paramètre. Nous retenons un protocole plus simple pour comparer deux angles. Le contour, les obstacles, les accès et le quota PMR sont fixés avant chaque essai. La comparaison porte sur le même profil et la même durée de recherche.
+
+Une proposition manuelle reste utile comme point de référence. Sur le garage d'essai, elle compte 22 places. Un résultat supérieur à ce seuil justifie d'examiner les positions ajoutées, les dégagements et le parcours piéton. Le nombre seul ne suffit pas pour accepter la proposition.
+
+\section{Organisation du travail}
+L'équipe a réparti les responsabilités entre la lecture des plans, l'optimisation, les services de données, le suivi des expériences et l'interface. Cette séparation impose de préciser les informations échangées. Pour interpréter le résultat d'une variante, il faut pouvoir retrouver le dessin d'origine, les paramètres appliqués et le calcul ayant produit les indicateurs. Ces liens guident la conception présentée au chapitre suivant.

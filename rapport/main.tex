@@ -1,0 +1,21 @@
+% Parkform | Rapport de projet | Compiler deux fois avec pdfLaTeX.
+\documentclass[12pt,a4paper,oneside,openany]{report}
+\input{style}
+\input{equipe}
+\begin{document}
+\hypersetup{pageanchor=false}
+\input{liminaires/couverture}
+\pagenumbering{roman}
+\hypersetup{pageanchor=true}
+\input{liminaires/resumes}
+{\small\setlength{\parskip}{0pt}\tableofcontents}
+\clearpage
+\pagenumbering{arabic}
+\input{chapitres/introduction}
+\input{chapitres/01-besoins}
+\input{chapitres/02-conception}
+\input{chapitres/03-methodes}
+\input{chapitres/04-realisation}
+\input{chapitres/05-resultats}
+\input{chapitres/conclusion}
+\end{document}
