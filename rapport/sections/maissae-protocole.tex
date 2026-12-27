@@ -28,6 +28,96 @@ Les versions en centimètres et en millimètres du garage décrivent la même g�
 
 À la révision \texttt{\revision}, le catalogue de Parkform compte 24~dessins. Le dessin supplémentaire, \texttt{Demo-3-sources.dxf}, a été ajouté pour la démonstration de la détection, après la constitution de l'inventaire. Il ne fait pas partie de la campagne.
 
+\subsection*{Présentation des plans et de leurs sources}
+Pour distinguer immédiatement les fichiers fournis par l'enseignant, les plans adaptés par l'équipe et les dessins synthétiques créés pour les tests, les trois familles du corpus sont présentées ci-dessous avec leur provenance, un aperçu réel du \emph{Plan d'entrée} lu par le moteur CAO de Parkform et leur rôle dans la recette.
+
+\paragraph{1. Fichiers fournis par l'enseignant et contour dérivé.}
+L'archive fournie pour le projet (\texttt{projet-001.zip}) contient quatre fichiers de plans, recensés dans le tableau~\ref{tab:corpus-cours}. Trois fichiers CAO originaux sont repris tels quels dans le dépôt~; le quatrième, au format PDF, n'est pas directement lisible par l'import CAO et fait l'objet d'un contour vectoriel dérivé.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption[Fichiers de \texttt{projet-001.zip}]{Fichiers de l'archive \texttt{projet-001.zip} et correspondance dans le dépôt}
+\label{tab:corpus-cours}
+\begin{tabularx}{\linewidth}{@{}llX@{}}
+\toprule
+\textbf{Fichier fourni} & \textbf{Format / statut} & \textbf{Rôle dans la recette et remarques}\\
+\midrule
+\texttt{terrain-exemple.dxf} & DXF R12 (original) & Import direct d'un contour à 6~sommets ($64{,}2 \times 42{,}5$~m, $2\,263~\text{m}^2$).\\
+\texttt{terrain-01.dwg} & DWG (converti) & Test de conversion via LibreDWG (\texttt{dwg2dxf})~; en-tête en pouces, évalué en mètres ($46{,}2 \times 25{,}5$~m).\\
+\texttt{parking\_amenagement.dxf} & DXF (original) & Réaménagement sans unité d'en-tête (forcée en m)~; calque \texttt{5\_ARBRES} en exclusion, marquages existants ignorés.\\
+\texttt{terrain-02.pdf} & PDF A3 (dérivé) & Non lisible par l'import CAO et sans cotation~; contour extrait dans \texttt{terrain-02\_hypothese\_m.dxf} (échelle hypothétique en m).\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+La lecture de \texttt{terrain-01.dwg} impose la présence du convertisseur externe LibreDWG (\texttt{dwg2dxf})~: sans lui, le format DWG binaire reste illisible par \texttt{ezdxf}. Une fois converti, son en-tête déclare des pouces, ce qui nécessite de forcer l'unité en mètres dans Parkform pour obtenir une parcelle cohérente de $774~\text{m}^2$. La figure~\ref{fig:corpus-cours} présente le \emph{Plan d'entrée} des quatre dessins avant tout placement.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/corpus/corpus-cours-entrees.png}
+\caption[Plans fournis (archive du cours)]{Plans d'entrée issus de l'archive \texttt{projet-001.zip}~: (a)~DXF original, (b)~DWG original converti via LibreDWG en mètres, (c)~DXF de réaménagement avec arbres en exclusion, (d)~contour dérivé de \texttt{terrain-02.pdf} à échelle hypothétique.}
+\label{fig:corpus-cours}
+\end{figure}
+
+\paragraph{2. Plans et contours adaptés par l'équipe.}
+Sept dessins proviennent de sources publiques adaptées pour évaluer le moteur sur des géométries réalistes~: quatre contours de parkings de surface au Maroc issus d'\href{https://www.openstreetmap.org/copyright}{OpenStreetMap} (© les contributeurs d'OpenStreetMap, licence \href{https://opendatacommons.org/licenses/odbl/1-0/}{ODbL~1.0}), deux schémas de sous-sols estimés à Tanger (Charf-Mghogha) et une approximation du niveau~$-2$ de l'hôpital HUCA d'Oviedo.
+
+Les quatre contours marocains sont extraits des objets OpenStreetMap suivants~: \texttt{T01\_Rue\_Angleterre.dxf} (\href{https://www.openstreetmap.org/way/307233052}{way~307233052}, $1\,585~\text{m}^2$), \texttt{T02\_Malabata.dxf} (\href{https://www.openstreetmap.org/way/1110427327}{way~1110427327}, $4\,588~\text{m}^2$), \texttt{T03\_Zone\_sportive.dxf} (\href{https://www.openstreetmap.org/way/1326295413}{way~1326295413}, $6\,218~\text{m}^2$) et \texttt{Agadir\_parking\_2\_OSM.dxf} (\href{https://www.openstreetmap.org/way/385412451}{way~385412451}, $4\,818~\text{m}^2$). Seule l'emprise au sol (\texttt{EMPRISE}) est conservée, tournée sur son rectangle englobant minimal en repère local non géoréférencé~; les accès et obstacles internes n'ont pas été relevés sur site et restent des hypothèses de travail. La figure~\ref{fig:corpus-osm} montre ces quatre \emph{Plans d'entrée}. La \emph{Variante calculée} multi-allées de Malabata (191~places sur deux allées) est déjà présentée à la figure~\ref{haitham-fig:malabata}, et l'arbitrage capacité/circulation sur les quatre sites au tableau~\ref{tab:terrain} et à la figure~\ref{fig:ecart}.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/corpus/corpus-osm-entrees.png}
+\caption[Contours OSM (Tanger et Agadir)]{Plans d'entrée des quatre contours adaptés d'après © les contributeurs d'\href{https://www.openstreetmap.org/copyright}{OpenStreetMap} (ODbL~1.0), avant placement. Voir la figure~\ref{haitham-fig:malabata} pour la variante calculée multi-allées de Malabata.}
+\label{fig:corpus-osm}
+\end{figure}
+
+Les deux schémas de sous-sols de Mghogha (\texttt{Tanger\_\allowbreak Mghogha\_\allowbreak 05\_\allowbreak rampe\_\allowbreak estimation.dxf} et \texttt{Tanger\_\allowbreak Mghogha\_\allowbreak 02\_\allowbreak monte\_\allowbreak voitures\_\allowbreak estimation.dxf}) ont été retracés à partir d'aperçus publics (feuilles~5 et~2 d'un dossier architectural de janvier 2025, sans redistribution des fichiers originaux), à des échelles estimées de $19{,}2$ et $19{,}4$~px/m~: ils matérialisent respectivement une rampe d'environ $4{,}70$~m (6~poteaux présumés) et une encoche de monte-voitures d'environ $2{,}37$~m (4~poteaux présumés). Le niveau adapté d'Oviedo (\texttt{Oviedo\_HUCA\_N2\_\allowbreak approximation.dxf}) est retracé d'après la figure~1 de Garcia-Gonzalez et coll. (2022, \href{https://doi.org/10.3390/powders1040013}{doi:10.3390/powders1040013}, licence \href{https://creativecommons.org/licenses/by/4.0/}{CC~BY~4.0}) et mis à l'échelle sur la surface publiée de $9\,643~\text{m}^2$ ($80{,}7 \times 120{,}2$~m, 148~poteaux présumés, 7~noyaux d'exclusion et 2~rampes probables). La figure~\ref{fig:corpus-sous-sols} regroupe leurs \emph{Plans d'entrée}. Le \emph{Diagnostic} obtenu sur le monte-voitures de Mghogha est détaillé à la figure~\ref{haitham-fig:mghogha}, et le gain multi-allées sur Oviedo au tableau~\ref{haitham-tab:multi}. \emph{Ces contours cartographiques et ces schémas estimés ne constituent pas des relevés cotés certifiés~:} leurs dimensions, poteaux et accès servent uniquement de cas d'essai.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/corpus/corpus-sous-sols-entrees.png}
+\caption[Sous-sols estimés et Oviedo]{Plans d'entrée non certifiés~: (a)~Mghogha feuille~5 (rampe estimée), (b)~Mghogha feuille~2 (encoche monte-voitures~; voir le diagnostic à la figure~\ref{haitham-fig:mghogha}), (c)~approximation du niveau~$-2$ d'Oviedo HUCA (148~poteaux présumés).}
+\label{fig:corpus-sous-sols}
+\end{figure}
+
+\paragraph{3. Dessins synthétiques et cas de test.}
+Les dessins créés par l'équipe sont séparés des deux familles précédentes et regroupent trois sous-ensembles~:
+\begin{itemize}
+  \item \textbf{Garage annoté} (\texttt{01\_plan\_test\_m.dxf}, \texttt{02\_plan\_test\_cm.dxf} et \texttt{03\_\allowbreak plan\_\allowbreak test\_\allowbreak mm.dxf})~: même géométrie de $34 \times 22$~m ($748~\text{m}^2$) déclinée en trois unités pour vérifier la normalisation. Seule la version en mètres entre dans la campagne comparative~; ses \emph{Variantes calculées} en 2D, 3D et par angles sont déjà illustrées aux figures~\ref{fig:streamlit}, \ref{fig:park2d}, \ref{fig:park3d}, \ref{haitham-fig:benchmark} et~\ref{haitham-fig:mixte}.
+  \item \textbf{Plans de détection}~: \texttt{plan\_vision.dxf} ($38 \times 26$~m, $988~\text{m}^2$, 12~objets annotés sur calques anonymes) appartient à l'inventaire et à la campagne (comparaison dans Streamlit à la figure~\ref{sara-fig-streamlit-detection}, mesures au tableau~\ref{sara-tab-plan-vision}). Le dessin \texttt{Demo-3-sources.dxf} constitue la 24\textsuperscript{e}~entrée du catalogue Parkform, ajoutée après l'inventaire historique des 23~dessins et exclue des 19~cas comparés (démonstration des trois origines d'identification à la figure~\ref{sara-fig-demo-3-sources}).
+  \item \textbf{Cas synthétiques et bancs de charge} (\texttt{S01\_traversee.dxf} à \texttt{S06\_t\_\allowbreak decentre.dxf}, \texttt{banc\_142m.dxf}, \texttt{banc\_220m.dxf})~: 8~plans vérifiant des géométries variées (L, U, T, trapèze, portails décalés), les versions DXF R2000 à R2018, les unités m/cm/mm et la tenue en charge jusqu'à 220~m de portée.
+\end{itemize}
+
+La figure~\ref{fig:corpus-synthetiques} montre le \emph{Plan d'entrée} de trois cas représentatifs de cette famille~: \texttt{plan\_vision.dxf} (après lecture des 12~objets détectés), \texttt{S04\_cour\_U.dxf} (cour en~U avec obstacles et accès multiples) et \texttt{banc\_142m.dxf} (banc de charge rectiligne).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/corpus/corpus-synthetiques-entrees.png}
+\caption[Plans synthétiques et détection]{Plans d'entrée synthétiques~: (a)~\texttt{plan\_vision.dxf} avec les 12~objets détectés (voir la comparaison à la figure~\ref{sara-fig-streamlit-detection}), (b)~\texttt{S04\_cour\_U.dxf}, (c)~\texttt{banc\_142m.dxf}.}
+\label{fig:corpus-synthetiques}
+\end{figure}
+
+Le tableau~\ref{tab:corpus-synthese} résume la correspondance entre les trois familles, les décomptes du corpus (23~dessins dans l'inventaire historique, 19~cas dans la campagne comparative et 24~entrées dans le catalogue Parkform) et les figures associées.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption[Synthèse des trois familles]{Correspondance entre familles de plans, décomptes et illustrations du rapport}
+\label{tab:corpus-synthese}
+\begin{tabularx}{\linewidth}{@{}Xrrrl@{}}
+\toprule
+\textbf{Famille} & \textbf{Inv.} & \textbf{Camp.} & \textbf{Cat.} & \textbf{Figures (entrée / résultat)}\\
+\midrule
+Fournis (\texttt{projet-001.zip}) & 4 & 4 & 4 & Fig.~\ref{fig:corpus-cours}\\
+Adaptés (OSM, Mghogha, Oviedo) & 7 & 5 & 7 & Fig.~\ref{fig:corpus-osm}, \ref{fig:corpus-sous-sols} / Fig.~\ref{haitham-fig:malabata}, \ref{fig:ecart}, \ref{haitham-fig:mghogha}\\
+Synthétiques et détection & 12 & 10 & 13 & Fig.~\ref{fig:corpus-synthetiques} / Fig.~\ref{fig:park2d}, \ref{sara-fig-demo-3-sources}, \ref{sara-fig-streamlit-detection}\\
+\midrule
+\textbf{Total} & \textbf{23} & \textbf{19} & \textbf{24} & ---\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
 \subsection*{Les trois campagnes}
 Les 19~cas ont été calculés avec trois révisions successives du moteur. Chaque campagne a produit un fichier JSON par cas. Le tableau~\ref{tab:maissae-campagnes} indique pour chacune la révision, le dossier et le réglage ajouté.
 
