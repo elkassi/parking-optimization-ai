@@ -25,9 +25,16 @@ Doublon évité par & \texttt{generation\_id} & Numéro de version\\
 Avant d'enregistrer le modèle, le script calcule l'empreinte du fichier \texttt{.joblib}. Il la compare à celle de la fiche JSON et refuse l'enregistrement en cas d'écart. Un champ absent de la fiche n'est remplacé par aucune valeur.
 
 \subsection*{Vérification sur le garage annoté}
-Un parcours a été exécuté à la révision \texttt{\revision}, avec une base SQLite et un stockage MLflow temporaires. Une génération sans enregistrement ne crée aucun run. Deux enregistrements successifs du même calcul renvoient la même étude et le même run. L'expérience \texttt{p13-etudes} contient alors un seul run terminé, avec 19~paramètres et 65~métriques. Aucun paramètre ne contient de chemin ou de nom de fichier. Les étiquettes comprennent \texttt{analyse\_id}, \texttt{generation\_id}, \texttt{plan\_sha256} et la révision du code. L'étiquette \texttt{version\_dvc} est absente, car le dessin a été ouvert depuis le catalogue et non depuis le jeu DVC.
+Un parcours a été exécuté à la révision \texttt{\revision}, avec une base SQLite et un stockage MLflow temporaires. Dans Parkform, le garage annoté en mètres a été calculé avec les angles automatiques et deux places PMR, puis enregistré. Un calcul sans enregistrement ne crée aucun run. Un second enregistrement du même calcul, envoyé avec le même jeton puisque le bouton devient inactif, renvoie les mêmes identifiants d'étude, de génération et de run. L'expérience \texttt{p13-etudes} contient alors un seul run terminé, avec 19~paramètres et 65~métriques. Aucun paramètre ne contient de chemin ou de nom de fichier. Les étiquettes comprennent \texttt{analyse\_id}, \texttt{generation\_id}, \texttt{plan\_sha256} et \texttt{code\_version}, qui vaut \texttt{inconnu} dans cette copie de test hors dépôt Git. L'étiquette \texttt{version\_dvc} est absente~: l'index SQLite de la base temporaire ne contenait aucune version DVC, faute de synchronisation, et l'empreinte du dessin ne correspondait donc à aucun jeu indexé.
 
-La réouverture de l'étude dans la rubrique \emph{Analyse} confirme la concordance des deux sources. Le tableau~\ref{tab:maissae-reouverture} reprend les valeurs lues.
+La réouverture de l'étude depuis l'historique local, puis la rubrique \emph{Analyse}, confirme la concordance des deux sources. La figure~\ref{fig:maissae-trace} montre la carte \emph{Traçabilité}~: l'étude est lue dans l'archive SQLite, le run est lu et cohérent avec elle, son état est \texttt{FINISHED} et le temps suivi, $0{,}56$~s, égale le temps de calcul. Le tableau~\ref{tab:maissae-reouverture} reprend les effectifs par profil.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.56\linewidth]{figures/maissae/tracabilite-analyse.png}
+\caption[Traçabilité d'une étude rouverte]{Carte \emph{Traçabilité} de Parkform pour le garage annoté, rouvert depuis l'historique local. Le lecteur vérifie que l'empreinte (\texttt{dd8a320a\ldots}), l'analyse (\texttt{fcfa239b\ldots}), la génération (\texttt{ffaece57\ldots}) et le run (\texttt{3c5fa9da\ldots}) sont ceux du tableau~\ref{tab:maissae-identifiants}, et que les places et PMR des profils A à D sont identiques dans SQLite et MLflow. Version DVC~: \emph{Hors jeu indexé}.}
+\label{fig:maissae-trace}
+\end{figure}
 
 \begin{table}[!htbp]
 \centering
@@ -45,6 +52,16 @@ MLflow & 24 & 22 & 23 & 24\\
 \end{table}
 
 Le modèle de formes de la version~1.0.0 a ensuite été enregistré. Le premier appel crée un run et le second est ignoré, car la version existe déjà. Le run contient 2~paramètres, 18~métriques et les deux artefacts. Les trois métriques globales concordent avec la fiche JSON et l'empreinte du fichier correspond à celle de la fiche. Ces scores valent 1 sur 150~formes de test synthétiques. Ils ne mesurent ni la confiance d'un objet détecté, ni une performance sur des plans réels.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.86\linewidth]{figures/maissae/mlflow-modele-run.png}\par\medskip
+\includegraphics[width=.86\linewidth]{figures/maissae/mlflow-modele-artefacts.png}
+\caption[Run du modèle de formes dans MLflow]{Run \texttt{modele-formes-1.0.0} de l'expérience \texttt{p13-modele-formes}, dans l'interface MLflow (en anglais). En haut, l'onglet \emph{Overview}~: 18~métriques, qui défilent dans la liste, et les étiquettes \texttt{version}, \texttt{algorithme}, \texttt{donnees\_sha256} et \texttt{sha256\_modele}. En bas, l'onglet \emph{Artifacts}~: \texttt{shape\_classifier.joblib} et \texttt{shape\_classifier.json}. Les valeurs de 1 portent sur 150~formes synthétiques.}
+\label{fig:maissae-modele}
+\end{figure}
+
+La figure~\ref{fig:maissae-modele} permet de contrôler la version~1.0.0, le nombre de métriques et la présence des deux artefacts.
 
 \subsection*{Fonctionnement sans suivi}
 Le même parcours a été repris avec \texttt{P13\_MLFLOW\_DISABLED=1}. L'enregistrement aboutit avec l'état \texttt{desactive} et le second enregistrement renvoie la même étude. À la réouverture, les colonnes SQLite restent renseignées et les colonnes MLflow sont vides. L'export JSON répond normalement et aucun stockage MLflow n'est créé.
