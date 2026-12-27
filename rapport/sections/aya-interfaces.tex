@@ -46,35 +46,21 @@ La vue \emph{Comparaison} réunit les variantes et les essais d'angles sur un m�
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=.85\linewidth]{figures/interface/comparaison.png}
+\includegraphics[width=.96\linewidth]{figures/interface/comparaison.png}
 \caption[Comparaison des variantes du garage]{Comparaison des quatre variantes du garage dans Parkform. Les filtres de profils et d'angles pilotent les cartes, le bandeau d'écart et les graphiques détaillés.}
 \label{fig:comparaison}
 \end{figure}
 
 La figure~\ref{fig:comparaison} rend lisible le compromis entre objectifs. Les vignettes présentent les quatre variantes avec leur score arrondi à une décimale (\texttt{A}~: $72{,}9$ ; \texttt{B}~: $70{,}1$ ; \texttt{C}~: $75{,}2$ ; \texttt{D}~: $77$). Le bandeau vert chiffre l'écart de \texttt{B} par rapport à \texttt{A}~: deux places en moins pour $+16{,}67$ points de circulation et $+8{,}64$~m$^2$ libres. Les six graphiques détaillent les valeurs à deux décimales, complétés plus bas dans la page par le tableau d'indicateurs et le graphique \emph{Capacité par angle}.
 
-\subsection*{Contrôle des calques dans la vue Analyse}
-En complément des couches visuelles de la vue \emph{Conception}, la vue \emph{Analyse} (composant \texttt{studio\_src/vision-details.js}) relie chaque entité du dessin à son origine exacte~: \emph{Calque}, \emph{Règle}, \emph{Modèle} ou \emph{Non renseignée}. Un clic sur une ligne du tableau met en évidence l'objet correspondant sur le plan technique 2D. La confiance en pourcentage n'est affichée que pour une prédiction issue du modèle (seuil de 80~\%), et une fenêtre dédiée permet de comparer côte à côte les trois modes de lecture (calques seuls, calques et règles, puis calques, règles et modèle) tout en exportant le rapport \texttt{comparaison-vision.json}. La fiche du modèle rappelle par ailleurs la version de l'application (\texttt{3.0.0-dev}), la disponibilité réelle du classifieur binaire et son état d'usage sur l'étude affichée (ici non sollicité puisque OpenCV est désactivé).
-
-\subsection*{Parcours Assistant puis Exporter}
-Streamlit et Parkform partagent le module \texttt{parking/assistant.py}, un interpréteur local en français sans appel distant qui reconnaît quatre actions~: afficher un profil (\texttt{A}--\texttt{D}), classer deux à quatre variantes par score, ajuster le minimum PMR (entre 0 et 20) ou afficher l'aide. Les phrases ambiguës, composées ou négatives sont rejetées sans modifier l'étude, et un historique de session mémorise les derniers échanges (8 dans Streamlit, 12 dans Parkform).
-
-\begin{figure}[!htbp]
-\centering
-\includegraphics[width=.435\linewidth]{figures/aya/parkform-assistant-top3.png}\hspace{1.2em}%
-\includegraphics[width=.435\linewidth]{figures/aya/parkform-exporter-dca.png}
-\caption[Parcours Assistant puis Exporter dans Parkform]{Parcours dans Parkform sur le garage annoté en mètres (angles automatiques, 2 PMR, OpenCV désactivé, révision \texttt{\revision}). À gauche~: l'assistant après «~Comparer les trois meilleures implantations~». À droite~: \emph{Exporter l'étude} avec \texttt{A}, \texttt{C} et \texttt{D} cochés, \texttt{B} décoché et les quatre formats.}
-\label{fig:aya-parkform-export}
-\end{figure}
-
-La figure~\ref{fig:aya-parkform-export} illustre cet enchaînement sur le garage annoté. Après validation dans l'assistant, Parkform ouvre \emph{Comparaison} dans l'ordre du score (\texttt{D}, \texttt{C}, \texttt{A}) puis pré-coche les trois profils retenus dans \emph{Exporter} en excluant \texttt{B}. Le lecteur vérifie ainsi les variantes incluses et les quatre formats (PDF, DXF limité à une variante, JSON et ZIP). Dans le bundle compilé de la révision \texttt{\revision}, les cases restent listées par ordre alphabétique à l'écran alors que l'ordre \texttt{D}, \texttt{C}, \texttt{A} est vérifié dans le ZIP sélectif au chapitre~5 (figure~\ref{fig:aya-streamlit-selection} pour Streamlit).
-
 \subsection*{Synthèse comparative des deux interfaces}
-Le tableau~\ref{tab:aya-interfaces} compare les deux interfaces à moteur identique sur le garage annoté~: Streamlit privilégie la lecture par onglets et le recalcul immédiat après commande PMR, tandis que Parkform réunit plan 2D/3D, filtres sans recalcul et pré-cochage d'export autour d'une génération explicite.
+Le tableau~\ref{tab:aya-interfaces} compare les deux interfaces sur ce même garage. Il précise où retrouver les réglages, la vue du plan, les filtres et l'export.
 
-\begin{table}[!htbp]
-\centering\small
-\caption[Comparaison de Streamlit et Parkform]{Comparaison de Streamlit et Parkform sur le garage annoté (révision \texttt{\revision}).}
+\begin{center}
+\begin{minipage}{\linewidth}
+\small
+\captionsetup{hypcap=false}
+\captionof{table}[Comparaison de Streamlit et Parkform]{Comparaison de Streamlit et Parkform sur le garage annoté (révision \texttt{\revision}).}
 \label{tab:aya-interfaces}
 \begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
 \toprule
@@ -87,4 +73,22 @@ Commande PMR & Recalcul immédiat après validation & Quota mis en attente avant
 Export & Boutons dédiés et onglet \emph{Exports} & Modale précochée selon \emph{Comparaison}\\
 \bottomrule
 \end{tabularx}
-\end{table}
+\end{minipage}
+\end{center}
+
+\pagebreak
+\subsection*{Contrôle des calques dans la vue Analyse}
+Dans \emph{Analyse}, cliquer sur un objet repère sa position sur le plan 2D. Le panneau compare les trois modes de lecture et exporte \texttt{comparaison-vision.json}. Les origines et la confiance du modèle sont détaillées à la figure~\ref{sara-fig-demo-3-sources}.
+
+\subsection*{Parcours Assistant puis Exporter}
+Le module local \texttt{parking/assistant.py} affiche un profil, classe les variantes, ajuste le minimum PMR (de 0 à 20) ou affiche l'aide. Il rejette les commandes ambiguës, composées ou négatives. Streamlit conserve huit échanges en session et Parkform douze.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.485\linewidth]{figures/aya/parkform-assistant-top3.png}\hspace{.7em}%
+\includegraphics[width=.485\linewidth]{figures/aya/parkform-exporter-dca.png}
+\caption[Parcours Assistant puis Exporter dans Parkform]{Parcours dans Parkform sur le garage annoté en mètres (angles automatiques, 2 PMR, OpenCV désactivé, révision \texttt{\revision}). À gauche~: l'assistant après «~Comparer les trois meilleures implantations~». À droite~: \emph{Exporter l'étude} avec \texttt{A}, \texttt{C} et \texttt{D} cochés, \texttt{B} décoché et les quatre formats.}
+\label{fig:aya-parkform-export}
+\end{figure}
+
+La figure~\ref{fig:aya-parkform-export} montre le parcours vers l'export. Après le classement D, C, A, Parkform ouvre \emph{Comparaison}. L'export pré-coche ces profils et les affiche par ordre alphabétique. Le chapitre~5 vérifie l'ordre D, C, A dans le ZIP et montre le parcours Streamlit (figure~\ref{fig:aya-streamlit-selection}).

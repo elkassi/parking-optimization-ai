@@ -1,33 +1,29 @@
 % !TeX root = ../main.tex
 \section{Du dessin vectoriel aux obstacles}
-Un plan DXF contient des entités de dessin, par exemple des segments, des polylignes et des blocs. Le lecteur \texttt{ezdxf} en extrait les géométries. Pour un fichier DWG, le traitement passe par une conversion préalable au format DXF. L'échelle est appliquée avant de comparer une largeur à celle d'un obstacle ou d'une place.
-
-Lorsqu'un calque désigne explicitement un mur ou un poteau, le programme conserve cette information. Si la détection est activée, les formes restantes sont examinées par OpenCV et par les règles géométriques. La présence de marches répétées peut, par exemple, orienter l'interprétation d'un escalier. Une forme que les règles ne résolvent pas peut être soumise au classifieur.
+Le lecteur \texttt{ezdxf} extrait les segments, polylignes et blocs du DXF. Un DWG est d'abord converti en DXF et les dimensions ramenées en mètres. La lecture conserve les classes explicites des calques. Si OpenCV est activé, les formes restantes passent par les règles géométriques, puis par le classifieur pour les cas encore ambigus.
 
 \diagramme[Décision du classifieur]{sara-decision}{Décision de classification pour une forme restant à identifier.}{fig:decision}
 
-Dans la figure~\ref{fig:decision}, la catégorie prédite et le niveau de confiance déterminent ensemble l'issue de la décision. Une prédiction rejetée peut conduire à une vérification manuelle. Ainsi, le nombre d'appels au modèle peut dépasser le nombre de classifications effectivement retenues.
+La figure~\ref{fig:decision} montre comment la classe et la confiance déterminent l'acceptation. Une prédiction rejetée laisse l'objet à vérifier et augmente le nombre d'appels sans augmenter le nombre de classifications retenues.
 
 \section{Représentation d'une forme}
-Pour comparer des formes d'orientations différentes, le moteur utilise un rectangle englobant orienté. Ses deux dimensions, leur rapport, l'aire du contour, sa circularité, sa rectangularité, le nombre de sommets et le nombre de marches constituent huit caractéristiques numériques.
+Le modèle reçoit huit caractéristiques, dans l'ordre suivant. Les dimensions sont exprimées en mètres et l'aire en mètres carrés.
 
-Soient $S$ l'aire, $P$ le périmètre et $w$ et $l$ les côtés du rectangle englobant. Deux caractéristiques sans unité décrivent la compacité et le remplissage du rectangle,
-\[
-  C=\frac{4\pi S}{P^2}, \qquad R=\frac{S}{wl}.
-\]
-Un carré et un rectangle allongé remplissent chacun leur rectangle englobant. Leur rectangularité vaut donc un. Leur rapport de côtés et leur circularité diffèrent. La combinaison des caractéristiques aide à distinguer ces deux situations.
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\textbf{Caractéristiques} & \textbf{Mesures}\\
+\midrule
+\texttt{width\_m}, \texttt{length\_m} & Côtés $w$ et $l$ du rectangle englobant orienté \\
+\texttt{aspect\_ratio}, \texttt{area\_m2} & Rapport $l/w$ et aire $S$ du contour \\
+\texttt{circularity}, \texttt{rectangularity} & Compacité $4\pi S/P^2$ et remplissage $S/(wl)$, où $P$ est le périmètre \\
+\texttt{nb\_vertices}, \texttt{nb\_steps} & Sommets du polygone approximé et marches transversales détectées \\
+\bottomrule
+\end{tabularx}
+\end{center}
 
-Les huit caractéristiques transmises au classifieur sont calculées en mètres (ou sans unité pour les rapports), dans l'ordre exact suivant~:
-\begin{enumerate}
-  \item \texttt{width\_m}~: largeur minimale du rectangle englobant orienté ;
-  \item \texttt{length\_m}~: longueur du rectangle englobant orienté ;
-  \item \texttt{aspect\_ratio}~: rapport \texttt{length\_m / width\_m} ;
-  \item \texttt{area\_m2}~: aire du contour ;
-  \item \texttt{circularity}~: compacité $C = 4\pi S / P^2$ ;
-  \item \texttt{rectangularity}~: taux de remplissage $R = S / (wl)$ ;
-  \item \texttt{nb\_vertices}~: nombre de sommets du polygone approximé ;
-  \item \texttt{nb\_steps}~: nombre de marches transversales détectées (pour les escaliers).
-\end{enumerate}
+Un carré et un rectangle allongé peuvent avoir le même remplissage. Leur rapport de côtés et leur compacité aident à les distinguer.
 
 \section{Apprentissage et décision}
 La forêt aléatoire regroupe 100 arbres de décision. Chaque arbre apprend des séparations à partir d'un échantillon des données et d'une partie des variables. Pour une forme nouvelle, le classifieur agrège les estimations des arbres sur cinq catégories possibles.
@@ -47,12 +43,8 @@ Reproduction & Graine 42, version du modèle 1.0.0\\
 \end{tabularx}
 \end{center}
 
-Pour garantir la reproductibilité, l'environnement fige \texttt{scikit-learn==1.10.0} et la fiche du modèle \texttt{models/shape\_classifier.json} (version~1.0.0, générée le 26~décembre~2026) consigne les empreintes SHA-256 du jeu d'entraînement et de l'artefact \texttt{.joblib}.
+L'environnement utilise \texttt{scikit-learn==1.10.0}. Datée du 26~décembre~2026, la fiche du modèle \texttt{models/}\allowbreak\texttt{shape\_classifier.json} contient les empreintes SHA-256 du jeu et de l'artefact. En cas de fichier absent, corrompu ou d'entrée invalide, la reconnaissance se replie sur les règles heuristiques. Les formes ambiguës, comme un grand cercle isolé de plus de 1~m de diamètre, restent à vérifier.
 
-Si le fichier modèle est absent, corrompu ou reçoit des entrées invalides, la chaîne OpenCV se replie automatiquement sur les règles heuristiques de \texttt{parking/vision.py}. Les formes ambiguës, par exemple un grand cercle isolé de diamètre supérieur à $1{,}00$~m, ne sont pas forcées et demeurent signalées pour vérification manuelle.
-
-Le score de confiance décrit la prédiction du classifieur. L'interface conserve aussi l'origine de chaque objet. Ce renseignement est essentiel lors d'une démonstration. Un poteau correctement reconnu à partir de son calque ne donne aucune information sur la performance de la forêt aléatoire.
-
-Pour isoler la contribution du modèle, on conserve le dessin et l'échelle, puis on compare une lecture limitée aux calques, une lecture avec les règles et une lecture incluant le classifieur. Il faut alors examiner les objets dont la classe a changé. Le chapitre~5 présente séparément l'essai de détection sur plan annoté et les résultats obtenus sur les formes synthétiques.
+L'origine et la confiance s'interprètent séparément. Pour isoler la contribution du modèle, la comparaison garde le dessin et son échelle constants, puis examine les objets dont la classe change entre calques seuls, règles, et règles avec modèle. Le chapitre~5 sépare l'essai sur plan de l'évaluation synthétique.
 
 Le moteur retient une prédiction de mur, de poteau, de porte ou d'escalier si la confiance atteint $0{,}80$. Une prédiction de la catégorie \emph{autre} ne suffit pas à ajouter un obstacle. Ce seuil est un choix d'implémentation que des essais sur des symboles ambigus permettraient d'affiner.

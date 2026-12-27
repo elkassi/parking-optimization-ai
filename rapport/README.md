@@ -1,6 +1,6 @@
 # Parkform · Rapport collaboratif V2
 
-**[Lire le PDF de départ](apercu/Parkform.pdf)** · [Fichier maître](main.tex) · [Sources PlantUML](diagrammes/) · [Code étudié au commit 9017903](https://github.com/elkassi/parking-optimization-ai/tree/9017903)
+**[Lire le rapport intégré](apercu/Parkform.pdf)** · [Fichier maître](main.tex) · [Sources PlantUML](diagrammes/) · [Code étudié au commit 9017903](https://github.com/elkassi/parking-optimization-ai/tree/9017903)
 
 Les cinq chapitres ont déjà un texte de départ, une introduction et une conclusion. Le PDF est une version de travail commune. Chacun vérifie et développe les passages liés à son domaine dans plusieurs chapitres. Les contributions peuvent arriver dans n'importe quel ordre.
 

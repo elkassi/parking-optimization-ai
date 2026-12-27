@@ -1,0 +1,24 @@
+@startuml
+!pragma layout smetana
+left to right direction
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontColor #24342F
+skinparam defaultFontSize 17
+skinparam ArrowColor #42554E
+skinparam nodesep 28
+skinparam ranksep 32
+skinparam rectangle {
+  BackgroundColor #F4F8F5
+  BorderColor #52645C
+  RoundCorner 6
+}
+rectangle "Branche dédiée\nModifier les fichiers" as A
+rectangle "Publication\nCommit et push" as B
+rectangle "Demande de fusion\nNotifier l'équipe" as C
+rectangle "Relecture et tests\nIntégrer après validation" as D #E7EFE9
+A --> B
+B --> C
+C --> D
+@enduml

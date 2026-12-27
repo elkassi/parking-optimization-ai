@@ -8,7 +8,7 @@ Sur un même dessin, chaque objet conservé porte la trace de son origine afin d
 \begin{figure}[ht]
 \centering
 \includegraphics[width=\linewidth]{figures/sara/demo-3-sources-origine.png}
-\caption{Origine des objets sur \texttt{Demo-3-sources.dxf} dans Parkform (détection OpenCV~: \emph{Règles + modèle}). Le lecteur peut vérifier la coexistence des trois origines, le compteur du modèle (\emph{2 appel(s), 2 prédiction(s) retenue(s)}) et les scores de confiance réservés au classifieur.}
+\caption[Origine des objets dans Parkform]{Origine des objets sur \texttt{Demo-3-sources.dxf} dans Parkform (détection OpenCV~: \emph{Règles + modèle}). Le lecteur peut vérifier la coexistence des trois origines, le compteur du modèle (\emph{2 appel(s), 2 prédiction(s) retenue(s)}) et les scores de confiance réservés au classifieur.}
 \label{sara-fig-demo-3-sources}
 \end{figure}
 
@@ -17,8 +17,21 @@ Sur cette exécution, huit objets sont listés (5 issus des calques, 1 d'une rè
   \item \textbf{Calque explicite}~: l'emprise (\texttt{2F}), les accès (\texttt{30}, \texttt{31}, \texttt{32}) et le poteau~\texttt{33} (\texttt{POTEAU}) sont lus directement depuis leurs calques sans score de confiance.
   \item \textbf{Règle OpenCV}~: le poteau~\texttt{34} (\texttt{SYMBOLES}) est reconnu par les heuristiques géométriques sans solliciter le classifieur.
   \item \textbf{Classifieur \emph{Random Forest}}~: les deux formes restantes sur \texttt{SYMBOLES} sont soumises au modèle (\emph{2 appel(s), 2 prédiction(s) retenue(s)})~: le poteau~\texttt{35} est classé avec une confiance de $99~\%$ et le mur~\texttt{36} avec une confiance de $82~\%$, tous deux au-dessus du seuil de rétention de $0{,}80$.
-  \item \textbf{Autres cas de test}~: sur \texttt{plan\_vision.dxf} avec \texttt{Settings(vision=True)}, les calques \texttt{S\_01} à \texttt{S\_04} sont résolus en 7~murs, 3~poteaux, 1~porte et 1~escalier (\texttt{inferred=True}). Dans \texttt{test\_\allowbreak explicit\_\allowbreak layer\_\allowbreak choices\_\allowbreak take\_\allowbreak priority}, les surcharges manuelles (\texttt{exclusion}/\texttt{ignore}) priment sur OpenCV. Enfin, dans \texttt{test\_\allowbreak ambiguous\_\allowbreak symbols\_\allowbreak stay\_\allowbreak unclassified\_\allowbreak and\_\allowbreak coordinates\_\allowbreak scale\_\allowbreak to\_\allowbreak metres}, un rectangle sans marches (\texttt{L\_1}), un arc sans vantail (\texttt{L\_2}) et un cercle hors emprise (\texttt{L\_3}) demeurent non classés.
+  \item \textbf{Autres cas de test}~: sur \texttt{plan\_vision.dxf}, les règles trouvent sept murs, trois poteaux, une porte et un escalier. Les tests de \texttt{test\_vision.py} vérifient aussi la priorité des surcharges manuelles et la mise en revue des formes ambiguës (rectangle sans marches, arc sans vantail et cercle hors emprise).
 \end{itemize}
 
 \subsection*{État du modèle et limites des traces}
-L'état du modèle mérite une attention particulière. Un fichier de modèle peut être présent sans qu'aucune forme ne lui soit transmise. La lecture des statistiques distingue donc la disponibilité du classifieur, le nombre d'appels et les prédictions retenues. Le compteur de prédictions peut rester à zéro si toutes les formes ont déjà été reconnues par les calques ou par les règles, ou si les réponses obtenues ont été rejetées (confiance inférieure à $0{,}80$ ou classe \emph{autre}).
+Les compteurs distinguent la disponibilité du modèle, les appels et les prédictions retenues. Un modèle disponible peut rester inutilisé si les calques et les règles suffisent. Ses réponses sont écartées si la confiance est inférieure à 0,80 ou si la classe proposée est \emph{autre}.
+
+\subsection*{Comparaison dans Streamlit}
+La rubrique \emph{Lecture du plan} permet de comparer deux lectures du dessin au même cadrage. Sur le plan annoté \texttt{plan\_vision.dxf}, en mètres, l'option \emph{Comparer sans et avec détection} conserve les cinq éléments lus sur les calques. Au seuil d'IoU de 0,50, les douze objets annotés restent manqués lorsque la détection est désactivée. Avec OpenCV, les douze sont retrouvés sans fausse détection (figure~\ref{sara-fig-streamlit-detection}).
+
+\begin{center}
+\begin{minipage}{.86\linewidth}
+\centering
+\captionsetup{hypcap=false}
+\includegraphics[width=\linewidth]{figures/sara/streamlit-comparaison-detection.png}
+\captionof{figure}[Comparaison de la détection dans Streamlit]{Plan annoté dans Streamlit à la révision \texttt{\revision}. Les losanges signalent les omissions et les cercles les détections correctes.}
+\label{sara-fig-streamlit-detection}
+\end{minipage}
+\end{center}

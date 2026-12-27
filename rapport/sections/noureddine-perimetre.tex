@@ -85,53 +85,39 @@ Le fichier \texttt{04\_implantation\_reference.dxf} contient 20 places standard 
 Le même principe guide la comparaison de deux angles. Le profil, les dimensions, le minimum PMR, le pas de recherche et le temps alloué restent constants. L'écart de capacité se lit avec le trajet piéton et le dégagement des voies. Cette procédure permet de discuter un gain sans assimiler la meilleure solution trouvée à un optimum démontré.
 
 \section{Organisation du travail}
-La lecture des plans, la recherche d'implantations, les services de données, le suivi des expériences et l'interface partagent des cas d'essai. Le garage permet de contrôler la chaîne de bout en bout. Le dessin aux calques anonymes isole la contribution de la reconnaissance. Les terrains plus étendus servent à examiner les configurations à plusieurs allées.
+La reconnaissance, l'optimisation, les données, le suivi et l'interface partagent des cas d'essai. Le garage permet de contrôler la chaîne de bout en bout. Le dessin aux calques anonymes isole la contribution de la reconnaissance. Les terrains plus étendus servent à examiner les configurations à plusieurs allées.
 
-Le rapprochement des résultats exige aussi de connaître la version du moteur. Une évolution du calcul des accès peut modifier le nombre de rangées desservies alors que le fichier et ses dimensions restent identiques. Le tableau~\ref{tab:revisions} distingue les révisions utilisées pour les comparaisons historiques et celle retenue pour les contrôles applicatifs.
-
-\begin{center}
-\small
-\captionsetup{hypcap=false}
-\captionof{table}{Repères dans l'historique du moteur et de l'interface.}
-\label{tab:revisions}
-\begin{tabularx}{\linewidth}{@{}lX@{}}
-\toprule
-\textbf{Révision Git} & \textbf{Question étudiée}\\
-\midrule
-\texttt{32d2111} & Quelle capacité obtient-on avec une seule allée~?\\
-\texttt{8f5ab4a} & Quelles rangées deviennent accessibles avec plusieurs allées~?\\
-\texttt{15448cc} & Quelle capacité conserve-t-on en privilégiant la circulation~?\\
-\texttt{9017903} & Comment comparer, sauvegarder et exporter les variantes dans l'application intégrée~?\\
-\bottomrule
-\end{tabularx}
-\end{center}
+Les campagnes comparent successivement une voie unique (\texttt{32d2111}), plusieurs allées (\texttt{8f5ab4a}) et le raffinement de la circulation (\texttt{15448cc}). Les contrôles des interfaces portent sur la révision intégrée \texttt{\revision}.
 
 \subsection{Répartition des tâches au sein de l'équipe}
-Le projet réunit une équipe de cinq membres. Chaque module technique correspond à une branche Git dédiée et à une tâche (\textit{issue}) déjà suivie sur GitHub. Le tableau~\ref{tab:repartition} résume cette organisation. En parallèle du code, la rédaction du présent rapport a été réalisée collectivement par l'ensemble du groupe~: chaque membre a préparé et relu sa partie sur une branche dédiée (\texttt{redaction-\textit{prénom}}) avant regroupement dans la branche commune \texttt{rapport}.
+Le tableau~\ref{tab:repartition} relie chaque module à sa branche et aux tâches suivies sur GitHub. Pour la rédaction, les contributions passent par les branches \texttt{redaction-}\textit{prénom} et sont réunies dans la branche \texttt{rapport}.
 
-\begin{table}[!htbp]
-\centering\small
-\caption{Répartition des tâches et des branches GitHub entre les cinq membres.}
+\begin{center}
+\begin{minipage}{\linewidth}
+\small
+\captionsetup{hypcap=false}
+\captionof{table}[Répartition des tâches]{Répartition des tâches et des branches techniques.}
 \label{tab:repartition}
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.9cm}>{\raggedright\arraybackslash}p{4.05cm}X>{\raggedright\arraybackslash}p{1.2cm}@{}}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.05cm}>{\raggedright\arraybackslash}p{2.15cm}X>{\raggedright\arraybackslash}p{1.45cm}@{}}
 \toprule
-\textbf{Membre} & \textbf{Branche Git} & \textbf{Responsabilité principale} & \textbf{Issues}\\
+\textbf{Membre} & \textbf{Branche Git} & \textbf{Responsabilité principale} & \textbf{Tâches}\\
 \midrule
-Noureddine \textsc{El Kassi} \newline {\footnotesize\textit{(chef de projet)}} & \texttt{git switch backend} & API FastAPI, persistance SQLite, versionnement DVC, architecture et intégration. & \#1, \#2\\
-Sara \textsc{Akrouh} & \texttt{git switch opencv} & Lecture des plans, détection OpenCV et évaluation des obstacles. & \#3\\
-Haitham \textsc{Azemmour} & \texttt{git switch ortools} & Optimisation OR-Tools et comparaison des implantations à $45^\circ$, $60^\circ$ et $90^\circ$. & \#4\\
-Maissae \textsc{El Hilal} & \texttt{git switch mlflow} & Suivi MLOps avec MLflow des essais OpenCV et OR-Tools. & \#6\\
-Aya \textsc{Dkiouak} & \texttt{git switch frontend} & Interface utilisateur, comparaison et export des variantes sélectionnées. & \#5\\
+Noureddine \textsc{El Kassi} & \texttt{backend} & API FastAPI, persistance SQLite, versionnement DVC, architecture et intégration. & \href{https://github.com/elkassi/parking-optimization-ai/issues/1}{\#1}, \href{https://github.com/elkassi/parking-optimization-ai/issues/2}{\#2}\\
+Sara \textsc{Akrouh} & \texttt{opencv} & Lecture des plans, détection OpenCV et évaluation des obstacles. & \href{https://github.com/elkassi/parking-optimization-ai/issues/3}{\#3}\\
+Haitham \textsc{Azemmour} & \texttt{ortools} & Optimisation OR-Tools et comparaison des implantations à $45^\circ$, $60^\circ$ et $90^\circ$. & \href{https://github.com/elkassi/parking-optimization-ai/issues/4}{\#4}\\
+Maissae \textsc{El Hilal} & \texttt{mlflow} & Suivi MLOps avec MLflow des essais OpenCV et OR-Tools. & \href{https://github.com/elkassi/parking-optimization-ai/issues/6}{\#6}\\
+Aya \textsc{Dkiouak} & \texttt{frontend} & Interface utilisateur, comparaison et export des variantes sélectionnées. & \href{https://github.com/elkassi/parking-optimization-ai/issues/5}{\#5}\\
 \bottomrule
 \end{tabularx}
-\end{table}
+\end{minipage}
+\end{center}
 
 \subsection{Planification du projet et diagramme de Gantt}
-Le projet s'est déroulé du 16~novembre au 26~décembre~2026, soit 41~jours calendaires répartis sur six semaines (S1 à S6). Le diagramme de Gantt de la figure~\ref{fig:gantt} présente l'enchaînement des phases communes, le travail parallèle sur les cinq branches techniques, la phase d'intégration et de recette ainsi que la rédaction collective du rapport.
+Le planning prévisionnel couvre six semaines, du 16~novembre au 26~décembre~2026. La figure~\ref{fig:gantt} situe les phases communes, le développement des cinq modules, l'intégration et la rédaction.
 
 \begin{figure}[!htbp]
 \centering
-\begin{tikzpicture}[x=0.222cm,y=0.63cm]
+\begin{tikzpicture}[x=0.222cm,y=0.61cm]
   % Bande d'en-tete des semaines
   \fill[sauge] (0,9.75) rectangle (41,10.78);
   \draw[encre!55,line width=0.5pt] (0,9.75) -- (41,9.75) (0,10.78) -- (41,10.78);
@@ -167,7 +153,7 @@ Le projet s'est déroulé du 16~novembre au 26~décembre~2026, soit 41~jours cal
   \node[anchor=east,font=\scriptsize] at (-0.6,3) {Frontend et exports \textit{(Aya)}};
   \node[anchor=east,font=\scriptsize] at (-0.6,2) {Intégration et recette \textit{(équipe)}};
   \node[anchor=east,font=\scriptsize] at (-0.6,1) {Rédaction du rapport \textit{(équipe)}};
-  \node[anchor=east,font=\scriptsize\bfseries] at (-0.6,0) {Livraison finale};
+  \node[anchor=east,font=\scriptsize\bfseries] at (-0.6,0) {Jalon prévu};
 
   % Barres : phases communes (encre)
   \filldraw[fill=encre!78,draw=encre,rounded corners=1.2pt,line width=0.35pt] (0,8.76) rectangle (9,9.24);
@@ -211,38 +197,15 @@ Le projet s'est déroulé du 16~novembre au 26~décembre~2026, soit 41~jours cal
 \tikz[baseline=-0.4ex]\filldraw[fill=vert!80,draw=vert!90!black,line width=0.3pt] (0,0) rectangle (0.34,0.19);~Modules (5 branches)\hspace{1.1em}
 \tikz[baseline=-0.4ex]\filldraw[fill=bleu!45!encre!55,draw=encre!75,line width=0.3pt] (0,0) rectangle (0.34,0.19);~Rapport collectif\hspace{1.1em}
 \tikz[baseline=-0.4ex]\filldraw[fill=encre,draw=encre,line width=0.3pt] (0,0.095) -- (0.11,0.21) -- (0.22,0.095) -- (0.11,-0.02) -- cycle;~Jalon (26 déc.)\par}
-\caption[Diagramme de Gantt du projet (16 novembre -- 26 décembre 2026)]{Planification synthétique du projet sur six semaines, du 16~novembre au 26~décembre~2026.}
+\caption[Planning prévisionnel du projet]{Planning prévisionnel sur six semaines. Le jalon du 26~décembre correspond à la cible initiale.}
 \label{fig:gantt}
 \end{figure}
 
-Après deux semaines de cadrage et de conception communes, les cinq modules ont progressé en parallèle afin de limiter les blocages entre membres. La publication et l'intégration sur GitHub se sont concentrées sur la dernière phase, du 18 au 26~décembre, période durant laquelle les demandes de fusion des tâches techniques et du rapport ont été regroupées et vérifiées.
+Le calendrier fixe les dates cibles. Git situe la révision applicative intégrée \texttt{\revision} au 27~décembre~2026.
 
 \subsection{Communication et intégration via GitHub}
-La coordination technique du groupe s'est appuyée sur le dépôt GitHub du projet. Plutôt que de modifier simultanément une même version des fichiers, chaque membre a travaillé de manière autonome sur la branche correspondant à sa tâche, en suivant un cycle commun en quatre étapes (figure~\ref{fig:workflow-github}).
+Chaque membre publie sur sa branche et ouvre une demande de fusion pour la relecture (figure~\ref{fig:workflow-github}).
 
-\begin{figure}[!htbp]
-\centering
-\begin{tikzpicture}[x=1cm,y=1cm]
-  \draw[fill=sauge,draw=vert!75,rounded corners=3pt,line width=0.55pt] (0,0) rectangle (3.30,1.30);
-  \node[align=center,font=\fontsize{6.9}{8.4}\selectfont] at (1.65,0.65) {\textbf{1. Branche dédiée}\\Réalisation de la tâche\\(\texttt{git switch <branche>})};
+\diagramme[Cycle de collaboration sur GitHub]{maissae-workflow-github}{Cycle de publication, de relecture et d'intégration sur GitHub.}{fig:workflow-github}
 
-  \draw[->,>=latex,line width=0.75pt,encre] (3.38,0.65) -- (3.62,0.65);
-
-  \draw[fill=bleu,draw=encre!65,rounded corners=3pt,line width=0.55pt] (3.70,0) rectangle (7.00,1.30);
-  \node[align=center,font=\fontsize{6.9}{8.4}\selectfont] at (5.35,0.65) {\textbf{2. Publication}\\Enregistrement et envoi\\(\texttt{commit} et \texttt{git push})};
-
-  \draw[->,>=latex,line width=0.75pt,encre] (7.08,0.65) -- (7.32,0.65);
-
-  \draw[fill=sable,draw=orange!60!encre,rounded corners=3pt,line width=0.55pt] (7.40,0) rectangle (10.70,1.30);
-  \node[align=center,font=\fontsize{6.9}{8.4}\selectfont] at (9.05,0.65) {\textbf{3. Notification}\\Ouverture d'une PR\\et alerte du groupe};
-
-  \draw[->,>=latex,line width=0.75pt,encre] (10.78,0.65) -- (11.02,0.65);
-
-  \draw[fill=sauge,draw=vert!75,rounded corners=3pt,line width=0.55pt] (11.10,0) rectangle (14.40,1.30);
-  \node[align=center,font=\fontsize{6.9}{8.4}\selectfont] at (12.75,0.65) {\textbf{4. Fusion (\textit{merge})}\\Revue et intégration\\par le chef de projet};
-\end{tikzpicture}
-\caption[Cycle collaboratif et communication via GitHub]{Cycle de travail, de notification et d'intégration suivi par l'équipe sur GitHub.}
-\label{fig:workflow-github}
-\end{figure}
-
-Concrètement, lorsqu'un membre achève sa tâche ou une section du rapport, il pousse ses modifications (\texttt{git push}) sur sa branche, ouvre une demande de fusion (\textit{pull request}) reliée à son \textit{issue} et notifie le reste du groupe pour signaler que son travail est prêt. Le chef de projet (Noureddine \textsc{El Kassi}) vérifie alors la cohérence des changements et des tests, puis fusionne (\textit{merge}) la branche dans \texttt{main} pour le code applicatif ou dans \texttt{rapport} pour le document final. Ce fonctionnement a permis de conserver l'historique des contributions de chacun tout en évitant les conflits entre versions.
+Le code intégré est suivi dans \texttt{main} et la rédaction collective dans \texttt{rapport}. Les demandes de fusion relient les changements aux branches d'origine et conservent l'historique des contributions.

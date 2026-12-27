@@ -6,10 +6,10 @@
 \usepackage{lmodern,microtype}
 \usepackage[a4paper,left=30mm,right=30mm,top=30mm,bottom=34mm,
   headheight=29pt,headsep=8mm,footskip=10mm]{geometry}
-\usepackage{graphicx,booktabs,tabularx,amsmath}
+\usepackage{graphicx,booktabs,tabularx,amsmath,multicol}
 \usepackage{fancyhdr,titlesec,caption}
 \usepackage{tikz}
-% TikZ sert uniquement au graphique des mesures de circulation du chapitre 5.
+% TikZ produit le calendrier du projet et le graphique de circulation.
 \usepackage[hidelinks,pdfencoding=auto]{hyperref}
 \hypersetup{pdftitle={Parkform -- Analyse de plans et optimisation des espaces de stationnement},pdfauthor={Projet 13, EMSI Tanger}}
 \definecolor{vert}{HTML}{39792B}
@@ -67,7 +67,19 @@
   \end{figure}}
 
 \makeatletter
+\newcommand{\sommairerapport}{%
+  \chapter*{\contentsname}\markboth{\contentsname}{}
+  \begin{multicols}{2}
+    \setlength{\parskip}{0pt}
+    \@starttoc{toc}
+  \end{multicols}}
 \newcommand{\reperes}{%
-  \section*{Liste des figures}\@starttoc{lof}
-  \section*{Liste des tableaux}\@starttoc{lot}}
+  \clearpage
+  \markboth{Repères du rapport}{}
+  \begin{multicols}{2}
+    \section*{Liste des figures}
+    \begingroup\let\addvspace\@gobble\@starttoc{lof}\endgroup
+    \section*{Liste des tableaux}
+    \begingroup\let\addvspace\@gobble\@starttoc{lot}\endgroup
+  \end{multicols}}
 \makeatother
