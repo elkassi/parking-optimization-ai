@@ -1,12 +1,15 @@
 % !TeX root = ../main.tex
 \section{Conception du moteur d'optimisation}
-Le moteur reçoit le contour, les obstacles et les accès reconnus, ainsi que les hypothèses dimensionnelles de l'étude. Une voie de circulation occupe une surface et dessert les places qui la bordent. La position des voies détermine donc les rangées que le solveur pourra examiner.
+Le moteur reçoit le \texttt{Plan} normalisé en mètres et les \texttt{Settings}. Il propose jusqu'à cinq voies simples (accès déclarés ou coupes à 38~\%, 50~\% et 62~\% de l'emprise), puis jusqu'à trois réseaux multi-allées si l'option est active. En mode adaptatif, il recherche un raccordement si nécessaire.
 
-\diagramme[Activité du moteur de placement]{haitham-optimisation}{Construction et sélection des implantations à partir de la géométrie disponible.}{fig:activite-optimisation}
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=8.4cm,keepaspectratio]{diagrammes/pdf/haitham-optimisation.pdf}
+  \caption[Activité du moteur de placement]{Construction et sélection des implantations à partir de la géométrie disponible.}
+  \label{fig:activite-optimisation}
+\end{figure}
 
-La figure~\ref{fig:activite-optimisation} distingue la production de candidats de leur sélection. La première étape répond à une question géométrique. Une place de cette dimension et de cette orientation tient-elle à cet endroit~? La seconde répond à une question d'ensemble. Quelles places peuvent coexister tout en respectant les contraintes du profil demandé~?
+La figure~\ref{fig:activite-optimisation} distingue la génération des voies et des positions, le filtrage géométrique (emprise, contact voie, obstacles et portes) et la sélection CP-SAT. Les places PMR restent à $90^\circ$, avec transfert et cheminement. Chaque appel à CP-SAT utilise par défaut 3~s, un fil et la graine~13. Le moteur classe les variantes A à D ou diagnostique l'absence de solution.
 
-\subsection*{Exemple de conflit}
-Considérons deux positions décalées d'une fraction de la largeur d'une place. Chacune peut être acceptée séparément si elle reste dans le contour et à distance des poteaux. Leur intersection interdit néanmoins de les retenir simultanément. Le moteur transmet cette incompatibilité au solveur.
-
-Un réseau peut également offrir assez de places standard et trop peu de positions accessibles. Dans ce cas, retenir une rangée différente peut modifier la distance de marche et le nombre de places admissibles. Le classement final doit être interprété avec le réseau et les paramètres qui l'ont produit.
+\subsection{Exemple de conflit et diversité}\label{haitham-sec:conflits}
+Deux places perpendiculaires de $2{,}50\times5{,}00$~m décalées de 0,25~m ont une intersection de $11{,}25$~m$^2$~: elles ne peuvent coexister. Une place qui coupe un cheminement PMR crée aussi un conflit. L'index spatial \texttt{STRtree} repère les recouvrements d'aire supérieure à $10^{-6}$~m$^2$. Les contraintes d'exclusion et de diversité sont détaillées en section~\ref{haitham-sec:selection}.
