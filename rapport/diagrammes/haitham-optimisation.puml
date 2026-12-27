@@ -1,0 +1,30 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam defaultFontColor #24342F
+skinparam ArrowColor #42554E
+skinparam ArrowFontColor #33463F
+skinparam ArrowFontSize 14
+skinparam nodesep 24
+skinparam ranksep 36
+skinparam activity {
+  BackgroundColor #F4F8F5
+  BorderColor #52645C
+  DiamondBackgroundColor #E7EFE9
+  DiamondBorderColor #52645C
+  StartColor #33463F
+  EndColor #33463F
+}
+
+start
+:Filtrer les places candidates pour chaque voie et chaque angle\nÉcarter les essais qui offrent trop peu de places PMR;
+:Résoudre avec CP-SAT en tenant compte des conflits et du minimum de places PMR;
+if (Au moins une implantation admissible trouvée ?) then (oui)
+  :Classer les implantations distinctes par objectif\nA · Capacité  /  B · Circulation\nC · Trajet PMR  /  D · Compromis;
+else (non)
+  :Renvoyer un diagnostic sans variante\nSignaler le délai atteint ou l’absence\nde solution parmi les candidats;
+endif
+stop
+@enduml

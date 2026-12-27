@@ -1,4 +1,28 @@
 % !TeX root = ../main.tex
+\section{De la surface disponible à une implantation}
+Le garage d'essai occupe $34 \times 22 = 748$~m$^2$. Une place standard de $2{,}50 \times 5$~m occupe $12{,}5$~m$^2$. Une division des surfaces donnerait 59 rectangles entiers. Cette estimation suppose que les véhicules n'ont besoin d'aucun espace pour atteindre ces rectangles. Elle ignore aussi les murs, les poteaux et les cheminements réservés aux piétons.
+
+Le plan doit donc fournir plus qu'une aire. Il faut connaître le contour intérieur, la position des obstacles, les accès et les trajets possibles. Une place n'est utile que si sa position reste compatible avec les éléments fixes et les dégagements retenus pour l'étude.
+
+\section{Besoins du concepteur}
+Au début de l'étude, l'utilisateur vérifie l'unité du fichier et la signification des calques. Une erreur d'un facteur cent sur les longueurs, par exemple entre le centimètre et le mètre, produit une erreur d'un facteur dix mille sur les surfaces. La possibilité de corriger cette lecture conditionne la qualité des propositions.
+
+Le concepteur fixe ensuite les hypothèses de travail. Les quatre profils répondent à des questions différentes sur le même niveau.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\textbf{Profil} & \textbf{Question posée lors de l'étude}\\
+\midrule
+A -- Capacité & Combien de places peut-on retenir parmi les positions étudiées~?\\
+B -- Circulation & Quelle capacité conserve-t-on en dégageant davantage les voies~?\\
+C -- Accès PMR & Peut-on raccourcir le chemin vers l'accès piéton~?\\
+D -- Compromis & Quelle proposition équilibre les indicateurs retenus~?\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
 \section{Périmètre et hypothèses}
 Le moteur traite un niveau en deux dimensions. Une vue en perspective aide à lire les rangées et à repérer les obstacles. Le calcul utilise la projection au sol. Une différence de hauteur, une pente de rampe ou le gabarit vertical d'un véhicule exigent des informations supplémentaires.
 
@@ -29,3 +53,27 @@ Une proposition manuelle reste utile comme point de référence. Sur le garage d
 
 \section{Organisation du travail}
 L'équipe a réparti les responsabilités entre la lecture des plans, l'optimisation, les services de données, le suivi des expériences et l'interface. Cette séparation impose de préciser les informations échangées. Pour interpréter le résultat d'une variante, il faut pouvoir retrouver le dessin d'origine, les paramètres appliqués et le calcul ayant produit les indicateurs. Ces liens guident la conception présentée au chapitre suivant.
+
+\subsection*{Étapes de réalisation}
+La première étape a consisté à fixer une géométrie de référence et à produire des implantations dont les indicateurs pouvaient être vérifiés à la main. Sur cette base, les essais de reconnaissance ont été séparés de ceux du placement. Il devient alors possible d'attribuer la disparition d'une place à un obstacle nouvellement détecté ou à une modification du réseau de voies.
+
+Le développement par branches a ensuite permis de confronter les modules à des fichiers communs avant leur intégration. Le contrôle porte autant sur les données échangées que sur le bon fonctionnement de chaque module. Ainsi, une variante affichée sous le profil C doit conserver cette désignation dans le rapport PDF, le dessin DXF et la ligne correspondante de la base.
+
+\begin{center}
+\small
+\captionsetup{hypcap=false}
+\captionof{table}{Repères dans l'historique du moteur et de l'interface.}
+\label{tab:revisions}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\textbf{Révision Git} & \textbf{Question étudiée}\\
+\midrule
+\texttt{32d2111} & Quelle capacité obtient-on avec une seule allée~?\\
+\texttt{8f5ab4a} & Quelles rangées deviennent accessibles avec plusieurs allées~?\\
+\texttt{15448cc} & Quelle capacité conserve-t-on en privilégiant la circulation~?\\
+\texttt{9017903} & Comment comparer, sauvegarder et exporter les variantes dans l'application intégrée~?\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Les trois premières révisions du tableau~\ref{tab:revisions} servent de points de comparaison pour les campagnes archivées. La dernière fournit le cadre des captures d'écran et des contrôles applicatifs présentés dans ce rapport.

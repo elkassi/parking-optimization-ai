@@ -1,0 +1,40 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam defaultFontColor #24342F
+skinparam ArrowColor #42554E
+skinparam ArrowFontColor #33463F
+skinparam ArrowFontSize 15
+skinparam nodesep 24
+skinparam ranksep 36
+skinparam sequence {
+  ParticipantBackgroundColor #E7EFE9
+  ParticipantBorderColor #52645C
+  LifeLineBorderColor #84958D
+  GroupBorderColor #778B81
+  GroupHeaderBackgroundColor #F4F8F5
+  GroupBackgroundColor white
+  MessageAlign center
+}
+skinparam ParticipantPadding 3
+hide footbox
+
+participant Parkform as UI
+participant "FastAPI et noyau Python" as API
+participant SQLite as DB
+participant MLflow as ML
+
+UI -> API : POST /solve · Plan et paramètres
+API --> UI : Variantes et jeton
+UI -> API : POST /save/{token}
+API -> DB : Étude, variantes et génération
+DB --> API : Transaction validée
+opt Suivi activé
+  API -> ML : Mesures et identifiants de l’étude
+  ML --> API : Identifiant d’exécution ou échec
+  API -> DB : État du suivi et identifiant éventuel
+end
+API --> UI : Identifiant de l’étude et état du suivi
+@enduml

@@ -9,7 +9,7 @@
 \usepackage{graphicx,booktabs,tabularx,amsmath}
 \usepackage{fancyhdr,titlesec,caption}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,positioning}
+% TikZ sert uniquement au graphique des mesures de circulation du chapitre 5.
 \usepackage[hidelinks,pdfencoding=auto]{hyperref}
 \hypersetup{pdftitle={Parkform -- Analyse de plans et optimisation des espaces de stationnement},pdfauthor={Projet 13, EMSI Tanger}}
 \definecolor{vert}{HTML}{39792B}
@@ -57,7 +57,17 @@
 \newcommand{\chapitrelibre}[1]{\chapter*{#1}\markboth{#1}{}\addcontentsline{toc}{chapter}{#1}}
 \newcommand{\source}[1]{\par\smallskip{\footnotesize\noindent\textit{Source.} #1\par}}
 \newcommand{\depot}[2]{\href{https://github.com/elkassi/parking-optimization-ai/blob/9017903/Projet\%2013\%20-\%20Application/#1}{\texttt{#2}}}
-\tikzset{bloc/.style={draw=encre!70,rounded corners=2pt,text=encre,fill=sauge,
-  align=center,font=\small,inner sep=5pt,minimum height=10mm},
-  lien/.style={-{Stealth[length=1.9mm]},semithick,draw=encre},
-  note/.style={font=\footnotesize,fill=white,inner sep=2pt}}
+
+% Les planches PlantUML sont compilées en amont. Aucun outil UML n'est appelé par TeX.
+\newcommand{\diagramme}[4][]{%
+  \begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=\linewidth,height=8.4cm,keepaspectratio]{diagrammes/pdf/#2.pdf}
+  \caption[#1]{#3}\label{#4}
+  \end{figure}}
+
+\makeatletter
+\newcommand{\reperes}{%
+  \section*{Liste des figures}\@starttoc{lof}
+  \section*{Liste des tableaux}\@starttoc{lot}}
+\makeatother

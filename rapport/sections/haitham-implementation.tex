@@ -1,0 +1,7 @@
+% !TeX root = ../main.tex
+\section{Mise en œuvre du calcul et des accès}
+Le module \texttt{parking/optimize.py} combine les opérations géométriques de Shapely et la sélection de positions avec OR-Tools. Les hypothèses de largeur et de profondeur sont communes aux essais d'une même étude. Le changement d'angle modifie les positions candidates, ce qui explique pourquoi deux orientations peuvent produire des capacités différentes sur le même contour.
+
+Le traitement facultatif des accès adaptatifs distingue la largeur du seuil, la largeur du raccordement et celle de l'allée intérieure. Une entrée étroite peut ainsi être examinée indépendamment d'une voie plus large à l'intérieur. Le module \texttt{adaptive\_access.py} prévoit un passage rectiligne ou un virage et réserve une zone de manœuvre avant le placement.
+
+Le gabarit de référence mesure 1,90~m de largeur et 4,70~m de longueur. Ces valeurs sont des hypothèses de simulation en plan. Dans le cas d'une gaine pouvant correspondre à un monte-voitures, la seule largeur du passage ne permet pas d'établir le sens de sortie ni de vérifier l'aire d'attente. Une étude spécifique reste alors nécessaire.

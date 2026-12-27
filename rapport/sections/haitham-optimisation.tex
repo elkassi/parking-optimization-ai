@@ -29,3 +29,10 @@ Dans la campagne multi-allées présentée au chapitre~5, le profil B recherche 
 Pour les places réservées, la longueur du cheminement jusqu'à l'accès piéton permet de départager des configurations qui respectent le même quota. Le profil C privilégie cette distance. Le profil D met en balance plusieurs critères. Une réduction du trajet peut donc améliorer le classement sans modifier la capacité totale.
 
 Le résultat dépend enfin du pas d'exploration et du temps de résolution. L'absence d'une variante signifie que la recherche n'a retenu aucune implantation admissible dans les conditions étudiées. Elle ne démontre pas qu'un autre découpage du terrain serait impossible.
+
+\subsection*{Effet de l'angle sur une rangée}
+Considérons une suite de places de largeur $w$ dans une rangée rectiligne, sans poteau ni obstacle en extrémité. Si l'axe des places forme un angle $\theta$ avec la voie, la distance longitudinale entre deux axes successifs vaut $p=w/\sin\theta$. Pour $w=2{,}50$~m, ce pas idéal vaut 2,50~m à $90^\circ$, environ 2,89~m à $60^\circ$ et 3,54~m à $45^\circ$.
+
+Ces distances décrivent la répétition des places sur la longueur de la rangée. Elles ne suffisent pas pour connaître la capacité d'une zone. Les extrémités obliques occupent aussi de l'espace et la profondeur projetée varie avec l'angle. Dans une bande peu profonde, une orientation oblique peut autoriser une rangée qu'une disposition perpendiculaire ne permettrait pas.
+
+Pour comparer deux orientations, il faut donc conserver les mêmes obstacles, le même minimum de places accessibles et les mêmes conditions de calcul. Si l'un des essais échoue, le relevé doit conserver cet échec. Ne garder que les rangées retenues donnerait une vision incomplète de l'exploration.

@@ -1,0 +1,12 @@
+% !TeX root = ../main.tex
+\section{Conception du module de reconnaissance}
+La première difficulté tient au sens des entités. Deux rectangles identiques peuvent décrire un obstacle ou une annotation selon le calque qui les contient. Le lecteur conserve donc à la fois les coordonnées de l'objet et les indices qui expliquent son classement.
+
+\diagramme[Reconnaissance des formes]{sara-vision}{Chaîne de reconnaissance et traitement des formes dont la nature reste incertaine.}{fig:analyse-vision}
+
+La figure~\ref{fig:analyse-vision} montre pourquoi certaines formes parviennent au classifieur et d'autres non. Une indication explicite du dessin est exploitée en premier. Si elle ne suffit pas, la géométrie peut être examinée. Lorsque la forme reste ambiguë, le recours au modèle dépend de son activation et de sa disponibilité.
+
+\subsection*{Informations transmises au moteur}
+La représentation d'un objet réunit son identifiant, son calque, sa catégorie et sa géométrie. La provenance précise le chemin emprunté pour l'identifier. Le score de confiance concerne les prédictions du modèle. Attribuer une confiance arbitraire de 100~\% à un objet issu d'un calque masquerait une éventuelle erreur de dessin.
+
+La distinction entre un objet reconnu et une forme non classée a une conséquence sur le placement. Omettre un poteau peut rendre admissible une position matériellement occupée. À l'inverse, interpréter une annotation comme un obstacle réduit la surface exploitable. L'examen des objets sur le plan est donc un préalable à l'interprétation d'un gain de capacité.

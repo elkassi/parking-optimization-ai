@@ -1,0 +1,30 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam defaultFontColor #24342F
+skinparam ArrowColor #42554E
+skinparam ArrowFontColor #33463F
+skinparam ArrowFontSize 14
+skinparam nodesep 24
+skinparam ranksep 36
+skinparam activity {
+  BackgroundColor #F4F8F5
+  BorderColor #52645C
+  DiamondBackgroundColor #E7EFE9
+  DiamondBorderColor #52645C
+  StartColor #33463F
+  EndColor #33463F
+}
+
+start
+:Extraire huit caractéristiques du polygone sans trou;
+:Prédire la classe et sa confiance avec la forêt aléatoire;
+if (Mur, poteau, porte ou escalier avec une confiance ≥ 0,80 ?) then (oui)
+  :Conserver la classe, la confiance\net l’origine « modèle »;
+else (non)
+  :Laisser la forme non classée,\ny compris pour « autre »;
+endif
+stop
+@enduml

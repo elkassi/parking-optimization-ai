@@ -1,0 +1,31 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam defaultFontColor #24342F
+skinparam ArrowColor #42554E
+skinparam ArrowFontColor #33463F
+skinparam ArrowFontSize 14
+skinparam nodesep 24
+skinparam ranksep 92
+skinparam rectangle {
+  BackgroundColor #FAFBFA
+  BorderColor #52645C
+  RoundCorner 6
+}
+
+rectangle "Lecture du calque" as Calque
+rectangle "Règles géométriques\net contours OpenCV" as Regles
+rectangle "Modèle facultatif\nForêt aléatoire" as Modele
+rectangle "Objet identifié\nOrigine conservée" as Retenu #E7EFE9
+rectangle "Objet non classé\nÀ examiner" as Inconnu
+
+Calque -right-> Regles : Ambigu
+Regles -right-> Modele : Non résolu
+Calque -down-> Retenu : Explicite
+Regles -down-> Retenu : Règle vérifiée
+Modele -down-> Retenu : Classe\nretenue
+Modele -down-> Inconnu : Modèle absent\nou rejet
+@enduml

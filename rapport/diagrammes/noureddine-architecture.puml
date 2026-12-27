@@ -1,0 +1,38 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam defaultFontColor #24342F
+skinparam ArrowColor #42554E
+skinparam ArrowFontColor #33463F
+skinparam ArrowFontSize 14
+skinparam nodesep 62
+skinparam ranksep 24
+skinparam rectangle {
+  BackgroundColor #FAFBFA
+  BorderColor #52645C
+  RoundCorner 6
+}
+left to right direction
+
+rectangle "Streamlit\nApplication" as ST
+rectangle "Parkform\nNavigateur" as PF
+rectangle "Client API" as Client
+rectangle "FastAPI\nstudio_api.py" as Studio
+rectangle "FastAPI\nparking_api.py" as API
+rectangle "Noyau Python\n\nLecture CAO\nReconnaissance\nOptimisation" as Core #E7EFE9
+rectangle "SQLite\nÉtudes" as DB
+rectangle "Exports\nDXF, PDF, JSON" as Out
+rectangle "MLflow\nSuivi facultatif" as ML
+
+PF --> Studio : HTTP
+Studio --> Core
+ST --> Core : Appel direct
+Client --> API : HTTP
+API --> Core
+Core --> DB
+Core --> Out
+Core ..> ML
+@enduml

@@ -1,0 +1,43 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam defaultFontColor #24342F
+skinparam ArrowColor #42554E
+skinparam ArrowFontColor #33463F
+skinparam ArrowFontSize 14
+skinparam nodesep 24
+skinparam ranksep 36
+skinparam usecase {
+  BackgroundColor #F4F8F5
+  BorderColor #52645C
+}
+skinparam actorBorderColor #33463F
+skinparam actorBackgroundColor white
+skinparam rectangleBackgroundColor white
+skinparam rectangleBorderColor #82918A
+left to right direction
+
+actor Concepteur as C
+rectangle "Application de conception de parkings" {
+  usecase "Importer un plan" as Import
+  usecase "Calculer les variantes" as Solve
+  usecase "Comparer les variantes" as Compare
+  usecase "Consulter l’historique" as History
+  usecase "Lire la géométrie" as Read
+  usecase "Optimiser les places" as Opt
+  usecase "Exporter une sélection" as Export
+  usecase "Enregistrer l’étude" as Save
+}
+
+C -- Import
+C -- Solve
+C -- Compare
+C -- History
+Import ..> Read : <<include>>
+Solve ..> Opt : <<include>>
+Compare <.. Export : <<extend>>
+Compare <.. Save : <<extend>>
+@enduml

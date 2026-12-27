@@ -1,27 +1,11 @@
 % !TeX root = ../main.tex
 \chapitre{Contexte et analyse des besoins}{Analyse des besoins}
-\section{De la surface disponible à une implantation}
-Le garage d'essai occupe $34 \times 22 = 748$~m$^2$. Une place standard de $2{,}50 \times 5$~m occupe $12{,}5$~m$^2$. Une division des surfaces donnerait 59 rectangles entiers. Cette estimation suppose que les véhicules n'ont besoin d'aucun espace pour atteindre ces rectangles. Elle ignore aussi les murs, les poteaux et les cheminements réservés aux piétons.
+\section{Introduction}
+Un concepteur qui reçoit le plan d'un parking doit d'abord décider quelles informations du dessin sont fiables. Les murs délimitent-ils une surface utile ou une emprise extérieure~? La porte indiquée dessert-elle un véhicule ou un piéton~? Sans ces précisions, la comparaison de deux nombres de places perd son sens.
 
-Le plan doit donc fournir plus qu'une aire. Il faut connaître le contour intérieur, la position des obstacles, les accès et les trajets possibles. Une place n'est utile que si sa position reste compatible avec les éléments fixes et les dégagements retenus pour l'étude.
-
-\section{Besoins du concepteur}
-Au début de l'étude, l'utilisateur vérifie l'unité du fichier et la signification des calques. Une erreur d'un facteur cent sur les longueurs, par exemple entre le centimètre et le mètre, produit une erreur d'un facteur dix mille sur les surfaces. La possibilité de corriger cette lecture conditionne la qualité des propositions.
-
-Le concepteur fixe ensuite les hypothèses de travail. Les quatre profils répondent à des questions différentes sur le même niveau.
-
-\begin{center}
-\small
-\begin{tabularx}{\linewidth}{@{}lX@{}}
-\toprule
-\textbf{Profil} & \textbf{Question posée lors de l'étude}\\
-\midrule
-A -- Capacité & Combien de places peut-on retenir parmi les positions étudiées~?\\
-B -- Circulation & Quelle capacité conserve-t-on en dégageant davantage les voies~?\\
-C -- Accès PMR & Peut-on raccourcir le chemin vers l'accès piéton~?\\
-D -- Compromis & Quelle proposition équilibre les indicateurs retenus~?\\
-\bottomrule
-\end{tabularx}
-\end{center}
+L'étude part d'un garage de dimensions connues. À partir de ce cas, nous définissons les informations à demander à l'utilisateur et les critères qui permettent de vérifier une proposition.
 
 \input{sections/noureddine-perimetre}
+
+\section{Conclusion}
+Le besoin central est de produire plusieurs solutions comparables à partir des mêmes hypothèses. Pour être utile, chaque proposition doit rester liée à son plan, à ses contraintes et à ses mesures. La conception doit préserver ces informations tout au long du traitement, depuis l'import jusqu'à la réouverture de l'étude.

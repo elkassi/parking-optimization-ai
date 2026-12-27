@@ -1,0 +1,13 @@
+% !TeX root = ../main.tex
+\section{Cas d'utilisation}
+Le concepteur intervient à trois moments. Il prépare le dessin et l'échelle, choisit les hypothèses de placement puis examine les résultats. Une erreur de lecture doit pouvoir être corrigée avant le calcul. Lorsqu'une solution paraît intéressante, l'utilisateur peut l'enregistrer pour la retrouver ou exporter une sélection pour la transmettre.
+
+\diagramme[Cas d'utilisation du concepteur]{aya-cas}{Actions accessibles au concepteur pendant une étude de stationnement.}{fig:cas}
+
+La figure~\ref{fig:cas} distingue les objectifs de l'utilisateur. La comparaison intervient sur une étude déjà calculée. Un filtre de profils permet de rapprocher deux propositions sans changer les paramètres qui les ont produites. À l'inverse, demander trois places réservées supplémentaires modifie la contrainte de calcul. Les deux actions impliquent des traitements différents même si elles sont accessibles depuis le même assistant.
+
+\subsection*{Scénario nominal}
+Un utilisateur ouvre le garage annoté, conserve le réglage automatique des angles et demande deux places PMR. Il consulte les variantes A et D, compare les distances de marche et choisit les dessins à joindre à son étude. L'enregistrement conserve les mesures de la génération. L'export peut se limiter aux profils retenus.
+
+\subsection*{Scénario sans solution}
+Si la demande suivante ne permet aucune implantation, l'interface doit signaler l'échec. Une étude précédente conservée pour consultation doit rester identifiable avec ses propres paramètres. Il serait trompeur d'attribuer à la nouvelle demande le nombre de places obtenu avant le changement du quota.

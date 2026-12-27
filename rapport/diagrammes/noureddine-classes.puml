@@ -1,0 +1,68 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam defaultFontColor #24342F
+skinparam ArrowColor #42554E
+skinparam ArrowFontColor #33463F
+skinparam ArrowFontSize 14
+skinparam nodesep 98
+skinparam ranksep 55
+skinparam class {
+  BackgroundColor #FAFBFA
+  HeaderBackgroundColor #E7EFE9
+  BorderColor #52645C
+  AttributeIconSize 0
+}
+skinparam classAttributeFontSize 15
+hide circle
+hide methods
+
+class jeux {
+  version_dvc [PK]
+  importe_le
+}
+class jeu_plans {
+  version_dvc [PK]
+  plan_sha256 [PK]
+  fichier
+  unite_source
+}
+class plans {
+  sha256 [PK]
+  premier_fichier
+  enregistre_le
+}
+class variantes {
+  analyse_id [PK]
+  position [PK]
+  profil
+  total
+  pmr
+}
+class analyses {
+  analyse_id [PK]
+  plan_sha256
+  version_dvc
+  parametres_json
+  resultat_json
+}
+class suivi_analyses {
+  analyse_id [PK]
+  generation_id
+  run_id
+  suivi_mlflow
+}
+
+' Les espaces insécables dégagent les cardinalités des liens sous Smetana.
+jeux " 1" -right- "0..* " jeu_plans : <size:25>          </size>
+jeu_plans " 0..*" -right- "1 " plans : <size:25>          </size>
+jeu_plans "0..1 " -down- "0..* " analyses : <size:20> </size>
+plans "1     " -down- "     0..*" analyses
+variantes " 0..*" -right- "1 " analyses : <size:25>          </size>
+analyses " 1" -right- "0..1 " suivi_analyses : <size:25>          </size>
+jeux -[hidden]down-> variantes
+plans -[hidden]down-> suivi_analyses
+@enduml

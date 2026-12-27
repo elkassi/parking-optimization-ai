@@ -1,32 +1,14 @@
 % !TeX root = ../main.tex
-\section{Modèle relationnel des études}
-Un dessin peut participer à plusieurs expériences. L'utilisateur peut, par exemple, calculer une implantation avec deux places PMR puis demander une deuxième étude avec cinq places réservées. Les deux études partagent la même empreinte de plan. Chacune doit conserver ses propres paramètres et ses résultats.
+\section{Diagramme de classes et modèle relationnel}
+Les classes métier \texttt{Plan}, \texttt{Analysis} et \texttt{Layout} représentent le dessin, le calcul et une implantation. Le stockage traduit les relations entre ces objets en clés et en associations. Un dessin peut participer à plusieurs expériences. L'utilisateur peut, par exemple, calculer une implantation avec deux places PMR puis demander une deuxième étude avec cinq places réservées. Les deux études partagent la même empreinte de plan. Chacune doit conserver ses propres paramètres et ses résultats.
 
-\begin{figure}[htbp]
-\centering
-\begin{tikzpicture}[x=1cm,y=1cm]
-\node[bloc,text width=2.75cm] (j) at (-4.9,0) {\textbf{jeux}\\Version DVC};
-\node[bloc,fill=sable,text width=3.4cm] (jp) at (0,0) {\textbf{jeu\_plans}\\Version et plan};
-\node[bloc,text width=2.75cm] (p) at (4.9,0) {\textbf{plans}\\Empreinte};
-\node[bloc,text width=3.4cm] (a) at (0,-2.6) {\textbf{analyses}\\Identifiant d'étude};
-\node[bloc,fill=bleu,text width=2.75cm] (v) at (-4.9,-2.6) {\textbf{variantes}\\Profil et mesures};
-\node[bloc,fill=bleu,text width=3.05cm] (s) at (4.9,-2.6) {\textbf{suivi\_analyses}\\Lien de suivi};
-\draw[lien](j)--node[note]{1 à $n$}(jp);
-\draw[lien](p)--node[note]{1 à $n$}(jp);
-\draw[lien](a)--node[note]{0 ou 1 version liée}(jp);
-\draw[lien](a)--node[note]{0 à $n$}(v);
-\draw[lien](a)--node[note]{0 ou 1}(s);
-\draw[lien] (a.north east) -- node[note,sloped]{1 plan} (p.south west);
-\end{tikzpicture}
-\caption{Relations entre plans, versions, études et résultats dans SQLite.}
-\label{fig:sql}
-\end{figure}
+\diagramme[Classes et associations de la base SQLite]{noureddine-classes}{Extrait du schéma SQLite. La mention [PK] marque les champs de clé primaire.}{fig:sql}
 
 Dans la figure~\ref{fig:sql}, la table d'association \texttt{jeu\_plans} permet de rattacher un dessin à plusieurs versions du jeu de données. Un import individuel peut rester sans référence DVC. Une analyse est toujours associée à un plan. Elle peut exister sans variante si le moteur ne trouve aucune implantation admissible.
 
 La table \texttt{suivi\_analyses} contient au plus une ligne par étude. Elle permet de conserver l'identifiant de génération même en l'absence d'un identifiant d'exécution MLflow. Le détail de ces relations figure dans le schéma SQL du dépôt.
 
-\section{Identification d'un calcul}
+\subsection*{Identification d'un calcul}
 Le nom du fichier est une information d'affichage insuffisante pour identifier un plan. Deux fichiers distincts peuvent porter le même nom. L'empreinte SHA-256 permet de relier l'étude aux octets lus. L'identifiant de génération distingue ensuite deux calculs du même dessin. Enfin, l'identifiant d'analyse permet de consulter les variantes sauvegardées ensemble.
 
 Cette distinction évite une erreur de lecture fréquente. Pour rouvrir une étude, il faut rechercher l'exécution qui lui correspond. La dernière exécution disponible peut concerner un autre plan, même si le nombre total de places coïncide.

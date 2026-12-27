@@ -4,26 +4,9 @@ Un plan DXF contient des entités de dessin, par exemple des segments, des polyl
 
 Lorsqu'un calque désigne explicitement un mur ou un poteau, le programme conserve cette information. Si la détection est activée, les formes restantes sont examinées par OpenCV et par les règles géométriques. La présence de marches répétées peut, par exemple, orienter l'interprétation d'un escalier. Une forme que les règles ne résolvent pas peut être soumise au classifieur.
 
-\begin{figure}[htbp]
-\centering
-\begin{tikzpicture}[font=\small]
-\node[bloc,text width=3.6cm] (a) at (0,0) {Calque explicite};
-\node[bloc,text width=3.6cm] (b) at (4.9,0) {Règle géométrique};
-\node[bloc,text width=3.6cm] (c) at (9.8,0) {Forêt aléatoire};
-\draw[lien](a)--(b);
-\draw[lien](b)--(c);
-\node[bloc,fill=bleu,text width=8.5cm] (ok) at (2.45,-2) {Objet identifié et origine conservée};
-\node[bloc,fill=sable,text width=3.6cm] (ko) at (9.8,-2) {Examen manuel};
-\draw[lien] (a)--(a|-ok.north);
-\draw[lien] (b)--(b|-ok.north);
-\draw[lien] (c.south west)--(ok.north east);
-\draw[lien] (c)--(ko);
-\end{tikzpicture}
-\caption{Ordre de décision lorsque la détection et le modèle sont activés.}
-\label{fig:decision}
-\end{figure}
+\diagramme[Décision du classifieur]{sara-decision}{Décision de classification pour une forme restant à identifier.}{fig:decision}
 
-Dans la figure~\ref{fig:decision}, les flèches horizontales traduisent une incertitude persistante. Dès qu'une étape attribue une catégorie à l'objet, celui-ci quitte la chaîne. Une prédiction rejetée peut conduire à une vérification manuelle. Ainsi, le nombre d'appels au modèle peut dépasser le nombre de classifications effectivement retenues.
+Dans la figure~\ref{fig:decision}, la catégorie prédite et le niveau de confiance déterminent ensemble l'issue de la décision. Une prédiction rejetée peut conduire à une vérification manuelle. Ainsi, le nombre d'appels au modèle peut dépasser le nombre de classifications effectivement retenues.
 
 \section{Représentation d'une forme}
 Pour comparer des formes d'orientations différentes, le moteur utilise un rectangle englobant orienté. Ses deux dimensions, leur rapport, l'aire du contour, sa circularité, sa rectangularité, le nombre de sommets et le nombre de marches constituent huit caractéristiques numériques.

@@ -1,0 +1,32 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam defaultFontColor #24342F
+skinparam ArrowColor #42554E
+skinparam ArrowFontColor #33463F
+skinparam ArrowFontSize 14
+skinparam nodesep 24
+skinparam ranksep 36
+skinparam rectangle {
+  BackgroundColor #FAFBFA
+  BorderColor #52645C
+  RoundCorner 6
+}
+left to right direction
+rectangle "MLflow\np13-modele-formes" as MLModel #E7EFE9
+rectangle "MLflow\np13-etudes" as MLStudy #E7EFE9
+rectangle "SQLite\nHistorique local" as DB #E7EFE9
+rectangle "DVC\nVersion du jeu" as DVC #E7EFE9
+rectangle "Modèle et scores par classe" as Model
+rectangle "Mesures par profil" as Profiles
+rectangle "Étude et variantes" as Study
+rectangle "Jeu de plans" as Set
+
+Model ..> MLModel : Suivi facultatif
+Profiles ..> MLStudy : Suivi facultatif
+Study --> DB : Enregistrer
+Set --> DVC : Versionner
+@enduml

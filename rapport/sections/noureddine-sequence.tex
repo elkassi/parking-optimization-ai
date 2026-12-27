@@ -1,0 +1,16 @@
+% !TeX root = ../main.tex
+\section{Séquence globale de calcul et de sauvegarde}
+Le concepteur peut comparer plusieurs configurations avant de conserver celle qui l'intéresse. La séquence ci-dessous montre à quel moment le calcul devient une étude persistante et quand le suivi des expériences intervient.
+
+\diagramme[Séquence de calcul et de sauvegarde]{noureddine-sequence}{Du calcul d'une implantation à son enregistrement et à son suivi.}{fig:sequence}
+
+Dans la figure~\ref{fig:sequence}, la première réponse suffit pour afficher le plan et étudier les quatre profils. Le jeton désigne le résultat du calcul en cours. L'utilisateur peut encore changer une hypothèse sans créer une nouvelle ligne dans l'historique à chaque essai.
+
+Lors de l'enregistrement, l'application conserve les mesures dans SQLite et tente de les rapprocher du suivi expérimental. Si MLflow est indisponible, l'étude reste consultable. Si le même calcul est enregistré à nouveau, son identifiant de génération permet de reconnaître cette répétition.
+
+À la réouverture, le rapprochement porte sur les identifiants du plan, de la génération et de l'étude. En cas d'incohérence, l'interface doit signaler l'écart et masquer les mesures externes qui ne peuvent pas être attribuées à l'étude.
+
+\subsection*{Cas de contrôle}
+Pour contrôler ce mécanisme, on enregistre un calcul puis on en consulte un deuxième sans le sauvegarder. L'historique ne doit contenir que le premier. Sa réouverture doit restituer les paramètres initiaux, même si le minimum de places PMR a changé depuis.
+
+Un autre cas consiste à répéter l'envoi du même jeton après une interruption de la connexion. Le serveur doit rendre le même identifiant pour les deux demandes. Le contrôle de ce comportement, appelé idempotence, fait partie des essais du chapitre~5.

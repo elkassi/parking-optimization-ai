@@ -1,4 +1,5 @@
 % Parkform | Rapport de projet | Compiler deux fois avec pdfLaTeX.
+\ifdefined\pdfminorversion\pdfminorversion=7\relax\fi
 \documentclass[12pt,a4paper,oneside,openany]{report}
 \input{style}
 \input{equipe}
@@ -8,7 +9,10 @@
 \pagenumbering{roman}
 \hypersetup{pageanchor=true}
 \input{liminaires/resumes}
-{\small\setlength{\parskip}{0pt}\tableofcontents}
+{\small\setlength{\parskip}{0pt}
+\tableofcontents
+\reperes
+}
 \clearpage
 \pagenumbering{arabic}
 \input{chapitres/introduction}

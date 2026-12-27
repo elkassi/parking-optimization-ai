@@ -1,0 +1,12 @@
+% !TeX root = ../main.tex
+\section{Conception du moteur d'optimisation}
+Le moteur reçoit le contour, les obstacles et les accès reconnus, ainsi que les hypothèses dimensionnelles de l'étude. Une voie de circulation occupe une surface et dessert les places qui la bordent. La position des voies détermine donc les rangées que le solveur pourra examiner.
+
+\diagramme[Activité du moteur de placement]{haitham-optimisation}{Construction et sélection des implantations à partir de la géométrie disponible.}{fig:activite-optimisation}
+
+La figure~\ref{fig:activite-optimisation} distingue la production de candidats de leur sélection. La première étape répond à une question géométrique. Une place de cette dimension et de cette orientation tient-elle à cet endroit~? La seconde répond à une question d'ensemble. Quelles places peuvent coexister tout en respectant les contraintes du profil demandé~?
+
+\subsection*{Exemple de conflit}
+Considérons deux positions décalées d'une fraction de la largeur d'une place. Chacune peut être acceptée séparément si elle reste dans le contour et à distance des poteaux. Leur intersection interdit néanmoins de les retenir simultanément. Le moteur transmet cette incompatibilité au solveur.
+
+Un réseau peut également offrir assez de places standard et trop peu de positions accessibles. Dans ce cas, retenir une rangée différente peut modifier la distance de marche et le nombre de places admissibles. Le classement final doit être interprété avec le réseau et les paramètres qui l'ont produit.

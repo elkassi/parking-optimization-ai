@@ -1,0 +1,12 @@
+% !TeX root = ../main.tex
+\section{Architecture de suivi des expériences}
+Deux types de questions motivent la conservation des résultats. La première porte sur les conditions de production d'une étude. La seconde concerne les performances du modèle utilisé pour reconnaître les formes. Leurs unités d'observation diffèrent. Une étude porte sur un dessin et ses variantes, tandis que l'évaluation du modèle porte sur des formes étiquetées.
+
+\diagramme[Suivi des études et des modèles]{maissae-mlops}{Rôle du versionnement, de l'historique local et du suivi expérimental.}{fig:mlops}
+
+La figure~\ref{fig:mlops} permet de distinguer les informations à rechercher. Une révision Git désigne le code employé. Les références DVC identifient les données versionnées. SQLite conserve les analyses consultables depuis l'application. MLflow rassemble des paramètres, des mesures et des artefacts pour les expériences enregistrées.
+
+\subsection*{Rapprochement des mesures}
+Le même garage peut donner lieu à plusieurs calculs. Une comparaison fiable vérifie d'abord l'empreinte du dessin, puis la génération et l'identifiant de l'étude. Lorsque le suivi est actif, l'identifiant de l'exécution permet de consulter la série de mesures correspondante.
+
+Une étude importée sans version DVC reste identifiable par son empreinte. De même, l'indisponibilité du suivi expérimental doit être visible sans empêcher la consultation d'une étude conservée localement. Cette séparation rend possible une vérification des résultats même lorsque le service externe est arrêté.

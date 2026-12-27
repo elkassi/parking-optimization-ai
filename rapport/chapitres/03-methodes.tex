@@ -1,4 +1,10 @@
 % !TeX root = ../main.tex
 \chapitre{Reconnaissance et optimisation}{Reconnaissance et optimisation}
+\section{Introduction}
+Une place peut disparaître du résultat pour deux raisons bien différentes. Le dessin peut contenir un obstacle à cet endroit, ou une autre position peut avoir été retenue pour préserver un cheminement. L'analyse distingue donc les décisions de reconnaissance prises sur une forme et les décisions de placement prises sur l'ensemble du plan.
+
 \input{sections/sara-vision}
 \input{sections/haitham-optimisation}
+
+\section{Conclusion}
+Les deux méthodes interviennent à des échelles complémentaires. La reconnaissance travaille sur des symboles locaux. L'optimisation sélectionne une configuration en tenant compte des interactions entre plusieurs positions. Une erreur à la première étape peut se répercuter sur toutes les variantes. La réalisation doit donc permettre de contrôler les objets reconnus avant d'interpréter un classement.

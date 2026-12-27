@@ -1,0 +1,7 @@
+% !TeX root = ../main.tex
+\section{Intégration de la reconnaissance}
+La lecture du dessin et la reconnaissance des formes sont séparées dans les modules \texttt{parking/cad.py} et \texttt{parking/vision.py}. Le premier rassemble les entités et normalise les coordonnées. Le second traite les formes candidates lorsque l'option de détection est active. Le résultat est rattaché au plan avant de lancer l'optimisation.
+
+Le dessin \texttt{Demo-3-sources.dxf} permet d'examiner plusieurs origines d'identification dans la même vue. Dans l'onglet \emph{Analyse}, le lecteur peut rapprocher une ligne de la liste des objets et sa position sur le dessin. Cette localisation aide à vérifier si un symbole présenté comme un obstacle occupe effectivement la zone concernée.
+
+L'état du modèle mérite une attention particulière. Un fichier de modèle peut être présent sans qu'aucune forme ne lui soit transmise. La lecture des statistiques distingue donc la disponibilité du classifieur, le nombre d'appels et les prédictions retenues. Le compteur de prédictions peut rester à zéro si toutes les formes ont déjà été reconnues ou si les réponses obtenues ont été rejetées.

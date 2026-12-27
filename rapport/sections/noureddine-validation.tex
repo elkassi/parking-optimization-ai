@@ -1,0 +1,14 @@
+% !TeX root = ../main.tex
+\section{Vérification de l'API et de l'historique}
+Deux essais ciblés du module \texttt{tests/test\_studio\_api.py} ont été exécutés sur la révision \texttt{\revision} dans un environnement de test isolé. Ils vérifient à quel moment le serveur doit créer une étude et quelles informations doivent rester identiques entre le calcul, l'export et la sauvegarde.
+
+\subsection*{Consultation sans écriture}
+Le premier essai interroge le catalogue puis demande un aperçu du dessin de détection. Une géométrie et des calques sont attendus dans la réponse. Le test vérifie aussi que le solveur n'est pas appelé, qu'aucun jeton de calcul n'est attribué et que l'historique reste vide. Dans cette situation, la consultation du panneau de données ne doit même pas créer le fichier SQLite.
+
+\subsection*{Enregistrement d'un résultat}
+Le second essai importe le garage à $90^\circ$ et limite la demande aux profils A et B. Il vérifie la correspondance entre les octets transmis et l'empreinte annoncée par le serveur. Il contrôle ensuite les exports JSON, PDF, DXF et ZIP avant de répéter la sauvegarde du même calcul. La répétition ne doit pas produire une seconde étude.
+
+Les deux essais ont réussi. Leur portée est délimitée par le scénario exécuté. Le service de suivi était désactivé et les deux profils étaient imposés. Ces résultats ne suffisent donc pas à établir la cohérence de tous les identifiants MLflow ni à valider le classement de trois profils depuis le navigateur.
+
+\subsection*{Contrôle des données versionnées}
+Le contrôle des unités consiste à relever la version DVC et les empreintes des trois dessins du garage. La surface normalisée attendue est la même. Les empreintes des fichiers en mètres, centimètres et millimètres doivent rester distinctes.
