@@ -1,6 +1,6 @@
 % !TeX root = ../main.tex
 \section{Contrôles de restitution}
-Les contrôles de restitution vérifient la cohérence des mesures depuis l'archive de référence jusqu'aux interfaces, aux consignes de l'assistant et aux fichiers exportés. Ils s'appuient sur \texttt{recette/circulation/garage.json}, sur les captures du chapitre~4 et sur le code de la révision \texttt{\revision} (\texttt{01\_plan\_test\_m.dxf}, voie de 6~m, angle automatique, minimum de 2 places PMR, OpenCV désactivé).
+Les contrôles de restitution vérifient la cohérence des mesures depuis l'archive de référence jusqu'aux interfaces, aux consignes de l'assistant et aux fichiers exportés. Ils s'appuient sur \texttt{recette/circulation/garage.json}, sur les captures du chapitre~4 et sur une exécution directe de la révision \texttt{\revision} (\texttt{01\_plan\_test\_m.dxf} en mètres, voie de 6~m, angle automatique, minimum de 2 places PMR, OpenCV désactivé).
 
 \subsection*{Concordance entre archive et captures}
 Les figures~\ref{fig:streamlit}, \ref{fig:park2d} et~\ref{fig:park3d} restituent toutes 24 places, 2 emplacements PMR et 1 allée pour le profil~A. Un écart d'arrondi apparaît toutefois entre les cartes synthétiques et les vues détaillées~: le score du profil~A s'affiche à une décimale ($72{,}9/100$) dans Streamlit (figure~\ref{fig:streamlit}), dans le bandeau flottant de Parkform en 2D et 3D (figures~\ref{fig:park2d} et~\ref{fig:park3d}) ainsi que sur les vignettes supérieures de la figure~\ref{fig:comparaison}. Les graphiques détaillés de la figure~\ref{fig:comparaison} restituent en revanche deux décimales ($72{,}88$, $70{,}07$, $75{,}17$ et $77$ pour $77{,}00$), en accord exact avec le tableau~\ref{tab:garage} et \texttt{garage.json}.
@@ -8,37 +8,44 @@ Les figures~\ref{fig:streamlit}, \ref{fig:park2d} et~\ref{fig:park3d} restituent
 De même, la surface libre du profil~A vaut $163{,}0$~m$^2$ dans la synthèse Streamlit contre $162{,}97$~m$^2$ dans Parkform, dont la somme par cause ($12{,}76 + 51{,}09 + 99{,}12 = 162{,}97$~m$^2$) rejoint l'archive. Pour les essais par angle de \texttt{garage.json}, le moteur relève 24 places à $90^\circ$, 17 à $60^\circ$ et 14 à $45^\circ$ (une voie testée par angle, statut \texttt{OPTIMAL}).
 
 \subsection*{Distinction entre ajout relatif et minimum absolu PMR}
-Pour vérifier le critère d'accessibilité du chapitre~1, l'interpréteur local (\texttt{parking/assistant.py}) est examiné à partir de deux places PMR initiales. Le tableau~\ref{tab:aya-assistant} distingue l'ajout relatif du seuil absolu ainsi que les cas de rejet définis dans \texttt{tests/test\_assistant.py} à la révision \texttt{\revision}.
+Pour vérifier le critère d'accessibilité du chapitre~1, l'interpréteur local (\texttt{parking/assistant.py}) a été rejoué à partir de deux places PMR initiales sur \texttt{01\_plan\_test\_m.dxf}. Le tableau~\ref{tab:aya-assistant} distingue l'ajout relatif du seuil absolu ainsi que les cas de rejet couverts par \texttt{tests/test\_assistant.py} à la révision \texttt{\revision}.
 
 \begin{table}[!htbp]
 \centering\small
-\caption[Interprétation des consignes PMR de l'assistant]{Interprétation des consignes PMR à partir de deux places PMR initiales (révision \texttt{\revision}).}
+\caption[Interprétation des consignes PMR de l'assistant]{Interprétation des consignes PMR à partir de deux places PMR initiales et résultats vérifiés (révision \texttt{\revision}).}
 \label{tab:aya-assistant}
 \begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xcl@{}}
 \toprule
-\textbf{Commande} & \textbf{Règle appliquée} & \textbf{Cible} & \textbf{Effet attendu}\\
+\textbf{Commande} & \textbf{Règle appliquée} & \textbf{Cible} & \textbf{Effet vérifié}\\
 \midrule
-«~Ajouter 3 places PMR~» & Ajout relatif ($2+3$) & 5 & Profil~C, recalcul requis\\
-«~Prévoir 3 places PMR~» & Seuil absolu fixé à 3 & 3 & Profil~C, recalcul requis\\
+«~Ajouter 3 places PMR~» & Ajout relatif ($2+3$) & 5 & Profil~C~; 4 variantes à 5 PMR\\
+«~Prévoir 3 places PMR~» & Seuil absolu fixé à 3 & 3 & Profil~C~; 4 variantes à 3 PMR\\
 «~Ne pas ajouter 3 places PMR~» & Rejet (négation) & 2 & \texttt{invalid}, sans calcul\\
 «~Minimum de 21 places PMR~» & Rejet (hors $[0,\,20]$) & 2 & \texttt{invalid}, sans calcul\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Deux précisions importent lors de la recette. Premièrement, \texttt{parse\_request} contrôle uniquement la syntaxe et les bornes $[0,\,20]$~; la faisabilité géométrique relève ensuite du solveur, qui conserve le résultat précédent et ses paramètres en cas d'impossibilité. Deuxièmement, Streamlit transmet le nombre effectif de places PMR de la variante affichée (\texttt{shown.pmr}) et relance aussitôt le calcul, alors que Parkform transmet le quota paramétré (\texttt{settings.min\_pmr}) en attente de clic sur \emph{Générer}. Les deux valeurs coïncident au départ sur le garage (2 places), mais divergeraient si une variante comportait plus de places PMR que le minimum configuré.
+Lors de l'exécution rejouée sur le garage annoté, le recalcul à 5 places PMR aboutit à quatre variantes admissibles (22 places en \texttt{A} et \texttt{D}, 21 en \texttt{C}, 20 en \texttt{B}), tandis que le recalcul à 3 places PMR produit quatre variantes à 3 PMR (23 places en \texttt{A}, 22 en \texttt{C} et \texttt{D}, 21 en \texttt{B}). Deux points restent à distinguer~: \texttt{parse\_request} valide uniquement la formulation et les bornes $[0,\,20]$ avant que le solveur ne vérifie la faisabilité géométrique~; de plus, Streamlit transmet le nombre effectif de places PMR de la variante affichée (\texttt{shown.pmr}) et relance aussitôt le calcul, alors que Parkform transmet le quota paramétré (\texttt{settings.min\_pmr}) en attente de clic sur \emph{Générer}. Les deux valeurs coïncident au départ sur le garage (2 places), mais divergeraient si une variante retenait plus de places PMR que le minimum configuré.
 
 \subsection*{Classement des trois meilleures variantes et ordre d'export}
-Les deux interfaces trient les variantes par score global décroissant, puis par capacité totale décroissante, puis par ordre alphabétique du profil. Sur les scores archivés du garage annoté (tableau~\ref{tab:garage}), les trois meilleures implantations se classent dans l'ordre \textbf{D -- Compromis} ($77{,}00/100$, 24 places, \texttt{variante-04.dxf}), \textbf{C -- Accès PMR} ($75{,}17/100$, 23 places, \texttt{variante-03.dxf}) puis \textbf{A -- Capacité} ($72{,}88/100$, 24 places, \texttt{variante-01.dxf}). Le profil \textbf{B -- Circulation} ($70{,}07/100$, 22 places, \texttt{variante-02.dxf}) arrive quatrième et doit être absent de la sélection.
+Les deux interfaces trient les variantes par score global décroissant, puis par capacité totale décroissante, puis par ordre alphabétique du profil. Sur les scores du garage annoté (tableau~\ref{tab:garage}), les trois meilleures implantations se classent dans l'ordre \textbf{D -- Compromis} ($77{,}00/100$, 24 places, \texttt{variante-04.dxf}), \textbf{C -- Accès PMR} ($75{,}17/100$, 23 places, \texttt{variante-03.dxf}) puis \textbf{A -- Capacité} ($72{,}88/100$, 24 places, \texttt{variante-01.dxf}). Le profil \textbf{B -- Circulation} ($70{,}07/100$, 22 places, \texttt{variante-02.dxf}) occupe le quatrième rang et est exclu de la sélection. La figure~\ref{fig:aya-streamlit-selection} montre ce même classement dans Streamlit, où les boutons d'export sélectif et d'archive complète apparaissent côte à côte sous le tableau filtré.
 
-Selon \texttt{parking/exports.py} et le module de tests d'export de sélection, le contrôle du dossier ZIP vérifie trois correspondances. Dans \texttt{indicateurs.json}, la liste \texttt{variantes} doit contenir exactement trois entrées dans l'ordre \texttt{D}, \texttt{C}, \texttt{A}, avec des indicateurs identiques à l'étude. Dans \texttt{Resultat attendu - Projet 13.pdf}, le rapport doit compter $3+1=4$ pages (une synthèse suivie de \texttt{D}, \texttt{C} et \texttt{A} dans cet ordre), chacune portant le titre, la capacité et la mention de validation professionnelle. Enfin, le ZIP doit renfermer exactement les trois plans \texttt{variante-04.dxf}, \texttt{variante-03.dxf} et \texttt{variante-01.dxf}, sans \texttt{variante-02.dxf}. Si moins de trois variantes existent, l'export s'adapte avec un message d'information~; s'il n'en existe aucune, aucun téléchargement n'est proposé.
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.86\linewidth]{figures/aya/streamlit-selection-dca.png}
+\caption[Classement top 3 et export sélectif dans Streamlit]{Streamlit, onglet \emph{Comparaison} sur le garage annoté en mètres (angles automatiques, 2 PMR, OpenCV désactivé, révision \texttt{\revision}) après «~Comparer les trois meilleures implantations~». Le tableau retient \texttt{D}, \texttt{C} puis \texttt{A} (sans \texttt{B}) et sépare \emph{Exporter la sélection (3)} du \emph{Dossier complet ZIP}.}
+\label{fig:aya-streamlit-selection}
+\end{figure}
+
+La vérification directe du dossier ZIP sélectif généré par \texttt{studio\_api.export} (\texttt{profiles=D,C,A}, révision \texttt{\revision}) confirme trois points~: dans \texttt{indicateurs.json}, la liste des variantes suit exactement l'ordre \texttt{D}, \texttt{C}, \texttt{A}~; \texttt{Resultat attendu - Projet 13.pdf} compte quatre pages (synthèse avec essais par angle, puis \texttt{D}, \texttt{C} et \texttt{A} aux pages~2 à~4, toutes avec la mention de validation)~; enfin, l'archive contient uniquement \texttt{variante-04.dxf}, \texttt{variante-03.dxf} et \texttt{variante-01.dxf}, sans \texttt{variante-02.dxf}. Deux écarts mineurs apparaissent dans le bundle compilé de Parkform (figure~\ref{fig:aya-parkform-export})~: les cases restent dans l'ordre alphabétique (\texttt{A}, \texttt{C}, \texttt{D} cochés, \texttt{B} décoché) et la note cite \texttt{Rapport - Projet 13.pdf} au lieu de \texttt{Resultat attendu - Projet 13.pdf}.
 
 \subsection*{Sélection filtrée et archive complète}
-La recette distingue l'export d'une sélection, l'archive complète d'un calcul et la consultation d'une étude archivée dans SQLite (tableau~\ref{tab:aya-exports}). Côté serveur, un DXF demandé sur plusieurs profils ou sur un profil invalide renvoie une erreur HTTP~422, et tout recalcul ou changement de plan invalide les archives mises en cache.
+La recette sépare l'export d'une sélection, l'archive complète du calcul et la consultation d'une étude archivée dans SQLite (tableau~\ref{tab:aya-exports}). L'exécution parallèle de l'archive complète (\texttt{profiles=None}) confirme la production de cinq pages PDF, quatre entrées JSON (\texttt{A}, \texttt{B}, \texttt{C}, \texttt{D}) et quatre plans DXF (\texttt{variante-01.dxf} à \texttt{variante-04.dxf}). Côté serveur, un DXF demandé sur plusieurs profils ou sur un profil invalide renvoie HTTP~422, et tout recalcul ou changement de plan invalide les archives en cache. Une étude rouverte depuis SQLite dans Parkform ne propose quant à elle que \texttt{etude.json} en lecture seule.
 
 \begin{table}[!htbp]
 \centering\small
-\caption[Contenu attendu selon le mode d'export]{Contenu attendu selon le mode d'export sur le garage annoté (révision \texttt{\revision}).}
+\caption[Contenu attendu selon le mode d'export]{Contenu vérifié selon le mode d'export sur le garage annoté (révision \texttt{\revision}).}
 \label{tab:aya-exports}
 \begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
 \toprule
@@ -51,4 +58,4 @@ Archive SQLite rouverte & Données sauvegardées seules, sans régénération DX
 \end{tabularx}
 \end{table}
 
-Les suites \texttt{test\_export\_selection.py} et \texttt{test\_assistant.py} du dossier \texttt{tests/} (révision \texttt{\revision}) couvrent l'interprétation des consignes et le cycle d'export sous Streamlit, y compris la présence de la mention de validation sur chaque page PDF~; leurs 58 tests ont été exécutés avec succès sur cette révision. La vérification complète depuis le navigateur dans Parkform (chaînage de l'assistant, pré-cochage dans \emph{Exporter} et contrôle visuel des PDF et DXF produits) reste une procédure de recette manuelle à reconduire après chaque évolution d'interface, sans se substituer à la validation professionnelle du projet.
+Les suites \texttt{test\_export\_selection.py} (8 tests) et \texttt{test\_assistant.py} (50 tests) du dossier \texttt{tests/} (révision \texttt{\revision}) couvrent l'interprétation des consignes et le cycle d'export sous Streamlit, y compris la présence de la mention de validation sur chaque page PDF~; leurs 58 tests ont été exécutés avec succès sur cette révision, en complément du contrôle direct du ZIP sélectif (pages~1/4 à~4/4), de l'archive complète (5 pages) et des deux commandes PMR décrits ci-dessus. Ces essais automatisés et rejoués confirment la fidélité des restitutions applicatives~; la vérification manuelle des fichiers DXF et PDF dans des visionneuses externes après évolution d'interface reste distincte et ne se substitue pas à la validation professionnelle du projet.
