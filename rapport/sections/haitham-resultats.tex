@@ -1,50 +1,93 @@
 % !TeX root = ../main.tex
 \section{Comparaison des profils du garage}
-Les quatre variantes du garage orientent les places à $90^\circ$ et incluent chacune deux places réservées. Le tableau~\ref{tab:garage} met en regard les mesures qui les départagent. Les valeurs de circulation et de score global sont exprimées sur 100.
+Sur le plan de référence \texttt{01\_plan\_test\_m.dxf} ($34 \times 22$~m, soit $748~\text{m}^2$ en mètres, empreinte \texttt{dd8a320a\dots}, archive \texttt{garage.json} du dossier \texttt{recette/circulation/} campagne archivée à la révision \texttt{15448cc}), le calcul avec une voie centrale de $6{,}00$~m, une marge de $0{,}20$~m, un quota $m=2$ places PMR et un budget \texttt{solve\_seconds} de $3{,}0$~s retient l'angle $90^\circ$ dans les quatre variantes archivées. Le tableau~\ref{tab:garage} compare leurs mesures.
 
 \begin{table}[!htbp]
 \centering\small
 \caption{Mesures du garage annoté, avec une voie de 6~m.}
 \label{tab:garage}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
 \toprule
-\textbf{Profil} & \textbf{Places} & \textbf{Trajet PMR} & \textbf{Circulation} & \textbf{Score}\\
+\textbf{Profil} & \textbf{Places} & \textbf{Trajet PMR} & \textbf{Recul min.} & \textbf{Circulation} & \textbf{Score}\\
 \midrule
-A -- Capacité & 24 & 8,04~m & 58,33 & 72,88\\
-B -- Circulation & 22 & 13,65~m & 75,00 & 70,07\\
-C -- Accès PMR & 23 & 3,90~m & 58,33 & 75,17\\
-D -- Compromis & 24 & 3,91~m & 58,33 & 77,00\\
+A -- Capacité & 24 & 8,04~m & 0,50~m & 58,33 & 72,88\\
+B -- Circulation & 22 & 13,65~m & 1,50~m & 75,00 & 70,07\\
+C -- Accès PMR & 23 & 3,90~m & 0,50~m & 58,33 & 75,17\\
+D -- Compromis & 24 & 3,91~m & 0,50~m & 58,33 & 77,00\\
 \bottomrule
 \end{tabular*}
 \end{table}
 
-À capacité égale, D raccourcit le trajet moyen de $8{,}04-3{,}91=4{,}13$~m par rapport à A. Entre D et C, l'écart de trajet n'est que d'un centimètre, pour une place de différence. Cette précision numérique ne permet pas de conclure à une différence perceptible sur le terrain. Pour ce garage, D offre donc une proposition intéressante à examiner avec le concepteur.
+Ces valeurs vérifient la formulation de la section~\ref{haitham-sec:circ}~: avec une voie rectiligne ($n_{\mathrm{virages}}=0$) et une marge $\mu_{\mathrm{voie}}=2{,}20~\text{m} \geq 1$~m, les deux derniers termes de $I_{\mathrm{circ}}$ valent chacun $25$~points. Céder deux places standard en~B porte le recul minimal en bout de rangée de $0{,}50$~m ($8{,}33$~points, soit $58{,}33/100$ et $162{,}97~\text{m}^2$ libres) à $1{,}50$~m ($25$~points, soit $75{,}00/100$ et $171{,}61~\text{m}^2$ libres). À capacité égale ($24$~places), D rapproche les deux places PMR de l'accès piéton supérieur et réduit le trajet moyen de $8{,}04 - 3{,}91 = 4{,}13$~m par rapport à~A. L'écart d'un centimètre entre~C et~D reste inférieur à la précision d'exécution sur site~; D offre ici le meilleur compromis ($77{,}00/100$).
+
+\subsection{Comparaison contrôlée des angles $45^\circ$, $60^\circ$ et $90^\circ$}\label{haitham-sec:benchmark-angles}
+En mode automatique, seule l'orientation gagnante figure par variante dans les archives des $19$~plans. Pour isoler l'effet de l'angle (section~\ref{haitham-sec:angle}) ainsi que celui du passage du pas $\delta$ de 0,50~m (réglage V2) à 0,25~m, \texttt{comparer\_ortools.py} fige tous les autres réglages ($w=2{,}50$~m, $d=5{,}00$~m, $w_{\mathrm{PMR}}=3{,}30$~m, $W_{\mathrm{voie}}=6{,}00$~m, $c=0{,}20$~m, $m=2$, budget $3{,}0$~s). Le tableau~\ref{haitham-tab:angles} provient des rapports versionnés dans \texttt{studio\_benchmarks/} (révision \texttt{e27adce}, moteur identique pour les deux pas de chaque comparaison) sur le garage sans OpenCV et sur \texttt{plan\_vision.dxf} ($38 \times 26$~m, OpenCV actif détectant $12$~objets dont trois poteaux).
+
+\begin{table}[!htbp]
+\centering\small
+\caption{Comparaison des angles sur deux plans et deux pas d'échantillonnage.}
+\label{haitham-tab:angles}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrrrr@{}}
+\toprule
+\textbf{Plan} & \textbf{Angle} & \textbf{0,50 m} & \textbf{0,25 m} & \textbf{Score} & \textbf{Libre A} & \textbf{Durée}\\
+\midrule
+Garage & $45^\circ$ & 14 (A) & 14 (A) & 76,31 (B) & 247,37~$\text{m}^2$ & 0,64~s\\
+(sans vision) & $60^\circ$ & 17 (A) & 17 (A, C) & 80,52 (B) & 235,24~$\text{m}^2$ & 1,12~s\\
+ & $90^\circ$ & 24 (A, D) & 24 (A, D) & 77,00 (D) & 162,97~$\text{m}^2$ & 0,46~s\\
+\midrule
+Démo OpenCV & $45^\circ$ & 18 (A) & 19 (A) & 68,10 (C) & 264,94~$\text{m}^2$ & 0,85~s\\
+(avec vision) & $60^\circ$ & 20 (A) & 21 (A) & 76,90 (B) & 344,43~$\text{m}^2$ & 1,22~s\\
+ & $90^\circ$ & 26 (A, C) & 26 (A, C) & 78,03 (D) & 301,86~$\text{m}^2$ & 0,74~s\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Les variantes du tableau~\ref{haitham-tab:angles} sont archivées avec le statut \texttt{OPTIMAL} sur leurs modèles discrets. Les scores, surfaces libres A (en m$^2$) et durées de calcul (en s) du tableau correspondent au pas de 0,25~m. Affiner le pas à $0{,}25$~m fait gagner $+1$~place sur \texttt{plan\_vision.dxf} à $45^\circ$ ($18 \to 19$, surface libre réduite de $15{,}63~\text{m}^2$) et à $60^\circ$ ($20 \to 21$, $-14{,}30~\text{m}^2$) en décalant plus finement l'origine des travées obliques autour des poteaux. Sur le garage à $60^\circ$, B atteint $80{,}52/100$ avec 16~places, contre $77{,}00/100$ pour D à $90^\circ$ avec 24~places. Les scores dépendent de la capacité maximale propre à chaque essai. Les 17~autres plans sont archivés en mode automatique~: pour les comparer angle par angle, le protocole proposé lance \texttt{comparer\_ortools.py --compare-v2} pour chaque plan, à réglages constants hors angle ou pas, avec consignation de la capacité A, du score relatif, du temps et des statuts, y compris les cas sans solution.
 
 \section{Passage à plusieurs allées}
-Sur les 19 cas, la somme des capacités du profil A passe de 801 à 1\,356 places entre les révisions \texttt{32d2111} et \texttt{8f5ab4a}. Sept cas gagnent des places et douze restent stables. La progression cumulée de 69,3~\% est fortement influencée par les grands terrains. Elle ne représente pas le gain à attendre sur un site pris au hasard.
+Comparer plusieurs générations du moteur impose de suivre les mêmes plans en mètres sur un profil commun. Sur les $19$~cas du corpus ($W_{\mathrm{voie}}=6{,}00$~m, $m=2$), \texttt{Comparaison-19-plans.csv} (dans \texttt{recette/}) confronte la référence mono-allée (\texttt{32d2111}) au moteur multi-allées (\texttt{8f5ab4a}), puis \texttt{Circulation-19-plans.csv} documente la révision \texttt{15448cc}. Le tableau~\ref{haitham-tab:multi} retrace le profil~A sur cinq cas et sur les totaux des 19~plans. Les indices de circulation (sur 100) sont ceux des première et troisième révisions.
 
-Le cas de la zone sportive à Tanger passe de 67 à 229 places. À Oviedo, le passage de 63 à 226 places s'accompagne d'une baisse de l'indice de circulation de 48,77 à 8,13. Ces deux mesures expliquent l'intérêt d'examiner la circulation séparément de la capacité.
+\begin{table}[!htbp]
+\centering\small
+\caption{Évolution de la capacité et de la circulation du profil A.}
+\label{haitham-tab:multi}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+\textbf{Plan} & \textbf{\texttt{32d2111}} & \textbf{\texttt{8f5ab4a}} & \textbf{\texttt{15448cc}} & \textbf{Allées} & \textbf{Circ. 1} & \textbf{Circ. 3}\\
+\midrule
+Garage & 24 & 24 & 24 & $1 \to 1$ & 58,33 & 58,33\\
+Malabata & 94 & 191 & 191 & $1 \to 2$ & 58,90 & 36,67\\
+Zone sportive & 67 & 229 & 229 & $1 \to 6$ & 50,00 & 28,75\\
+Oviedo (niv.~$-2$) & 63 & 226 & 226 & $1 \to 5$ & 48,77 & 8,13\\
+Stade Adrar & 52 & 110 & 176 & $1 \to 4$ & 54,73 & 33,33\\
+\midrule
+\textbf{Total (19 plans)} & \textbf{801} & \textbf{1\,356} & \textbf{1\,422} & $19 \to 35$ & -- & --\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Entre \texttt{32d2111} et \texttt{8f5ab4a}, la capacité cumulée en~A passe de $801$ à $1\,356$~places ($+69{,}3~\%$)~: sept grands sites adoptent de deux à six allées, tandis que douze plans compacts restent stables. Le croisement des deux archives révèle en outre un écart sur \texttt{Agadir\_parking\_2\_OSM.dxf} (quatre allées)~: le profil~A passe de $110$~places en \texttt{8f5ab4a} (\emph{Ancienne~A}) à $176$~places en \texttt{15448cc} (\emph{Nouvelle~A}), portant le cumul à $1\,422$~places alors que les $18$~autres plans ne varient pas. Une modification de \texttt{\_schedule()} (section~\ref{haitham-sec:multi}) concerne précisément l'entraxe~: la tolérance d'espacement de $10^{-3}$~m en \texttt{8f5ab4a} autorisait un entraxe de $15{,}999$~m au lieu de $16{,}000$~m, créant un chevauchement millimétrique entre rangées opposées de $5{,}00$~m évité avec le seuil de $10^{-8}$~m en \texttt{15448cc}. Cette correction explique un mécanisme possible du gain observé~; les archives seules ne permettent pas d'en isoler quantitativement la contribution. En contrepartie du gain de capacité, l'indice de circulation du profil~A chute fortement sur les grands réseaux ($48{,}77 \to 8{,}13$ sur cinq allées à Oviedo), justifiant l'arbitrage du profil~B.
 
 \section{Arbitrage sur les terrains marocains}
-La campagne suivante, archivée sous la révision \texttt{15448cc}, compare les profils A et B du même moteur. Le tableau~\ref{tab:terrain} indique la capacité conservée par B et l'écart entre les indices de circulation des deux profils.
+La campagne archivée sous la révision \texttt{15448cc} dans \texttt{Circulation-19-\allowbreak plans.csv} compare les profils~A et~B du même moteur. Le tableau~\ref{tab:terrain} indique la capacité conservée par~B, le recul minimal obtenu et l'écart d'indice sur les quatre contours marocains.
 
 \begin{table}[!htbp]
 \centering\small
 \caption{Capacité et circulation sur quatre contours marocains.}
 \label{tab:terrain}
-\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
 \toprule
-\textbf{Terrain} & \textbf{A} & \textbf{B} & \textbf{Part conservée} & \textbf{Écart d'indice}\\
+\textbf{Terrain} & \textbf{A} & \textbf{B} & \textbf{Part conservée} & \textbf{Recul B} & \textbf{Écart d'indice}\\
 \midrule
-Rue d'Angleterre & 51 & 49 & 96,1~\% & $+9{,}30$\\
-Malabata & 191 & 183 & 95,8~\% & $+46{,}66$\\
-Zone sportive & 229 & 219 & 95,6~\% & $+22{,}29$\\
-Stade Adrar & 176 & 168 & 95,5~\% & $+14{,}71$\\
+Rue d'Angleterre & 51 & 49 & 96,1~\% & 0,57~m & $+9{,}30$\\
+Malabata & 191 & 183 & 95,8~\% & 3,13~m & $+46{,}66$\\
+Zone sportive & 229 & 219 & 95,6~\% & 1,35~m & $+22{,}29$\\
+Stade Adrar & 176 & 168 & 95,5~\% & 1,08~m & $+14{,}71$\\
 \bottomrule
 \end{tabular*}
 \end{table}
 
-À Malabata, huit places sont cédées pour passer de 36,67 à 83,33 points de circulation. Ce gain est propre au réseau étudié. L'indice ne mesure ni un temps d'attente ni le passage effectif d'un véhicule. Les accès ajoutés aux contours OpenStreetMap sont des hypothèses de travail. Ces résultats ne décrivent donc pas les capacités officielles des parkings de Tanger ou d'Agadir.
+Les quatre terrains respectent le seuil de conservation de $95~\%$ (tout comme Oviedo avec $219/226 = 96{,}9~\%$ et $+12{,}58$~points). À Malabata ($2$~allées), huit places cédées portent le recul minimal en bout de travée à $3{,}13~\text{m} \geq W_{\mathrm{voie}}/2 = 3{,}00$~m, saturant les $50$~points de recul pour atteindre $83{,}33/100$. Les accès placés sur ces contours OpenStreetMap restent des hypothèses de travail~; ces chiffres ne constituent ni une capacité officielle, ni une validation de voirie.
 
 \begin{figure}[!htbp]
 \centering
@@ -68,7 +111,18 @@ Stade Adrar & 176 & 168 & 95,5~\% & $+14{,}71$\\
 \label{fig:ecart}
 \end{figure}
 
-La figure~\ref{fig:ecart} montre que le nombre de places cédées ne suffit pas à prévoir le gain de circulation. Le stade Adrar perd lui aussi huit places mais l'écart d'indice y atteint seulement 14,71 points. Le tracé des voies intervient donc dans la décision.
+La figure~\ref{fig:ecart} montre que le nombre de places cédées ne suffit pas à prévoir le gain de circulation. Le stade Adrar cède lui aussi huit places, mais sur quatre allées où le recul limitant plafonne à $1{,}08$~m et où la pénalité topologique reste identique, limitant le gain à $+14{,}71$~points ($33{,}33 \to 48{,}04$). À la zone sportive ($6$~allées), dix places cédées portent le recul à $1{,}35$~m ($28{,}75 \to 51{,}04$).
 
-\subsection*{Limite des essais en sous-sol}
-À Mghogha, les deux schémas pédagogiques comportent des ouvertures estimées à 4,70~m et 2,37~m. Le moteur de référence cherchait une voie de largeur constante de 6~m. Dans ces conditions, aucune des deux ouvertures ne pouvait être franchie. Un diagnostic utile doit distinguer la largeur du passage d'entrée, la géométrie de raccordement et la largeur nécessaire à l'intérieur. La vérification sur un plan coté reste indispensable.
+\subsection{Essais en sous-sol et interprétation des arrêts}\label{haitham-sec:arrets}
+Les deux schémas de Charf-Mghogha (dossier \texttt{exemples/}\allowbreak\texttt{maroc/mghogha/}) ont été retracés à des échelles estimées de 19,2 et 19,4~px/m. Les JSON archivés avec le moteur à largeur constante de 6~m ne produisent aucune variante~: les seuils estimés valent 4,70~m (feuille~5, rampe) et 2,37~m (feuille~2, monte-voitures).
+
+Le test consacré à Mghogha dans \texttt{tests/test\_adaptive\_access.py} (révision \texttt{\revision}) vérifie qu'avec l'accès adaptatif, la feuille~5 produit quatre variantes, avec une largeur de seuil voisine de 4,70~m, un raccordement de moins de 6~m et une allée de 6~m. Sur la feuille~2, le test attend l'absence de variante et le diagnostic d'étude spécifique requise. Il vérifie aussi les exports et la sauvegarde de la rampe. Ces assertions décrivent les contrôles automatisés du dépôt~; un relevé coté, les pentes et les conditions de sortie du monte-voitures restent à vérifier.
+
+Il convient de distinguer trois situations~:
+\begin{itemize}
+  \item \textbf{Recherche limitée par le temps~:} \texttt{FEASIBLE} indique une solution valide dont l'optimalité n'est pas certifiée~; avec \texttt{UNKNOWN}, aucune solution ni preuve d'impossibilité n'a été obtenue. Le budget de 3~s s'applique à chaque résolution.
+  \item \textbf{Espace de recherche discret épuisé ou écarté~:} \texttt{INFEASIBLE} prouve l'infaisabilité du modèle de candidats traité~; aucune voie générée ou trop peu de candidats PMR peut aussi expliquer l'absence de variante, sans appel à CP-SAT.
+  \item \textbf{Impossibilité sous une hypothèse géométrique~:} par exemple, le franchissement rectiligne d'un seuil libre unique de 2,10~m est incompatible avec un véhicule de 1,90~m et deux marges imposées de 0,30~m. Ce diagnostic ne dépend pas du pas d'échantillonnage.
+\end{itemize}
+
+La campagne archivée \texttt{performances\_ortools.json} (\texttt{e27adce}, angle automatique et pas de 0,25~m) rapporte cinq répétitions par plan, soit dix exécutions sans échec~: latence moyenne de 1,09~s (P95 de 1,12~s) sur le garage et de 1,67~s (P95 de 1,69~s) sur le plan OpenCV. Ces durées de lecture et de calcul sont propres au protocole et à la machine de la campagne.

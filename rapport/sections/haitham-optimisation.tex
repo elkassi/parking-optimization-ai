@@ -1,38 +1,51 @@
 % !TeX root = ../main.tex
-\section{Construction des positions candidates}
-Le contour intérieur définit une zone $P$. Les géométries des obstacles, augmentées des marges retenues, forment un ensemble $O$. Pour un réseau de circulation donné, les voies et les passages réservés occupent une zone $V$. La surface sur laquelle placer les rectangles de stationnement s'écrit sous forme simplifiée
+\section{Construction des positions candidates}\label{haitham-sec:candidats}
+Soit $P$ le polygone du niveau, $O$ l'union des obstacles et $c$ la marge de sécurité (0,20~m par défaut). Avec le disque $B_c$ de rayon $c$, la surface utile de référence calculée par Shapely est
 \[
-                 U = P \setminus (O \cup V).
+  U = (P \ominus B_c) \setminus (O \oplus B_c).
 \]
-Le calcul géométrique réalisé avec Shapely écarte les candidats qui dépassent la limite exploitable ou coupent une zone interdite. La surface restante peut contenir plusieurs fragments. Deux fragments séparés par un poteau ne forment pas une place continue, même si la somme de leurs aires semble suffisante.
+Les opérateurs $\ominus$ et $\oplus$ désignent l'érosion et la dilatation. Les candidats doivent rester dans $U$ (tolérance 1~mm), toucher la voie sur toute leur entrée et éviter chaussée et dégagement des portes (rayon $\max(0{,}65,c)$ en mètres).
 
-Le moteur étudie différentes orientations de rangées. À $90^\circ$, les places sont perpendiculaires à la voie. À $60^\circ$ ou $45^\circ$, leur projection le long de la voie change. L'angle le plus avantageux dépend donc de la longueur de la rangée, de la profondeur disponible et de la position des obstacles.
+Pour une voie simple, les positions sont échantillonnées avec un pas nominal $\delta=0{,}25$~m (contre 0,50~m dans le réglage V2), adapté au pas des places obliques et au minimum $L/240$ pour une travée de longueur $L$. En multi-allées, les places standard sont proposées depuis les deux extrémités avec un pas égal à leur largeur projetée~; les positions PMR sont échantillonnées séparément. Les places PMR de 3,30~m restent à $90^\circ$, avec une bande de transfert de 0,80~m et un cheminement de 1,50~m vers un accès piéton déclaré ou proposé. Le cheminement doit atteindre au moins 95~\% de la largeur de transfert.
 
-\section{Sélection sous contraintes}
-Soit $I$ l'ensemble des positions candidates d'une configuration, $I_{\mathrm{PMR}}$ le sous-ensemble des places réservées et $E$ les paires incompatibles. Une variable binaire $x_i$ vaut un si la position $i$ est retenue. Pour un minimum demandé $m$, le problème de capacité se résume à
+\section{Sélection sous contraintes}\label{haitham-sec:selection}
+Pour chaque réseau et angle, soit $I$ l'ensemble de ses candidats, $I_{\mathrm{PMR}}$ les places accessibles, $E$ les paires incompatibles (section~\ref{haitham-sec:conflits}), $m$ le quota PMR et $N_{\min}$ le nombre minimal de places. CP-SAT associe à chaque candidat $i$ une variable binaire $x_i$~:
 \begin{align*}
- \text{maximiser}\quad &\sum_{i\in I}x_i\\
- \text{sous contraintes}\quad &x_i+x_j\leq 1 &&\forall (i,j)\in E,\\
- &\sum_{i\in I_{\mathrm{PMR}}}x_i\geq m,\\
- &x_i\in\{0,1\} &&\forall i\in I.
+  x_i+x_j &\leq 1 && \forall (i,j)\in E,\\
+  \sum_{i\in I}x_i &\geq N_{\min},&
+  \sum_{i\in I_{\mathrm{PMR}}}x_i &\geq m.
 \end{align*}
+Le profil C impose l'égalité à $m$ pour minimiser le trajet moyen à partir de la somme des trajets. Le plancher $N_{\min}$ vaut 1 lors de la recherche initiale, puis $\lceil0{,}90\,N_{\max}\rceil$ pour les alternatives ($N_{\max}$~: meilleure capacité trouvée). Si l'optimum retrouvé coïncide avec une sélection $S$, une résolution supplémentaire impose~:
+\[
+  \sum_{i\in S}(1-x_i)+\sum_{i\in I\setminus S}x_i\geq 2.
+\]
+Pour B et D, $r\in\{0,\dots,1000\}$ représente le recul minimal normalisé~: chaque candidat sélectionné impose $r\leq \operatorname{arrondi}(1000\min(1,2s_i/W))$ pour un recul $s_i$ et une largeur de voie $W$.
 
-La première contrainte empêche de retenir deux positions en conflit. La deuxième impose que le quota PMR soit satisfait à l'intérieur de la capacité totale. Sur une variante de 24 places qui en comprend deux réservées, le nombre de places standard est donc 22.
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}lXX@{}}
+\toprule
+\textbf{Profil} & \textbf{Objectif dans CP-SAT} & \textbf{Classement des variantes}\\
+\midrule
+A -- Capacité & Capacité, dégagement, pénalité PMR. & Capacité, dégagement, nombre de PMR croissant.\\
+B -- Circulation & Recul $r$, capacité, dégagement. & Indice de circulation, capacité, score global.\\
+C -- Accès PMR & Trajet total minimal, capacité. & Trajet moyen, capacité, score global.\\
+D -- Compromis & Combinaison de capacité, recul, emprise et trajet. & Score global, capacité, circulation.\\
+\bottomrule
+\end{tabularx}
+\end{center}
 
-Le solveur CP-SAT de Google OR-Tools travaille sur les candidats fournis dans le temps alloué. Cette formulation décrit le cœur du profil de capacité. Les critères secondaires de départage et le choix entre réseaux interviennent aussi dans le résultat final.
+Le classement final recalcule les indicateurs. Soit $s$ le recul minimal, $\mu$ la marge latérale de voie (mètres) et $b$ le nombre de virages ou d'allées pour un réseau multi-allées~:
+\begin{align*}
+ I_{\mathrm{circ}} &=50\min(1,2s/W)+25\min(1,\mu)+25/(1+b),\\
+ S_{\mathrm{global}}&=40N/N_{\max}+0{,}25I_{\mathrm{circ}}\\
+ &\quad+25\frac{10}{10+\bar d_{\mathrm{PMR}}}
+       +10A_{\mathrm{places}}/|U|.
+\end{align*}
+Sans place PMR, le terme de trajet disparaît et le reste est divisé par 0,75. L'occupation ne récompense que l'emprise des places. Chaque profil retient la meilleure variante distincte restante.
 
 \section{Capacité, circulation et accès}
-Sur un grand terrain, une voie centrale peut laisser des bandes inutilisées. Un réseau de plusieurs allées dessert davantage de rangées, au prix de surfaces de circulation et de changements de direction supplémentaires. Le moteur doit comparer les réseaux à l'échelle du plan entier. Placer le plus grand nombre possible de rectangles sur chaque rangée prise isolément peut bloquer une liaison entre deux allées.
+Le raffinement de B en multi-allées vise par défaut $\lceil0{,}95N_A\rceil$ places. En l'absence de variante distincte à ce seuil, B conserve sa solution initiale et le moteur l'indique. Le budget CP-SAT s'applique à chaque appel (section~\ref{haitham-sec:arrets}).
 
-Dans la campagne multi-allées présentée au chapitre~5, le profil B recherche un meilleur indice de circulation avec une cible de conservation de 95~\% de la capacité du profil A. Pour $N_A=191$, cette cible correspond à au moins $\lceil 0{,}95\times191\rceil=182$ places. Elle concerne les essais multi-allées de cette campagne et ne s'applique pas indistinctement à tous les garages.
-
-Pour les places réservées, la longueur du cheminement jusqu'à l'accès piéton permet de départager des configurations qui respectent le même quota. Le profil C privilégie cette distance. Le profil D met en balance plusieurs critères. Une réduction du trajet peut donc améliorer le classement sans modifier la capacité totale.
-
-Le résultat dépend enfin du pas d'exploration et du temps de résolution. L'absence d'une variante signifie que la recherche n'a retenu aucune implantation admissible dans les conditions étudiées. Elle ne démontre pas qu'un autre découpage du terrain serait impossible.
-
-\subsection*{Effet de l'angle sur une rangée}
-Considérons une suite de places de largeur $w$ dans une rangée rectiligne, sans poteau ni obstacle en extrémité. Si l'axe des places forme un angle $\theta$ avec la voie, la distance longitudinale entre deux axes successifs vaut $p=w/\sin\theta$. Pour $w=2{,}50$~m, ce pas idéal vaut 2,50~m à $90^\circ$, environ 2,89~m à $60^\circ$ et 3,54~m à $45^\circ$.
-
-Ces distances décrivent la répétition des places sur la longueur de la rangée. Elles ne suffisent pas pour connaître la capacité d'une zone. Les extrémités obliques occupent aussi de l'espace et la profondeur projetée varie avec l'angle. Dans une bande peu profonde, une orientation oblique peut autoriser une rangée qu'une disposition perpendiculaire ne permettrait pas.
-
-Pour comparer deux orientations, il faut donc conserver les mêmes obstacles, le même minimum de places accessibles et les mêmes conditions de calcul. Si l'un des essais échoue, le relevé doit conserver cet échec. Ne garder que les rangées retenues donnerait une vision incomplète de l'exploration.
+\subsection{Effet de l'angle sur une rangée}\label{haitham-sec:angle}
+Pour $w=2{,}50$~m et $d=5{,}00$~m, le pas $w/\sin\theta$ vaut 2,50, 2,89 et 3,54~m à $90^\circ$, $60^\circ$ et $45^\circ$. La profondeur $d\sin\theta+w\cos\theta$ vaut 5,00, 5,58 et 5,30~m. Le tablier oblique prolonge l'entrée jusqu'à la voie. La comparaison à paramètres constants est présentée en section~\ref{haitham-sec:benchmark-angles}.
