@@ -1,9 +1,11 @@
 % !TeX root = ../main.tex
 \section{Architecture générale}
-Le concepteur peut ouvrir le même dessin dans deux interfaces. La première, développée avec Streamlit, appelle les fonctions Python du projet. Dans Parkform, un navigateur dialogue avec un serveur FastAPI. La séparation des interfaces et du calcul permet de modifier la présentation sans réécrire les règles de placement.
+La figure~\ref{fig:architecture} présente les trois voies d'accès au moteur. Dans la première interface, Streamlit exécute directement les fonctions Python de lecture et d'optimisation. Dans Parkform, le navigateur transmet les paramètres à un serveur FastAPI. Un programme tiers peut également déposer un dessin sur l'API générale sans ouvrir l'une des deux interfaces.
 
-\diagramme[Architecture générale]{noureddine-architecture}{Interfaces, services et noyau de calcul de Parkform.}{fig:architecture}
+\diagramme[Architecture générale]{noureddine-architecture}{Accès au moteur de calcul et destinations possibles d'un résultat.}{fig:architecture}
 
-La figure~\ref{fig:architecture} met en évidence deux chemins vers le calcul. Le navigateur envoie le plan ou son identifiant et les paramètres choisis. Le serveur renvoie les géométries et les indicateurs nécessaires à l'affichage. Streamlit accède au même traitement dans son processus Python.
+Les flèches de gauche indiquent comment une demande atteint le moteur. Dans Parkform, le navigateur fournit soit un fichier, soit l'identifiant d'un exemple disponible sur le serveur. Le serveur normalise le dessin, applique les contraintes et renvoie les géométries avec leurs indicateurs. Le navigateur peut alors passer de A à B sans lancer une seconde recherche.
 
-Le résultat d'un calcul peut servir à plusieurs actions distinctes. Le téléchargement fournit les documents demandés, tandis que l'enregistrement conserve une étude dans SQLite. Le suivi MLflow peut alors compléter cette sauvegarde. Une simple prévisualisation doit rester sans effet sur l'historique.
+À droite, les trois destinations correspondent à des décisions distinctes. Le concepteur peut télécharger un dessin pour l'examiner, enregistrer l'étude dans SQLite ou consulter les mesures associées à son enregistrement dans MLflow. Une indisponibilité du suivi doit laisser l'historique local accessible. Le schéma présente donc les dépendances entre composants. La figure~\ref{fig:sequence} précise l'ordre des appels dans Parkform.
+
+\source{Interfaces \depot{studio_api.py}{studio\_api.py} et \depot{parking_api.py}{parking\_api.py}, révision \texttt{\revision}.}

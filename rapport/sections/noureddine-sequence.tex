@@ -1,16 +1,21 @@
 % !TeX root = ../main.tex
 \section{Séquence globale de calcul et de sauvegarde}
-Le concepteur peut comparer plusieurs configurations avant de conserver celle qui l'intéresse. La séquence ci-dessous montre à quel moment le calcul devient une étude persistante et quand le suivi des expériences intervient.
+Dans Parkform, le concepteur peut examiner plusieurs résultats avant d'en retenir un. La figure~\ref{fig:sequence} suit un calcul jusqu'à son enregistrement. Elle représente le cas où un fichier est téléchargé avant la sauvegarde. Le téléchargement reste possible après celle-ci tant que le jeton est disponible.
 
-\diagramme[Séquence de calcul et de sauvegarde]{noureddine-sequence}{Du calcul d'une implantation à son enregistrement et à son suivi.}{fig:sequence}
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.94\linewidth]{diagrammes/pdf/noureddine-sequence.pdf}
+\caption[Séquence de calcul et de sauvegarde]{Cycle d'une étude dans Parkform. Les chemins sont relatifs à \texttt{/studio-api}.}
+\label{fig:sequence}
+\end{figure}
 
-Dans la figure~\ref{fig:sequence}, la première réponse suffit pour afficher le plan et étudier les quatre profils. Le jeton désigne le résultat du calcul en cours. L'utilisateur peut encore changer une hypothèse sans créer une nouvelle ligne dans l'historique à chaque essai.
+La prévisualisation renvoie les objets et l'emprise disponible. Le calcul ajoute les variantes et un jeton temporaire. L'export utilise ce jeton pour relire en mémoire les profils demandés. À ces trois étapes, le concepteur peut abandonner son essai sans laisser d'étude dans l'historique.
 
-Lors de l'enregistrement, l'application conserve les mesures dans SQLite et tente de les rapprocher du suivi expérimental. Si MLflow est indisponible, l'étude reste consultable. Si le même calcul est enregistré à nouveau, son identifiant de génération permet de reconnaître cette répétition.
+Seul le premier appel à \texttt{save} pour ce jeton crée l'étude. Le serveur protège cette opération par un verrou propre au calcul. Si deux demandes arrivent presque simultanément, la seconde attend la fin de la première et récupère la réponse mémorisée. Ce mécanisme évite un doublon en cas de double clic.
 
-À la réouverture, le rapprochement porte sur les identifiants du plan, de la génération et de l'étude. En cas d'incohérence, l'interface doit signaler l'écart et masquer les mesures externes qui ne peuvent pas être attribuées à l'étude.
+Lors de la première sauvegarde, la validation de la transaction SQLite précède l'envoi des mesures à MLflow. Lorsque le suivi est demandé, l'étude apparaît d'abord avec l'état \texttt{en\_attente}. Une seconde écriture locale consigne l'issue de la tentative et l'éventuel identifiant d'exécution. Si l'envoi échoue, la première transaction conserve l'étude et toutes ses variantes.
 
-\subsection*{Cas de contrôle}
-Pour contrôler ce mécanisme, on enregistre un calcul puis on en consulte un deuxième sans le sauvegarder. L'historique ne doit contenir que le premier. Sa réouverture doit restituer les paramètres initiaux, même si le minimum de places PMR a changé depuis.
+\subsection*{Reprise après une interruption}
+Le moment de l'interruption détermine la marche à suivre. Si la réponse s'est perdue alors que le serveur a terminé l'enregistrement, le même jeton permet de retrouver la réponse tant que le calcul reste en mémoire. Après un arrêt du serveur, seul l'historique persiste. Il faut alors consulter l'étude sauvegardée avant de décider de relancer un calcul.
 
-Un autre cas consiste à répéter l'envoi du même jeton après une interruption de la connexion. Le serveur doit rendre le même identifiant pour les deux demandes. Le contrôle de ce comportement, appelé idempotence, fait partie des essais du chapitre~5.
+Lors de cette consultation, le rapprochement des mesures s'appuie sur les identifiants du dessin, de la génération et de l'étude. Sélectionner la dernière exécution disponible pourrait attribuer à ce garage des mesures produites sur un autre dessin.

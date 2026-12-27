@@ -1,0 +1,60 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam defaultFontColor #24342F
+skinparam ArrowColor #42554E
+skinparam ArrowFontColor #33463F
+skinparam ArrowFontSize 15
+skinparam nodesep 84
+skinparam ranksep 54
+skinparam class {
+  BackgroundColor #FAFBFA
+  HeaderBackgroundColor #E7EFE9
+  BorderColor #52645C
+  AttributeIconSize 0
+}
+skinparam classAttributeFontSize 15
+hide circle
+hide methods
+class Plan {
+  name
+  boundary
+}
+class Feature {
+  kind
+  source
+  geometry
+}
+class Settings {
+  min_pmr
+  angle
+}
+class Analysis {
+  usable
+  notes
+}
+class Layout {
+  profile
+  score
+  circulation
+}
+class Space {
+  shape
+  angle
+  walking_distance
+}
+class Road {
+  area
+  aisles
+  connectors
+}
+Analysis -- "1 " Plan
+Analysis -- "1 " Settings
+Analysis -- "0..* " Layout
+Plan -- "0..* " Feature
+Layout -- "0..*   " Space
+Layout -- "1      " Road
+@enduml

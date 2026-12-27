@@ -24,40 +24,70 @@ D -- Compromis & Quelle proposition équilibre les indicateurs retenus~?\\
 \end{center}
 
 \section{Périmètre et hypothèses}
-Le moteur traite un niveau en deux dimensions. Une vue en perspective aide à lire les rangées et à repérer les obstacles. Le calcul utilise la projection au sol. Une différence de hauteur, une pente de rampe ou le gabarit vertical d'un véhicule exigent des informations supplémentaires.
+L'étude porte sur un seul niveau en deux dimensions. Le contour doit délimiter une emprise exploitable. Dans un fichier qui réunit plusieurs étages, le concepteur doit isoler le niveau à étudier. Il vérifie le rôle des ouvertures avant le calcul, en particulier lorsqu'un accès a été déduit de la géométrie. Une ouverture piétonne prise pour une entrée de véhicules fausserait le calcul des rangées accessibles.
 
-Les dimensions configurées dans le logiciel servent d'hypothèses de calcul. La lecture d'un fichier DWG dépend de la disponibilité d'un convertisseur. Lorsqu'un dessin porte une unité ambiguë ou qu'un symbole ne peut être interprété avec suffisamment de certitude, la correction du plan revient à l'utilisateur.
+Le DXF fournit les entités vectorielles. La lecture d'un DWG suppose une conversion préalable. Pour le terrain fourni en DWG, le fichier déclare des pouces alors que l'essai impose des mètres. Cette décision doit rester visible dans le compte rendu, car le choix d'unité conditionne la largeur des accès comme celle des voies.
+
+La vue en perspective permet d'examiner les rangées. Le calcul porte sur les projections au sol. La hauteur libre, la pente des rampes et les conditions réelles de manœuvre demandent une vérification complémentaire sur site. Les dimensions retenues ici sont des hypothèses d'étude à faire valider par un professionnel.
 
 \section{Critères de recette}
-Chaque exigence est associée à un contrôle observable. Le cahier des charges fixe l'objectif. Les fichiers d'essai permettent de distinguer un défaut de lecture, une absence de solution et une erreur de restitution.
+\label{noureddine-recette}
+La recette commence par la lecture du plan. Une erreur à ce stade peut augmenter la capacité apparente en faisant disparaître un obstacle. Le premier contrôle compare donc les objets reconnus à des repères connus, avant de comparer les variantes. Les seuils ci-dessous proviennent des paragraphes 11.2 à 11.7 du cahier des charges, version~3.0.
 
+\subsection*{Lecture et interprétation du dessin}
 \begin{center}
 \small
-\begin{tabularx}{\linewidth}{@{}p{3.35cm}X@{}}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.45cm}X@{}}
 \toprule
-\textbf{Exigence} & \textbf{Contrôle proposé}\\
+\textbf{Besoin} & \textbf{Condition d'acceptation}\\
 \midrule
-Lecture du dessin & Ouvrir le même garage en mètres, centimètres et millimètres. Retrouver une emprise de 748~m$^2$.\\
-Reconnaissance & Comparer les objets détectés aux annotations et examiner les absences ainsi que les faux positifs.\\
-Accessibilité & Partir de deux places réservées, en demander trois de plus et contrôler le minimum de cinq après recalcul.\\
-Comparaison & Classer les variantes du garage par score et vérifier que les trois profils choisis restent dans cet ordre à l'export.\\
-Traçabilité & Enregistrer deux fois un même calcul et contrôler son identifiant dans l'historique local.\\
+Normaliser les unités & Sur les trois DXF du garage en m, cm et mm, retrouver $34\times22$~m et superposer les géométries à 1~mm près.\\
+Lire le terrain fourni & Sur \texttt{terrain-exemple.dxf}, relever six sommets et des dimensions hors tout de $64{,}20\times42{,}50$~m. Signaler l'écart d'unité lors de la conversion de \texttt{terrain-01.dwg}.\\
+Interpréter les calques & Identifier dans le garage sept murs, trois poteaux, deux portes, un escalier, deux accès véhicules et un accès piéton. Vérifier leur position sur le dessin.\\
+Évaluer la détection & Sur \texttt{plan\_vision.dxf}, comparer les deux modes à la même annotation. Avec OpenCV, retrouver les douze objets attendus au seuil de recouvrement de 0,5 et compter les faux positifs.\\
 \bottomrule
 \end{tabularx}
 \end{center}
 
-\section{Comparaison avec une étude manuelle}
-Dans un dessin préparé à la main, deux variantes peuvent diverger parce que le concepteur a modifié à la fois l'angle des places et la largeur de voie. Il devient alors difficile d'attribuer un gain de capacité à un seul paramètre. Nous retenons un protocole plus simple pour comparer deux angles. Le contour, les obstacles, les accès et le quota PMR sont fixés avant chaque essai. La comparaison porte sur le même profil et la même durée de recherche.
+Les douze objets du test de vision appartiennent à un dessin distinct du garage annoté. Sur ce dessin, les calques indiquent déjà la rampe et les accès. Les inclure parmi les formes détectées augmenterait artificiellement le résultat attribué à OpenCV.
 
-Une proposition manuelle reste utile comme point de référence. Sur le garage d'essai, elle compte 22 places. Un résultat supérieur à ce seuil justifie d'examiner les positions ajoutées, les dégagements et le parcours piéton. Le nombre seul ne suffit pas pour accepter la proposition.
+\subsection*{Placement, dialogue et conservation des résultats}
+Le contrôle du garage débute avec une voie de 6~m et un minimum de deux places réservées. Le profil~A fournit un point de comparaison pour les trois autres profils. Une place qui empiète sur un obstacle, une rupture du cheminement ou un quota insuffisant entraîne le rejet de la variante, quel que soit son score.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.45cm}X@{}}
+\toprule
+\textbf{Besoin} & \textbf{Condition d'acceptation}\\
+\midrule
+Desservir les places & Vérifier chaque emprise, l'absence de chevauchement et la continuité entre la place, la voie et un accès véhicule. En mode classique, imposer une voie de 8~m face aux accès de 6~m du garage. Attendre un diagnostic et zéro variante exportable.\\
+Préserver l'accès PMR & Retrouver au moins deux places de $3{,}30\times5{,}00$~m, avec une bande de 0,80~m et un cheminement de 1,50~m jusqu'à l'accès piéton.\\
+Comparer les solutions & Tester $45^\circ$, $60^\circ$ et $90^\circ$. Sur les deux démonstrateurs, exiger les quatre profils A à D et comparer les positions, les effectifs, le trajet PMR et la circulation.\\
+Modifier la demande & Depuis le minimum de deux, ajouter trois places réservées et contrôler le passage à cinq. Si la demande suivante de vingt places échoue, conserver le dernier calcul valide.\\
+Restituer une sélection & À partir du classement de référence du garage, retrouver D, C et A dans cet ordre dans le PDF et le JSON. Le dossier sélectif doit contenir les trois DXF correspondants, sans le profil~B.\\
+Retrouver une étude & Répéter la sauvegarde du même calcul. Attendre une seule étude et quatre variantes. Fixer ensuite le minimum à trois, recalculer et sauvegarder. Attendre deux études et huit variantes.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection*{Preuves de traçabilité}
+Le contrôle de la persistance suit un dessin connu depuis sa version DVC jusqu'à l'étude relue dans SQLite. Après la synchronisation du garage dans une base vide, trois plans et une version doivent apparaître. Une seconde synchronisation doit conserver les mêmes effectifs. Pour un fichier extérieur au jeu, l'empreinte reste obligatoire et la version doit rester vide.
+
+Le suivi des expériences se vérifie en deux temps. Avec MLflow actif, il faut retrouver les mêmes effectifs par profil dans l'étude et dans l'exécution correspondante. Avec le suivi indisponible, la sauvegarde locale doit encore réussir. Une entrée invalide, en revanche, doit laisser les compteurs inchangés. Le nombre d'études et le nombre d'exécutions se contrôlent donc séparément.
+
+Ces critères définissent les résultats attendus. La section~\ref{noureddine-validation} précise ceux que les essais du serveur ont effectivement vérifiés. La demande d'ajout exprimée en langage naturel et la saisie d'un nouveau minimum correspondent à deux opérations différentes.
+
+\section{Comparaison avec une étude manuelle}
+Pour comparer une implantation dessinée à la main à une proposition du moteur, il faut conserver le même contour, les mêmes obstacles et les mêmes accès. Les deux dessins sont superposés après conversion en mètres. L'examen porte d'abord sur les places qui apparaissent dans une seule des deux solutions. Une place supplémentaire devant une porte peut révéler un dégagement oublié.
+
+Le fichier \texttt{04\_implantation\_reference.dxf} contient 20 places standard et deux places PMR. Le profil~A du tableau~\ref{tab:garage} en propose 24 au total, soit deux de plus sur ce seul garage.
+
+Le même principe guide la comparaison de deux angles. Le profil, les dimensions, le minimum PMR, le pas de recherche et le temps alloué restent constants. L'écart de capacité se lit avec le trajet piéton et le dégagement des voies. Cette procédure permet de discuter un gain sans assimiler la meilleure solution trouvée à un optimum démontré.
 
 \section{Organisation du travail}
-L'équipe a réparti les responsabilités entre la lecture des plans, l'optimisation, les services de données, le suivi des expériences et l'interface. Cette séparation impose de préciser les informations échangées. Pour interpréter le résultat d'une variante, il faut pouvoir retrouver le dessin d'origine, les paramètres appliqués et le calcul ayant produit les indicateurs. Ces liens guident la conception présentée au chapitre suivant.
+La lecture des plans, la recherche d'implantations, les services de données, le suivi des expériences et l'interface partagent des cas d'essai. Le garage permet de contrôler la chaîne de bout en bout. Le dessin aux calques anonymes isole la contribution de la reconnaissance. Les terrains plus étendus servent à examiner les configurations à plusieurs allées.
 
-\subsection*{Étapes de réalisation}
-La première étape a consisté à fixer une géométrie de référence et à produire des implantations dont les indicateurs pouvaient être vérifiés à la main. Sur cette base, les essais de reconnaissance ont été séparés de ceux du placement. Il devient alors possible d'attribuer la disparition d'une place à un obstacle nouvellement détecté ou à une modification du réseau de voies.
-
-Le développement par branches a ensuite permis de confronter les modules à des fichiers communs avant leur intégration. Le contrôle porte autant sur les données échangées que sur le bon fonctionnement de chaque module. Ainsi, une variante affichée sous le profil C doit conserver cette désignation dans le rapport PDF, le dessin DXF et la ligne correspondante de la base.
+Le rapprochement des résultats exige aussi de connaître la version du moteur. Une évolution du calcul des accès peut modifier le nombre de rangées desservies alors que le fichier et ses dimensions restent identiques. Le tableau~\ref{tab:revisions} distingue les révisions utilisées pour les comparaisons historiques et celle retenue pour les contrôles applicatifs.
 
 \begin{center}
 \small
@@ -75,5 +105,3 @@ Le développement par branches a ensuite permis de confronter les modules à des
 \bottomrule
 \end{tabularx}
 \end{center}
-
-Les trois premières révisions du tableau~\ref{tab:revisions} servent de points de comparaison pour les campagnes archivées. La dernière fournit le cadre des captures d'écran et des contrôles applicatifs présentés dans ce rapport.

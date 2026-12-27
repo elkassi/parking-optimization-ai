@@ -7,8 +7,6 @@ skinparam defaultFontColor #24342F
 skinparam ArrowColor #42554E
 skinparam ArrowFontColor #33463F
 skinparam ArrowFontSize 15
-skinparam nodesep 24
-skinparam ranksep 36
 skinparam sequence {
   ParticipantBackgroundColor #E7EFE9
   ParticipantBorderColor #52645C
@@ -18,23 +16,31 @@ skinparam sequence {
   GroupBackgroundColor white
   MessageAlign center
 }
-skinparam ParticipantPadding 3
+skinparam ParticipantPadding 9
 hide footbox
-
 participant Parkform as UI
-participant "FastAPI et noyau Python" as API
+participant "Serveur et cache" as API
 participant SQLite as DB
 participant MLflow as ML
-
-UI -> API : POST /solve · Plan et paramètres
+UI -> API : POST /preview
+API --> UI : Objets et surface disponible
+UI -> API : POST /solve
 API --> UI : Variantes et jeton
+opt Export avant sauvegarde
+  UI -> API : GET /export/{token}/{format}
+  API --> UI : Fichier des profils retenus
+end
 UI -> API : POST /save/{token}
-API -> DB : Étude, variantes et génération
-DB --> API : Transaction validée
-opt Suivi activé
-  API -> ML : Mesures et identifiants de l’étude
-  ML --> API : Identifiant d’exécution ou échec
-  API -> DB : État du suivi et identifiant éventuel
+alt Première sauvegarde du jeton
+  API -> DB : Étude, variantes et suivi
+  DB --> API : Transaction validée
+  opt Suivi demandé
+    API -> ML : Identifiants, paramètres et mesures
+    ML --> API : Identifiant du run ou échec
+    API -> DB : État et identifiant éventuel
+  end
+else Jeton déjà enregistré en mémoire
+  API -> API : Relire la réponse en cache
 end
 API --> UI : Identifiant de l’étude et état du suivi
 @enduml

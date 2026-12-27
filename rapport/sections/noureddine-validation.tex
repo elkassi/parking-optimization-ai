@@ -1,14 +1,82 @@
 % !TeX root = ../main.tex
 \section{Vérification de l'API et de l'historique}
-Deux essais ciblés du module \texttt{tests/test\_studio\_api.py} ont été exécutés sur la révision \texttt{\revision} dans un environnement de test isolé. Ils vérifient à quel moment le serveur doit créer une étude et quelles informations doivent rester identiques entre le calcul, l'export et la sauvegarde.
+\label{noureddine-validation}
+Les essais portent sur la révision \texttt{\revision} avec Python~3.13.2, SQLite~3.45.3 et MLflow~3.19.0. Des bases temporaires permettent de contrôler séparément les réponses du serveur, les écritures locales et les exécutions MLflow.
 
-\subsection*{Consultation sans écriture}
-Le premier essai interroge le catalogue puis demande un aperçu du dessin de détection. Une géométrie et des calques sont attendus dans la réponse. Le test vérifie aussi que le solveur n'est pas appelé, qu'aucun jeton de calcul n'est attribué et que l'historique reste vide. Dans cette situation, la consultation du panneau de données ne doit même pas créer le fichier SQLite.
+\subsection*{Deux études sur un même plan}
+Le premier essai reprend le paragraphe~11.5 du cahier des charges. L'indexation du jeu \texttt{02df6130} fournit trois fichiers et une version. Le calcul utilise le garage en mètres, d'empreinte \texttt{dd8a320a}, avec sélection automatique de l'angle, voie de 6~m et quatre profils. Le minimum PMR est le seul réglage modifié entre les deux calculs. Les places mesurent $2{,}50\times5$~m en standard et $3{,}30\times5$~m pour les PMR. La marge vaut 0,20~m et le temps alloué à chaque résolution est de trois secondes.
 
-\subsection*{Enregistrement d'un résultat}
-Le second essai importe le garage à $90^\circ$ et limite la demande aux profils A et B. Il vérifie la correspondance entre les octets transmis et l'empreinte annoncée par le serveur. Il contrôle ensuite les exports JSON, PDF, DXF et ZIP avant de répéter la sauvegarde du même calcul. La répétition ne doit pas produire une seconde étude.
+\begin{center}
+\small
+\captionsetup{hypcap=false}
+\captionof{table}[Sauvegardes successives du garage]{Historique cumulé et capacité de chaque profil du garage.}
+\label{noureddine-comptage}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+\textbf{Étape} & \textbf{Études} & \textbf{Variantes} & \textbf{A} & \textbf{B} & \textbf{C} & \textbf{D}\\
+\midrule
+Après indexation & 0 & 0 & -- & -- & -- & --\\
+Minimum de 2 PMR & 1 & 4 & 24 & 22 & 23 & 24\\
+Minimum de 3 PMR & 2 & 8 & 23 & 21 & 22 & 22\\
+\bottomrule
+\end{tabular*}
+\end{center}
 
-Les deux essais ont réussi. Leur portée est délimitée par le scénario exécuté. Le service de suivi était désactivé et les deux profils étaient imposés. Ces résultats ne suffisent donc pas à établir la cohérence de tous les identifiants MLflow ni à valider le classement de trois profils depuis le navigateur.
+Le tableau~\ref{noureddine-comptage} présente les compteurs cumulés de SQLite puis la capacité par profil du dernier calcul, places réservées comprises. Les huit variantes retiennent $90^\circ$. À deux PMR, les résultats concordent avec le tableau~\ref{tab:garage}. À trois PMR, seul le profil~D diffère du témoin du cahier des charges avec 22 places contre 21.
 
-\subsection*{Contrôle des données versionnées}
-Le contrôle des unités consiste à relever la version DVC et les empreintes des trois dessins du garage. La surface normalisée attendue est la même. Les empreintes des fichiers en mètres, centimètres et millimètres doivent rester distinctes.
+Les études \texttt{705b091c} et \texttt{f11a4264} proviennent d'une base distincte de celle de la figure~\ref{noureddine-ecrans-sqlite}. Elles partagent le même DXF en mètres et la même version DVC. Chacune possède une exécution MLflow terminée. La relecture par identifiant, solveur bloqué, restitue les deux réponses initiales.
+
+\subsection*{Contre-vérification avec Streamlit}
+Une seconde base a servi à reproduire le scénario depuis Streamlit avec le suivi désactivé. Deux indexations successives du même jeu laissent trois plans et une version. Les deux calculs donnent les mêmes effectifs que dans Parkform. Après réouverture dans un nouveau processus, les deux études et les huit variantes sont restituées à l'identique sans appel au solveur.
+
+L'écart d'une place avec le témoin du profil~D se reproduit donc dans les deux interfaces. La comparaison de C et D à trois places réservées aide à interpréter le résultat actuel. Les deux propositions comptent chacune 19 places standard et trois places réservées. Le tableau~\ref{noureddine-profils} montre l'effet de leur répartition.
+
+\begin{center}
+\small
+\captionsetup{hypcap=false}
+\captionof{table}[Comparaison de C et D à trois places PMR]{Profils C et D du garage avec trois places réservées.}
+\label{noureddine-profils}
+\begin{tabularx}{\linewidth}{@{}Xrr@{}}
+\toprule
+\textbf{Indicateur à trois places PMR} & \textbf{C} & \textbf{D}\\
+\midrule
+Trajet piéton moyen des places PMR & 4,69~m & 5,10~m\\
+Recul & 0,50~m & 1,25~m\\
+Circulation sur 100 & 58,33 & 70,83\\
+Score global sur 100 & 74,00 & 76,67\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+En passant de C à D, le trajet moyen augmente de 41~cm. Le recul gagne 75~cm et l'indice de circulation progresse de 12,50 points. Le profil D obtient ainsi un score supérieur de 2,67 points à capacité égale. Ces mesures expliquent l'intérêt de distinguer les deux implantations. Elles ne permettent pas d'attribuer l'écart avec le témoin historique à une modification précise du moteur.
+
+\subsection*{Sauvegarde répétée et entrées refusées}
+Un essai distinct limite le garage à A et B, fixe l'angle à $90^\circ$ et conserve deux places réservées. L'aperçu indique 748~m$^2$ au sol et 693,53~m$^2$ disponibles. Les 17 objets comprennent le contour et les 16 éléments attendus. Après calcul et téléchargement des formats JSON, PDF, DXF et ZIP, les compteurs d'études et d'exécutions sont encore nuls.
+
+Deux sauvegardes du même jeton renvoient une réponse identique. La base contient une étude, deux variantes et une ligne de suivi. MLflow indique une seule exécution terminée. Ce test confirme le comportement du serveur sur A et B. La sélection ordonnée D, C, A depuis le navigateur relève du contrôle de restitution précédent.
+
+Un angle de $37^\circ$, l'envoi simultané d'un fichier et d'un exemple, puis une demande de DXF unique pour A et B entraînent chacun une réponse HTTP~422. Aucune étude supplémentaire n'apparaît. La lecture d'un identifiant inconnu renvoie HTTP~404.
+
+\subsection*{Deux pannes à des moments différents}
+Une erreur pendant l'insertion de la deuxième variante provoque l'annulation de toute la transaction. Sur une base initialement vide, le test retrouve zéro plan, zéro analyse et zéro variante. À l'inverse, une recherche valide qui ne trouve aucune solution peut laisser un diagnostic consultable avec zéro variante.
+
+Pour éprouver le suivi externe, un déclencheur de test a bloqué l'insertion des métriques dans la base MLflow. Au moment de l'échec, l'étude était déjà visible dans SQLite avec le statut \texttt{en\_attente}. Le serveur a renvoyé HTTP~200 et la relecture a restitué l'étude. L'exécution retrouvée dans MLflow par l'identifiant de génération portait l'état \texttt{FAILED} et ne contenait aucune métrique.
+
+Le statut local final était \texttt{desactive}, avec un identifiant d'exécution vide. Une désactivation volontaire du suivi a donné le même statut sans créer d'exécution. Le statut seul ne permet donc pas de distinguer une panne d'écriture d'un choix de configuration.
+
+Le test unitaire de \depot{tests/test_tracking.py}{test\_tracking.py} simule aussi une interruption. Il remplace la fonction de suivi par une fonction qui lève une exception de connexion. La couche de sauvegarde reçoit cette exception et inscrit \texttt{erreur}. Dans l'essai avec le service réel, la fonction de suivi intercepte l'exception et renvoie une valeur vide. Les deux protocoles sollicitent donc des niveaux différents du traitement des erreurs.
+
+\subsection*{Écart de version entre calcul et sauvegarde}
+\label{noureddine-ecart}
+L'exigence EF-57 demande de conserver la version connue au calcul. Dans une base isolée, le calcul du garage a d'abord indiqué \texttt{02df6130}. Une seconde copie du JSON, compactée sans modifier les DXF, a ensuite été indexée sous l'empreinte \texttt{13176a7c}. La sauvegarde a rattaché l'étude à cette seconde version dans SQLite et MLflow. Une nouvelle relecture après réindexation du jeu initial a conservé ce rattachement à la seconde version.
+
+L'écart concerne le moment où Parkform choisit la version. Une correction à vérifier consisterait à mémoriser la version avec le jeton dès le calcul, puis à rejouer cette séquence en exigeant la première empreinte à la sauvegarde et à la relecture.
+
+\subsection*{Portée des vérifications}
+La requête SQL de la section~\ref{noureddine-version} a également été exécutée dans une base indépendante. Elle a renvoyé quatre lignes par analyse, dans l'ordre A à D. Pour chacune, le nom du fichier, la version et le nombre de places réservées correspondent à l'étude demandée.
+
+Sur huit modules du dépôt, les 73 tests ciblés ont réussi. Ils couvrent l'historique, les deux API, le contrôle d'accès, le jeu partagé, son indexation, l'état DVC et le suivi. La réussite de cette sélection reste compatible avec les écarts observés lors des essais complémentaires. En particulier, enregistrer deux fois un jeton et changer de version avant sa première sauvegarde sollicitent deux propriétés différentes.
+
+Les essais ont utilisé le client de test de FastAPI et le simulateur d'application de Streamlit. L'objet du dépôt DVC partagé a été copié dans l'environnement d'essai puis contrôlé par l'indexeur. Ce protocole vérifie le contenu récupéré et son exploitation locale. Un essai complémentaire sur un poste neuf devrait vérifier le téléchargement par la commande DVC et le démarrage depuis les lanceurs Windows.
+
+\source{Contrôles sur le garage du jeu DVC et tests du dépôt, dont \depot{tests/test_history.py}{test\_history.py} et \depot{tests/test_studio_api.py}{test\_studio\_api.py}.}
