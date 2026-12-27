@@ -1,22 +1,85 @@
 % !TeX root = ../main.tex
 \section{Services de calcul et de persistance}
-Le serveur web reçoit un dessin importé ou l'identifiant d'un plan d'exemple. Le traitement Python produit une représentation commune aux interfaces. Les géométries et les indicateurs sont transmis au navigateur sous forme structurée. L'application peut ainsi redessiner une variante sans répéter l'optimisation.
+\label{noureddine-services}
+Le navigateur transmet un fichier ou l'identifiant d'un exemple. Le serveur vérifie cette source et les paramètres avant le calcul. Les quatre opérations suivantes correspondent à la figure~\ref{fig:sequence}.
 
 \begin{center}
 \small
 \begin{tabularx}{\linewidth}{@{}lX@{}}
 \toprule
-\textbf{Opération} & \textbf{Effet dans Parkform}\\
+\textbf{Requête sous \texttt{/studio-api}} & \textbf{Résultat et effet sur l'historique}\\
 \midrule
-\texttt{POST /preview} & Lire les entités et examiner la géométrie avant le calcul.\\
-\texttt{POST /solve} & Produire les variantes et le jeton de la génération.\\
-\texttt{POST /save/\{token\}} & Enregistrer le résultat associé à ce jeton.\\
-\texttt{GET /export/\ldots} & Télécharger une sélection de profils au format choisi.\\
+\texttt{POST /preview} & Géométries et surface utilisable, sans optimisation ni création d'étude.\\
+\texttt{POST /solve} & Calcul des variantes et création d'un jeton en mémoire. L'historique reste inchangé.\\
+\texttt{GET /export/\{token\}/\{format\}} & Téléchargement des profils demandés à partir du calcul en mémoire, sans nouvelle étude.\\
+\texttt{POST /save/\{token\}} & Sauvegarde de l'étude complète lors du premier appel. Les appels suivants avec le même jeton reprennent la réponse conservée.\\
 \bottomrule
 \end{tabularx}
 \end{center}
 
-Ces chemins sont relatifs au préfixe \texttt{/studio-api}. Ils séparent les opérations de consultation des opérations qui modifient l'historique. Le stockage local dans SQLite permet de conserver les résultats lorsque l'utilisateur ferme son navigateur.
+\subsection*{Portée du jeton de calcul}
+Si le concepteur calcule A et B puis exporte B, les deux profils restent disponibles pour la sauvegarde. Un DXF contient un profil. Une archive ZIP peut réunir plusieurs dessins.
+
+Le cache conserve au plus seize calculs et 128~Mio de fichiers bruts. En cas de dépassement, le serveur retire les calculs les moins récemment consultés. Un jeton évincé renvoie HTTP~404. Les études sauvegardées restent accessibles par leur identifiant.
+
+\subsection*{Accès depuis un programme tiers}
+Avec l'API générale, chaque requête valide \texttt{POST /api/v1/analyser} lance le calcul et crée une étude. La requête \texttt{GET /api/v1/analyses/\{analyse\_id\}} la restitue sans recalcul. L'export de cette API reçoit à nouveau le fichier et les paramètres, puis recalcule le résultat sans le sauvegarder.
+
+Les requêtes de Parkform sont aussi accessibles sous le préfixe versionné \texttt{/api/v1/studio}. Les essais de la section~\ref{noureddine-validation} utilisent ces deux chemins d'accès au même service.
 
 \section{Versionnement des données}
-Git identifie l'état du code utilisé. DVC conserve les références des versions du jeu de données. Pour reprendre un essai, le membre de l'équipe doit retrouver la version des dessins et vérifier leur correspondance avec les empreintes enregistrées dans l'étude. Un simple changement de nom ne permettrait pas d'établir cette correspondance.
+\label{noureddine-version}
+Le pointeur \texttt{garage.json.dvc} versionné dans Git décrit le jeu à récupérer. À la révision \texttt{\revision}, l'empreinte MD5 du jeu commence par \texttt{02df6130}. Elle identifie l'ensemble du fichier JSON de 51\,456~octets.
+
+L'index SQLite relie cette version à l'empreinte SHA-256 de chaque DXF. Celle de \texttt{01\_plan\_test\_m.dxf} commence par \texttt{dd8a320a}. Les préfixes facilitent la lecture du rapport. Les jointures utilisent les valeurs intégrales.
+
+\subsection*{Vérification par une requête de lecture}
+La requête retrouve les effectifs par profil pour l'identifiant complet \texttt{:id}. Une jointure sur le dessin seul compterait deux fois chaque variante si deux versions contenaient le même fichier.
+
+\begin{small}
+\begin{verbatim}
+SELECT a.analyse_id, j.fichier, j.version_dvc,
+       v.profil, v.total, v.pmr
+FROM analyses AS a
+JOIN jeu_plans AS j ON j.plan_sha256 = a.plan_sha256
+                   AND j.version_dvc = a.version_dvc
+JOIN variantes AS v ON v.analyse_id = a.analyse_id
+WHERE a.analyse_id = :id
+ORDER BY v.position;
+\end{verbatim}
+\end{small}
+
+La première étude de la section~\ref{noureddine-validation} donne quatre lignes. Pour un import hors du jeu ou un calcul sans variante, la jointure ne renvoie rien. L'étude reste accessible dans \texttt{analyses}.
+
+\subsection*{Moment du rattachement à une version}
+Le service retient le jeu le plus récemment indexé pour le plan. Streamlit fige cette valeur au calcul. Parkform la relit à la sauvegarde. La section~\ref{noureddine-validation} examine l'effet d'une synchronisation entre ces deux étapes.
+
+\source{Pointeur \depot{donnees/garage.json.dvc}{garage.json.dvc}, guide \depot{BACKEND.md}{BACKEND.md} et fonctions de \depot{parking/history.py}{history.py}.}
+
+\subsection*{Contrôler le jeu du garage dans les deux interfaces}
+La figure~\ref{noureddine-ecrans-dvc} montre la rubrique \emph{Données et versions} des deux applications, reliées à la même base d'essai. Dans Streamlit, le tableau détaille les fichiers. Dans Parkform, le panneau de l'historique permet de vérifier leur indexation.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/noureddine/streamlit-dvc.png}\par
+\medskip
+\includegraphics[width=\linewidth]{figures/noureddine/parkform-dvc.png}
+\caption[Contrôle du jeu DVC dans les deux interfaces]{Version du garage dans Streamlit (en haut) et Parkform (en bas).}
+\label{noureddine-ecrans-dvc}
+\end{figure}
+
+Les trois fichiers donnent la même emprise de $34\times22$~m après conversion. Leurs empreintes SHA-256 diffèrent. Dans les deux vues, le fichier et le cache correspondent à la version \texttt{02df6130}. La mention \emph{indexé} confirme que SQLite connaît cette version.
+
+\subsection*{Relire une étude depuis SQLite}
+La figure~\ref{noureddine-ecrans-sqlite} présente la seconde des deux études créées pour ces captures, avec trois places réservées. Le préfixe \texttt{b92c011c} de la sélection Streamlit correspond au début de l'identifiant complet affiché dans les références de Parkform.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/noureddine/streamlit-sqlite.png}\par
+\medskip
+\includegraphics[width=\linewidth]{figures/noureddine/parkform-sqlite.png}
+\caption[Lecture d'une étude SQLite dans les deux interfaces]{Historique local dans Streamlit (en haut) et Parkform (en bas).}
+\label{noureddine-ecrans-sqlite}
+\end{figure}
+
+Les 23 places affichées dans l'historique de Parkform correspondent au maximum des quatre profils. La requête SQL donne 23, 21, 22 et 22 places pour A à D, dont trois réservées dans chaque variante. Ces valeurs concordent avec le détail de Streamlit.
