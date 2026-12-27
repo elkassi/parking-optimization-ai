@@ -4,7 +4,19 @@ La première difficulté tient au sens des entités. Deux rectangles identiques 
 
 \diagramme[Reconnaissance des formes]{sara-vision}{Chaîne de reconnaissance et traitement des formes dont la nature reste incertaine.}{fig:analyse-vision}
 
-La figure~\ref{fig:analyse-vision} montre pourquoi certaines formes parviennent au classifieur et d'autres non. Une indication explicite du dessin est exploitée en premier. Si elle ne suffit pas, la géométrie peut être examinée. Lorsque la forme reste ambiguë, le recours au modèle dépend de son activation et de sa disponibilité.
+La figure~\ref{fig:analyse-vision} illustre l'ordre de priorité strict de la chaîne de reconnaissance~:
+\begin{enumerate}
+  \item \textbf{Calques DXF et surcharges explicites}~: toute indication explicite du dessin (ou choix manuel via \texttt{layer\_overrides}) est exploitée en premier. Comme le vérifie le test \texttt{test\_explicit\_layer\_choices\_take\_priority}, un calque forcé en exclusion ou ignoré prime systématiquement sur OpenCV.
+  \item \textbf{Règles géométriques OpenCV}~: lorsque la détection est activée (\texttt{Settings(vision=True)}), les formes restantes sont examinées en coordonnées locales (en mètres, après conversion d'échelle) à l'aide de seuils heuristiques~:
+  \begin{itemize}
+    \item \emph{Rejets immédiats}~: largeur minimale hors $[0{,}09~;~3{,}00]$~m ou longueur supérieure à $100$~m.
+    \item \emph{Mur}~: polygone rectangulaire (4 sommets, remplissage $\ge 0{,}97$), largeur $\le 0{,}50$~m et longueur $\ge \max(2{,}0~;~8 \times \text{largeur})$.
+    \item \emph{Poteau}~: rectangle ($\le 1{,}00$~m, rapport $\le 1{,}4$) ou contour circulaire ($\ge 8$ sommets, circularité $\ge 0{,}96$, diamètre $\le 1{,}001$~m). Un grand cercle isolé ($1{,}001 < d \le 1{,}201$~m) est étiqueté \texttt{grand\_cercle} et reste ambigu.
+    \item \emph{Escalier}~: rectangle de largeur $\ge 0{,}80$~m et longueur dans $[1{,}5 \times \text{largeur}~;~10]$~m contenant au moins 5 marches transversales régulièrement espacées (espacement médian dans $[0{,}20~;~0{,}40]$~m, étendue $\le 0{,}05$~m).
+    \item \emph{Porte}~: quart de cercle apparié à son vantail radial (un arc isolé n'est jamais classé).
+  \end{itemize}
+  \item \textbf{Forêt aléatoire (\emph{Random Forest})}~: le modèle n'est sollicité que pour les formes demeurées non résolues par les deux premières étapes, et uniquement s'il est activé et disponible. Il reste donc inutilisé lorsque tous les objets sont déjà résolus par les calques ou par les règles géométriques, ou lorsque le fichier \texttt{.joblib} est absent ou invalide.
+\end{enumerate}
 
 \subsection*{Informations transmises au moteur}
 La représentation d'un objet réunit son identifiant, son calque, sa catégorie et sa géométrie. La provenance précise le chemin emprunté pour l'identifier. Le score de confiance concerne les prédictions du modèle. Attribuer une confiance arbitraire de 100~\% à un objet issu d'un calque masquerait une éventuelle erreur de dessin.
