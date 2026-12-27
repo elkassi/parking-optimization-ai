@@ -1,0 +1,48 @@
+% !TeX root = ../main.tex
+\clearpage
+\section{Technologies utilisées}
+\label{sec:technologies}
+Parkform associe des outils ouverts de CAO, de vision, d'optimisation et de visualisation web. Le tableau~\ref{tab:technologies} synthétise le rôle de chaque technologie et la raison de son choix.
+
+\begin{center}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.04}
+\captionsetup{hypcap=false}
+\captionof{table}[Technologies utilisées dans le projet]{Technologies utilisées dans Parkform, rôle et justification des choix.}
+\label{tab:technologies}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Domaine} & \textbf{Technologie} & \textbf{Usage dans le projet} & \textbf{Pourquoi ce choix}\\
+\midrule
+Langage & \textbf{Python} (3.13, min.\ 3.12) & Traitement CAO, vision, optimisation, API, exports et tests. & Écosystème scientifique unifié limitant les conversions entre outils.\\
+\midrule
+CAO & \textbf{ezdxf} (1.4.5) & Lecture des calques, unités et entités DXF~; export DXF. & Manipulation vectorielle fiable sans dépendre d'AutoCAD.\\
+ & \textbf{LibreDWG} & Conversion optionnelle des plans DWG vers DXF. & Outil libre pour lire un format propriétaire en signalant l'unité.\\
+\midrule
+Vision \& IA & \textbf{OpenCV} (4.14), \textbf{NumPy} (2.5) & Détection et analyse géométrique des obstacles sur calques anonymes. & Traitement matriciel rapide et éprouvé pour l'extraction de formes.\\
+ & \textbf{scikit-learn} (1.10), \textbf{joblib} & Classifieur \emph{Random Forest} pour les formes restées ambiguës. & Léger, rapide et interprétable sur descripteurs géométriques.\\
+\midrule
+Géométrie \& optimisation & \textbf{Shapely} (2.2) & Polygones, tampons, voies, manœuvres et surface libre. & Opérations 2D exactes pour vérifier collisions et dégagements.\\
+ & \textbf{Google OR-Tools} (9.15) & Solveur CP-SAT sélectionnant les places (PMR, accès, profils A--D). & Solveur discret performant avec durée limite maîtrisée.\\
+\midrule
+Backend \& données & \textbf{FastAPI}, \textbf{Uvicorn}, \textbf{Pydantic} & API REST (\texttt{/studio-api}, \texttt{/api/v1}) et validation des schémas. & Contrats typés automatiques, OpenAPI intégré et faible latence.\\
+ & \textbf{SQLite} & Base locale des plans, versions DVC, analyses et variantes. & Stockage embarqué sans serveur, simple à copier et isoler en test.\\
+ & \textbf{DVC} & Versionnement du jeu de plans (\texttt{garage.json.dvc}) par empreinte. & Sépare les données du code Git tout en garantissant la reproductibilité.\\
+\midrule
+MLOps \& exports & \textbf{MLflow} (3.19) & Suivi des expériences \texttt{p13-etudes} et \texttt{p13-modele-formes}. & Trace métriques et artefacts tout en restant désactivable.\\
+ & \textbf{ReportLab} (4.5) & Génération des comptes rendus PDF des variantes choisies. & Production programmatique précise de PDF depuis Python.\\
+\midrule
+Interfaces & \textbf{Streamlit} (1.69), \textbf{Plotly} (6.9) & Première interface interactive et graphiques de comparaison. & Prototypage rapide d'un outil complet orienté données.\\
+ & \textbf{JS}, \textbf{Three.js} (0.180), \textbf{esbuild} & Espace \textbf{Parkform}~: canevas 2D, vue 3D, filtres et icônes (\textbf{Lucide}). & Rendu fluide côté navigateur sans recalcul serveur.\\
+\midrule
+Qualité \& livraison & \textbf{pytest}, \textbf{httpx2}, \textbf{pypdf} & Tests automatisés (API, vision, OR-Tools, exports PDF/JSON). & Détecte les régressions et sécurise chaque intégration.\\
+ & \textbf{Docker} & Conteneurisation de l'API (\texttt{python:3.13-slim}, utilisateur dédié). & Environnement reproductible et isolé pour le déploiement.\\
+ & \textbf{Git / GitHub} & Branches par module, \emph{issues}, PR et rédaction collaborative. & Historique clair et revue avant fusion dans \texttt{main}/\texttt{rapport}.\\
+ & \textbf{LaTeX}, \textbf{TikZ}, \textbf{PlantUML} & Rédaction du rapport et génération des schémas vectoriels. & Mise en page académique reproductible et figures nettes.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\smallskip
+\noindent Ce socle ouvert fonctionne localement sans service externe obligatoire (LibreDWG et MLflow restent optionnels). Les versions exactes figurent dans les fichiers de dépendances Python (\texttt{requirements*.txt}) et \texttt{studio\_src/package.json}.
