@@ -1,6 +1,6 @@
 % !TeX root = ../main.tex
 \section{Comparaison des profils du garage}
-Sur le plan de référence \texttt{01\_plan\_test\_m.dxf} ($34 \times 22$~m, soit $748~\text{m}^2$ en mètres, empreinte \texttt{dd8a320a\dots}, archive \texttt{garage.json} du dossier \texttt{recette/circulation/} campagne archivée à la révision \texttt{15448cc}), le calcul avec une voie centrale de $6{,}00$~m, une marge de $0{,}20$~m, un quota $m=2$ places PMR et un budget \texttt{solve\_seconds} de $3{,}0$~s retient l'angle $90^\circ$ dans les quatre variantes archivées. Le tableau~\ref{tab:garage} compare leurs mesures.
+Sur le plan de référence \texttt{01\_plan\_test\_m.dxf} ($34 \times 22$~m, soit $748~\text{m}^2$ en mètres, empreinte \texttt{dd8a320a\dots}, archive \texttt{garage.json} du dossier \texttt{recette/circulation/}, campagne \texttt{15448cc}), le calcul avec une voie centrale de $6{,}00$~m, une marge de $0{,}20$~m, un quota $m=2$ places PMR et un budget \texttt{solve\_seconds} de $3{,}0$~s retient l'angle $90^\circ$ dans les quatre variantes archivées. Le tableau~\ref{tab:garage} compare leurs mesures.
 
 \begin{table}[!htbp]
 \centering\small
@@ -21,7 +21,7 @@ D -- Compromis & 24 & 3,91~m & 0,50~m & 58,33 & 77,00\\
 Ces valeurs vérifient la formulation de la section~\ref{haitham-sec:circ}~: avec une voie rectiligne ($n_{\mathrm{virages}}=0$) et une marge $\mu_{\mathrm{voie}}=2{,}20~\text{m} \geq 1$~m, les deux derniers termes de $I_{\mathrm{circ}}$ valent chacun $25$~points. Céder deux places standard en~B porte le recul minimal en bout de rangée de $0{,}50$~m ($8{,}33$~points, soit $58{,}33/100$ et $162{,}97~\text{m}^2$ libres) à $1{,}50$~m ($25$~points, soit $75{,}00/100$ et $171{,}61~\text{m}^2$ libres). À capacité égale ($24$~places), D rapproche les deux places PMR de l'accès piéton supérieur et réduit le trajet moyen de $8{,}04 - 3{,}91 = 4{,}13$~m par rapport à~A. L'écart d'un centimètre entre~C et~D reste inférieur à la précision d'exécution sur site~; D offre ici le meilleur compromis ($77{,}00/100$).
 
 \subsection{Comparaison contrôlée des angles $45^\circ$, $60^\circ$ et $90^\circ$}\label{haitham-sec:benchmark-angles}
-En mode automatique, seule l'orientation gagnante figure par variante dans les archives des $19$~plans. Pour isoler l'effet de l'angle (section~\ref{haitham-sec:angle}) ainsi que celui du passage du pas $\delta$ de 0,50~m (réglage V2) à 0,25~m, \texttt{comparer\_ortools.py} fige tous les autres réglages ($w=2{,}50$~m, $d=5{,}00$~m, $w_{\mathrm{PMR}}=3{,}30$~m, $W_{\mathrm{voie}}=6{,}00$~m, $c=0{,}20$~m, $m=2$, budget $3{,}0$~s). Le tableau~\ref{haitham-tab:angles} provient des rapports versionnés dans \texttt{studio\_benchmarks/} (révision \texttt{e27adce}, moteur identique pour les deux pas de chaque comparaison) sur le garage sans OpenCV et sur \texttt{plan\_vision.dxf} ($38 \times 26$~m, OpenCV actif détectant $12$~objets dont trois poteaux).
+En mode automatique, seule l'orientation gagnante figure par variante dans les archives des $19$~plans. Pour isoler l'effet de l'angle (section~\ref{haitham-sec:angle}) ainsi que celui du passage du pas $\delta$ de 0,50~m (réglage V2) à 0,25~m, \texttt{comparer\_ortools.py} fige tous les autres réglages ($w=2{,}50$~m, $d=5{,}00$~m, $w_{\mathrm{PMR}}=3{,}30$~m, $W_{\mathrm{voie}}=6{,}00$~m, $c=0{,}20$~m, $m=2$, budget $3{,}0$~s). Le tableau~\ref{haitham-tab:angles} provient des rapports versionnés dans \texttt{studio\_benchmarks/} (code \texttt{e27adce} consigné dans les JSON, fichiers ajoutés par \texttt{aac9b15} et présents dans \texttt{\revision}) sur le garage sans OpenCV et sur \texttt{plan\_vision.dxf} ($38 \times 26$~m, OpenCV actif détectant $12$~objets dont trois poteaux).
 
 \begin{table}[!htbp]
 \centering\small
@@ -42,10 +42,32 @@ Démo OpenCV & $45^\circ$ & 18 (A) & 19 (A) & 68,10 (C) & 264,94~$\text{m}^2$ & 
 \end{tabular*}
 \end{table}
 
-Les variantes du tableau~\ref{haitham-tab:angles} sont archivées avec le statut \texttt{OPTIMAL} sur leurs modèles discrets. Les scores, surfaces libres A (en m$^2$) et durées de calcul (en s) du tableau correspondent au pas de 0,25~m. Affiner le pas à $0{,}25$~m fait gagner $+1$~place sur \texttt{plan\_vision.dxf} à $45^\circ$ ($18 \to 19$, surface libre réduite de $15{,}63~\text{m}^2$) et à $60^\circ$ ($20 \to 21$, $-14{,}30~\text{m}^2$) en décalant plus finement l'origine des travées obliques autour des poteaux. Sur le garage à $60^\circ$, B atteint $80{,}52/100$ avec 16~places, contre $77{,}00/100$ pour D à $90^\circ$ avec 24~places. Les scores dépendent de la capacité maximale propre à chaque essai. Les 17~autres plans sont archivés en mode automatique~: pour les comparer angle par angle, le protocole proposé lance \texttt{comparer\_ortools.py --compare-v2} pour chaque plan, à réglages constants hors angle ou pas, avec consignation de la capacité A, du score relatif, du temps et des statuts, y compris les cas sans solution.
+Dans l'archive, les six essais à pas de 0,25~m portent le statut global \emph{Réalisable} et leurs variantes le statut solveur \texttt{OPTIMAL} sur leurs modèles discrets. Les scores, surfaces libres A (en m$^2$) et durées de calcul (en s) du tableau correspondent au pas de 0,25~m. Affiner le pas à $0{,}25$~m fait gagner $+1$~place sur \texttt{plan\_vision.dxf} à $45^\circ$ ($18 \to 19$, surface libre réduite de $15{,}63~\text{m}^2$) et à $60^\circ$ ($20 \to 21$, $-14{,}30~\text{m}^2$) en décalant plus finement l'origine des travées obliques autour des poteaux. Sur le garage à $60^\circ$, B atteint $80{,}52/100$ avec 16~places, contre $77{,}00/100$ pour D à $90^\circ$ avec 24~places. Les scores dépendent de la capacité maximale propre à chaque essai. La figure~\ref{haitham-fig:benchmark} montre les capacités archivées du garage affichées dans \emph{Comparaison}, à la révision applicative \texttt{\revision}. À capacité égale pour les deux pas (14, 17 et 24 places), le score maximal à $60^\circ$ augmente de 79,50 à 80,52 points. Dans le panneau complet du benchmark, la surface libre correspond à la variante choisie par capacité puis score, tandis que la colonne \emph{Libre A} du tableau~\ref{haitham-tab:angles} conserve le profil A. À $90^\circ$, ce panneau retient D (175,05~m$^2$), alors qu'A possède 162,97~m$^2$ libres.
 
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/haitham/benchmark-v2-garage.png}
+\caption[Benchmarks des angles dans Parkform]{Garage annoté, OpenCV désactivé, voie de 6~m, minimum de deux PMR. Le graphique de capacité compare les pas de 0,50 et 0,25~m sur les trois angles. Mesures JSON archivées (\texttt{e27adce}), affichées par Parkform (\texttt{\revision}).}
+\label{haitham-fig:benchmark}
+\end{figure}
+
+Un recalcul local de \texttt{comparer\_ortools.py --compare-v2} à la révision \texttt{\revision}, avec les mêmes paramètres du garage, reproduit les capacités et les scores maximaux des six essais. Les variantes portent toutes \texttt{OPTIMAL}. Les durées à 0,25~m atteignent respectivement 0,74, 1,27 et 0,53~s, à comparer aux 0,64, 1,12 et 0,46~s archivées. La capture reste celle des références versionnées. Les écarts de durée reflètent les conditions du recalcul sur ce poste.
+
+La vue des orientations mixtes (figure~\ref{haitham-fig:mixte}) présente six paires de rangées pour une voie unique. Les six cas sont réalisables, à quota de deux PMR minimum et avec les places PMR à $90^\circ$. La meilleure paire ($90^\circ/60^\circ$) compte 21 places, contre 24 pour l'angle unique optimal sur le même garage. Le recalcul confirme aussi les capacités des six paires. Le prototype ne couvre pas les réseaux multi-allées.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/haitham/benchmark-mixed-garage.png}
+\caption[Orientations mixtes du garage]{Tableau archivé des six paires d'angles sur le garage annoté, affiché dans Parkform \texttt{\revision}. La colonne d'écart utilise la référence de 24 places.}
+\label{haitham-fig:mixte}
+\end{figure}
+
+Les 17~autres plans sont archivés en mode automatique~: pour les comparer angle par angle, le protocole proposé lance \texttt{comparer\_ortools.py --compare-v2} pour chaque plan, à réglages constants hors angle ou pas, avec consignation de la capacité A, du score relatif, du temps et des statuts, y compris les cas sans solution.
+
+\begin{samepage}
 \section{Passage à plusieurs allées}
 Comparer plusieurs générations du moteur impose de suivre les mêmes plans en mètres sur un profil commun. Sur les $19$~cas du corpus ($W_{\mathrm{voie}}=6{,}00$~m, $m=2$), \texttt{Comparaison-19-plans.csv} (dans \texttt{recette/}) confronte la référence mono-allée (\texttt{32d2111}) au moteur multi-allées (\texttt{8f5ab4a}), puis \texttt{Circulation-19-plans.csv} documente la révision \texttt{15448cc}. Le tableau~\ref{haitham-tab:multi} retrace le profil~A sur cinq cas et sur les totaux des 19~plans. Les indices de circulation (sur 100) sont ceux des première et troisième révisions.
+\end{samepage}
 
 \begin{table}[!htbp]
 \centering\small
@@ -116,7 +138,16 @@ La figure~\ref{fig:ecart} montre que le nombre de places cédées ne suffit pas 
 \subsection{Essais en sous-sol et interprétation des arrêts}\label{haitham-sec:arrets}
 Les deux schémas de Charf-Mghogha (dossier \texttt{exemples/}\allowbreak\texttt{maroc/mghogha/}) ont été retracés à des échelles estimées de 19,2 et 19,4~px/m. Les JSON archivés avec le moteur à largeur constante de 6~m ne produisent aucune variante~: les seuils estimés valent 4,70~m (feuille~5, rampe) et 2,37~m (feuille~2, monte-voitures).
 
-Le test consacré à Mghogha dans \texttt{tests/test\_adaptive\_access.py} (révision \texttt{\revision}) vérifie qu'avec l'accès adaptatif, la feuille~5 produit quatre variantes, avec une largeur de seuil voisine de 4,70~m, un raccordement de moins de 6~m et une allée de 6~m. Sur la feuille~2, le test attend l'absence de variante et le diagnostic d'étude spécifique requise. Il vérifie aussi les exports et la sauvegarde de la rampe. Ces assertions décrivent les contrôles automatisés du dépôt~; un relevé coté, les pentes et les conditions de sortie du monte-voitures restent à vérifier.
+Le test consacré à Mghogha dans \texttt{tests/test\_adaptive\_access.py} (révision \texttt{\revision}) vérifie qu'avec l'accès adaptatif, la feuille~5 produit quatre variantes, avec une largeur de seuil voisine de 4,70~m, un raccordement de moins de 6~m et une allée de 6~m. Sur la feuille~2, le test attend l'absence de variante et le diagnostic d'étude spécifique requise. Il vérifie aussi les exports et la sauvegarde de la rampe. Les quatre suites ciblées sur les benchmarks, leurs routes Studio, les réseaux multi-allées et les accès adaptatifs ont été rejouées sur \texttt{\revision} dans un environnement de test isolé~: 37 tests réussis.
+
+Le calcul a également été exécuté dans Parkform à la révision \texttt{\revision} sur la feuille~2, avec accès adaptatif activé, OpenCV désactivé, angles automatiques, voie de 6~m et minimum de deux PMR. Aucune variante n'a été produite. Le panneau \emph{Accès véhicules et manœuvres} (figure~\ref{haitham-fig:mghogha}) identifie le seuil 42 de 2,37~m et l'absence d'informations sur la plateforme, son orientation de sortie et l'aire de dégagement. Un relevé coté et la vérification des pentes restent nécessaires.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/haitham/mghogha-diagnostic-detail.png}
+\caption[Diagnostic du monte-voitures de Mghogha]{Parkform, rubrique Analyse, après recalcul de la feuille~2 de Mghogha (géométrie estimée), accès adaptatif actif. Le diagnostic signale une étude spécifique requise au seuil de 2,37~m.}
+\label{haitham-fig:mghogha}
+\end{figure}
 
 Il convient de distinguer trois situations~:
 \begin{itemize}

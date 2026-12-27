@@ -45,7 +45,7 @@ Le classement final recalcule les indicateurs. Soit $s$ le recul minimal, $\mu$ 
 Sans place PMR, le terme de trajet disparaît et le reste est divisé par 0,75. L'occupation ne récompense que l'emprise des places. Chaque profil retient la meilleure variante distincte restante.
 
 \section{Capacité, circulation et accès}
-Le raffinement de B en multi-allées vise par défaut $\lceil0{,}95N_A\rceil$ places. En l'absence de variante distincte à ce seuil, B conserve sa solution initiale et le moteur l'indique. Le budget CP-SAT s'applique à chaque appel (section~\ref{haitham-sec:arrets}).
+Le raffinement de B en multi-allées vise par défaut $\lceil0{,}95N_A\rceil$ places. En l'absence de variante distincte à ce seuil, B conserve sa solution initiale et le moteur l'indique. Le budget CP-SAT s'applique à chaque appel (section~\ref{haitham-sec:arrets}). Dans les benchmarks, \texttt{Réalisable} désigne un essai ayant produit au moins une variante. Le statut \texttt{OPTIMAL} d'une variante certifie l'optimum de son modèle discret pour l'objectif traité, parmi les candidats de cet appel.
 
 \subsection{Effet de l'angle sur une rangée}\label{haitham-sec:angle}
 Pour $w=2{,}50$~m et $d=5{,}00$~m, le pas $w/\sin\theta$ vaut 2,50, 2,89 et 3,54~m à $90^\circ$, $60^\circ$ et $45^\circ$. La profondeur $d\sin\theta+w\cos\theta$ vaut 5,00, 5,58 et 5,30~m. Le tablier oblique prolonge l'entrée jusqu'à la voie. La comparaison à paramètres constants est présentée en section~\ref{haitham-sec:benchmark-angles}.

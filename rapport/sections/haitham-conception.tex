@@ -1,17 +1,15 @@
 % !TeX root = ../main.tex
 \section{Conception du moteur d'optimisation}
-À partir du \texttt{Plan} (contour, obstacles et accès en mètres) et des \texttt{Settings}, le moteur sépare la génération des voies de la sélection des places.
-
-Il examine jusqu'à cinq voies simples (accès déclarés ou coupes à 38~\%, 50~\% et 62~\% de l'emprise), puis trois réseaux multi-allées au plus si l'option est active. En mode adaptatif, il recherche un raccordement si nécessaire.
+Le moteur reçoit le \texttt{Plan} normalisé en mètres et les \texttt{Settings}. Il propose jusqu'à cinq voies simples (accès déclarés ou coupes à 38~\%, 50~\% et 62~\% de l'emprise), puis jusqu'à trois réseaux multi-allées si l'option est active. En mode adaptatif, il recherche un raccordement si nécessaire.
 
 \begin{figure}[!htbp]
   \centering
-  \includegraphics[width=.94\linewidth]{diagrammes/pdf/haitham-optimisation.pdf}
+  \includegraphics[width=\linewidth,height=8.4cm,keepaspectratio]{diagrammes/pdf/haitham-optimisation.pdf}
   \caption[Activité du moteur de placement]{Construction et sélection des implantations à partir de la géométrie disponible.}
   \label{fig:activite-optimisation}
 \end{figure}
 
-La figure~\ref{fig:activite-optimisation} distingue le filtrage géométrique (places dans l'emprise, au contact de la voie, hors obstacles et portes) de la sélection sous contraintes. Les places PMR restent à $90^\circ$, avec transfert et cheminement. Si les candidats accessibles sont trop peu nombreux, l'essai est écarté. Sinon CP-SAT utilise une limite de 3~s par appel par défaut, un seul fil et la graine~13. Le moteur classe les variantes distinctes selon A à D ou indique la cause de l'absence de résultat.
+La figure~\ref{fig:activite-optimisation} distingue la génération des voies et des positions, le filtrage géométrique (emprise, contact voie, obstacles et portes) et la sélection CP-SAT. Les places PMR restent à $90^\circ$, avec transfert et cheminement. Chaque appel à CP-SAT utilise par défaut 3~s, un fil et la graine~13. Le moteur classe les variantes A à D ou diagnostique l'absence de solution.
 
 \subsection{Exemple de conflit et diversité}\label{haitham-sec:conflits}
 Deux places perpendiculaires de $2{,}50\times5{,}00$~m décalées de 0,25~m ont une intersection de $11{,}25$~m$^2$~: elles ne peuvent coexister. Une place qui coupe un cheminement PMR crée aussi un conflit. L'index spatial \texttt{STRtree} repère les recouvrements d'aire supérieure à $10^{-6}$~m$^2$. Les contraintes d'exclusion et de diversité sont détaillées en section~\ref{haitham-sec:selection}.

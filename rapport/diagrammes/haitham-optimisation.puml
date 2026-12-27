@@ -19,7 +19,9 @@ skinparam activity {
 }
 
 start
-:Filtrer les places candidates pour chaque voie et chaque angle\nÉcarter les essais qui offrent trop peu de places PMR;
+:Générer les voies simples et, si activé,\nles réseaux multi-allées reliés par un collecteur;
+:Générer les places candidates le long des façades\npour chaque angle (PMR à 90°);
+:Filtrer les candidats selon la géométrie\nÉcarter les essais dont le quota PMR est hors d'atteinte;
 :Résoudre avec CP-SAT en tenant compte des conflits et du minimum de places PMR;
 if (Au moins une implantation admissible trouvée ?) then (oui)
   :Classer les implantations distinctes par objectif\nA · Capacité  /  B · Circulation\nC · Trajet PMR  /  D · Compromis;
