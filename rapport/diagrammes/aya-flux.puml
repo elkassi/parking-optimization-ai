@@ -8,14 +8,13 @@ skinparam defaultFontColor #24342F
 skinparam ArrowColor #42554E
 skinparam ArrowFontColor #33463F
 skinparam ArrowFontSize 14
-skinparam nodesep 28
-skinparam ranksep 30
+skinparam nodesep 26
+skinparam ranksep 52
 skinparam rectangle {
   BackgroundColor #FAFBFA
   BorderColor #52645C
   RoundCorner 6
 }
-left to right direction
 
 rectangle "Plan\nDXF / DWG" as Plan
 rectangle "Lecture CAO\nUnités, calques\net contour" as Read
@@ -25,10 +24,13 @@ rectangle "Variantes\nProfils A à D\net indicateurs" as Var #E7EFE9
 rectangle "Export\nPDF, DXF,\nJSON, ZIP" as Export #F4F8F5
 rectangle "Sauvegarde\nSQLite et\nsuivi MLflow" as Save #F4F8F5
 
-Plan --> Read
-Read --> Vision
-Vision --> Opt
-Opt --> Var
-Var --> Export : Sélection ou\ndossier complet
-Var --> Save : Enregistrement\nvolontaire
+Plan -right-> Read
+Read -right-> Vision
+Plan -[hidden]down- Opt
+Read -[hidden]down- Var
+Vision -down-> Opt
+Opt -right-> Var
+Var -right-> Export : Sélection ou\ndossier complet
+Var -right-> Save : \nEnregistrement\nvolontaire
+Export -[hidden]right- Save
 @enduml
