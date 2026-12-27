@@ -1,12 +1,15 @@
 % !TeX root = ../main.tex
 \section{Délimitation du corpus}
-Le catalogue comprend 23 dessins. Trois fichiers décrivent le même garage en mètres, centimètres et millimètres. Deux autres représentent des schémas estimés de sous-sols à Mghogha. La campagne comparative retient une seule version du garage et réserve les deux sous-sols au diagnostic des accès. Elle porte donc sur $23-2-2=19$ cas.
+L'inventaire du répertoire de recette comprend 23 dessins. Trois fichiers décrivent le même garage en mètres, centimètres et millimètres. Deux autres représentent des schémas estimés de sous-sols à Mghogha. La campagne comparative retient une seule version du garage et réserve les deux sous-sols au diagnostic des accès. Elle porte donc sur $23-2-2=19$ cas, répartis selon le tableau~\ref{tab:maissae-corpus}.
 
-\begin{center}
+\begin{table}[!htbp]
+\centering
 \small
+\caption{Passage de l'inventaire aux cas comparés}
+\label{tab:maissae-corpus}
 \begin{tabularx}{\linewidth}{@{}Xrr@{}}
 \toprule
-\textbf{Provenance} & \textbf{Catalogue} & \textbf{Comparaison}\\
+\textbf{Provenance} & \textbf{Inventaire} & \textbf{Comparaison}\\
 \midrule
 Dessins du cours et contours dérivés & 4 & 4\\
 Garage et dessin de détection & 4 & 2\\
@@ -18,6 +21,35 @@ Approximation d'un niveau à Oviedo & 1 & 1\\
 \textbf{Total} & \textbf{23} & \textbf{19}\\
 \bottomrule
 \end{tabularx}
-\end{center}
+\end{table}
 
-Pour chaque comparaison, le fichier source, les paramètres et la révision du moteur doivent être connus. Nous exploitons ici les résultats archivés dans le répertoire de recette. Les captures du chapitre~4 proviennent d'une ouverture du garage avec la révision \texttt{\revision}. Elles illustrent le parcours de l'utilisateur. Les mesures historiques peuvent différer d'une nouvelle exécution limitée dans le temps.
+\subsection*{Justification des exclusions}
+Les versions en centimètres et en millimètres du garage décrivent la même géométrie que la version en mètres. Elles servent à vérifier la conversion des unités. Les conserver compterait trois fois le même terrain. Les deux sous-sols de Mghogha sont des schémas pédagogiques estimés. Leurs ouvertures mesurent 4,70~m et 2,37~m, et le moteur de référence n'y trouve aucun tracé de voie à largeur constante de 6~m. Ces sous-sols relèvent donc du diagnostic des accès. Cette limite du modèle ne démontre pas l'impossibilité de les aménager.
+
+À la révision \texttt{\revision}, le catalogue de Parkform compte 24~dessins. Le dessin supplémentaire, \texttt{Demo-3-sources.dxf}, a été ajouté pour la démonstration de la détection, après la constitution de l'inventaire. Il ne fait pas partie de la campagne.
+
+\subsection*{Les trois campagnes}
+Les 19~cas ont été calculés avec trois révisions successives du moteur. Chaque campagne a produit un fichier JSON par cas. Le tableau~\ref{tab:maissae-campagnes} indique pour chacune la révision, le dossier et le réglage ajouté.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Campagnes archivées dans le répertoire de recette}
+\label{tab:maissae-campagnes}
+\begin{tabularx}{\linewidth}{@{}llX@{}}
+\toprule
+\textbf{Révision} & \textbf{Dossier} & \textbf{Réglage ajouté}\\
+\midrule
+\texttt{32d2111} & \texttt{initial} & Aucun, une seule allée\\
+\texttt{8f5ab4a} & \texttt{allees} & \texttt{multi\_aisle} activé\\
+\texttt{15448cc} & \texttt{circulation} & \texttt{multi\_aisle} et seuil de conservation de 95~\%\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection*{Contrôle d'un même cas}
+Le garage en mètres illustre le contrôle. Les trois JSON portent la même empreinte, \texttt{dd8a320a\ldots}, et les mêmes réglages communs~: places de 2,50 × 5,00~m, voie de 6~m, deux places PMR et 3~s par résolution. Les capacités A à D restent identiques d'une campagne à l'autre, soit 24, 22, 23 et 24~places. Seuls les temps changent, avec 3,07~s, 4,02~s et 3,37~s. Ces temps dépendent de la charge du poste.
+
+Le même contrôle a été étendu aux 19~cas. Les empreintes sont identiques dans les trois campagnes pour chaque cas. Les réglages communs ont les mêmes valeurs. Pour 15~cas, seule leur écriture diffère, par exemple 3 et 3,0 pour la durée de résolution. Un écart doit être signalé. Les JSON ne contiennent pas la révision du moteur, qui n'est documentée que dans le fichier \texttt{README} de la recette. Il serait préférable de l'inscrire dans chaque fichier, à côté de l'empreinte.
+
+Nous exploitons ici les résultats archivés, sans les remplacer par de nouveaux calculs. Les captures du chapitre~4 proviennent d'une ouverture du garage avec la révision \texttt{\revision}. Elles illustrent le parcours de l'utilisateur. Les mesures historiques peuvent différer d'une nouvelle exécution limitée dans le temps.

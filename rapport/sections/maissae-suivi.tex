@@ -1,5 +1,54 @@
 % !TeX root = ../main.tex
 \section{Suivi des expériences}
-Deux expériences MLflow répondent à des besoins distincts. L'expérience \texttt{p13-etudes} suit les générations sauvegardées et leurs mesures par profil. L'expérience \texttt{p13-modele-formes} rassemble les paramètres du classifieur, les métriques par classe et les fichiers du modèle.
+Deux expériences MLflow répondent à des besoins distincts. L'expérience \texttt{p13-etudes} suit les générations sauvegardées et leurs mesures par profil. L'expérience \texttt{p13-modele-formes} rassemble les paramètres du classifieur, les métriques par classe et les fichiers du modèle. Le tableau~\ref{tab:maissae-experiences} les compare.
 
-La rubrique \emph{Données et versions} présente ces éléments séparément. Pour une étude précise, la rubrique \emph{Analyse} permet de rapprocher les résultats enregistrés dans SQLite des mesures de l'exécution correspondante. Un score de classification de formes et un score de qualité d'implantation portent donc sur des objets différents.
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Comparaison des deux expériences MLflow}
+\label{tab:maissae-experiences}
+\begin{tabularx}{\linewidth}{@{}lXX@{}}
+\toprule
+& \texttt{p13-etudes} & \texttt{p13-modele-formes}\\
+\midrule
+Unité suivie & Une génération enregistrée & Une version du modèle\\
+Déclenchement & Bouton \emph{Enregistrer} de Parkform & Commande \texttt{suivi\_mlflow.py -{}-modele}\\
+Paramètres & Réglages du calcul, sans chemin ni calque & \texttt{n\_estimators}, \texttt{random\_state}\\
+Métriques & Durée et indicateurs par profil, par exemple \texttt{profil\_A\_total} & Précision, rappel et F1, globaux et par classe\\
+Étiquettes & Identifiants, empreinte, révision du code & Version, algorithme, date, empreintes\\
+Artefacts & Aucun & Fichiers \texttt{.joblib} et \texttt{.json}\\
+Doublon évité par & \texttt{generation\_id} & Numéro de version\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Avant d'enregistrer le modèle, le script calcule l'empreinte du fichier \texttt{.joblib}. Il la compare à celle de la fiche JSON et refuse l'enregistrement en cas d'écart. Un champ absent de la fiche n'est remplacé par aucune valeur.
+
+\subsection*{Vérification sur le garage annoté}
+Un parcours a été exécuté à la révision \texttt{\revision}, avec une base SQLite et un stockage MLflow temporaires. Une génération sans enregistrement ne crée aucun run. Deux enregistrements successifs du même calcul renvoient la même étude et le même run. L'expérience \texttt{p13-etudes} contient alors un seul run terminé, avec 19~paramètres et 65~métriques. Aucun paramètre ne contient de chemin ou de nom de fichier. Les étiquettes comprennent \texttt{analyse\_id}, \texttt{generation\_id}, \texttt{plan\_sha256} et la révision du code. L'étiquette \texttt{version\_dvc} est absente, car le dessin a été ouvert depuis le catalogue et non depuis le jeu DVC.
+
+La réouverture de l'étude dans la rubrique \emph{Analyse} confirme la concordance des deux sources. Le tableau~\ref{tab:maissae-reouverture} reprend les valeurs lues.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Places lues à la réouverture de l'étude du garage}
+\label{tab:maissae-reouverture}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+\textbf{Source} & \textbf{A} & \textbf{B} & \textbf{C} & \textbf{D}\\
+\midrule
+SQLite & 24 & 22 & 23 & 24\\
+MLflow & 24 & 22 & 23 & 24\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Le modèle de formes de la version~1.0.0 a ensuite été enregistré. Le premier appel crée un run et le second est ignoré, car la version existe déjà. Le run contient 2~paramètres, 18~métriques et les deux artefacts. Les trois métriques globales concordent avec la fiche JSON et l'empreinte du fichier correspond à celle de la fiche. Ces scores valent 1 sur 150~formes de test synthétiques. Ils ne mesurent ni la confiance d'un objet détecté, ni une performance sur des plans réels.
+
+\subsection*{Fonctionnement sans suivi}
+Le même parcours a été repris avec \texttt{P13\_MLFLOW\_DISABLED=1}. L'enregistrement aboutit avec l'état \texttt{desactive} et le second enregistrement renvoie la même étude. À la réouverture, les colonnes SQLite restent renseignées et les colonnes MLflow sont vides. L'export JSON répond normalement et aucun stockage MLflow n'est créé.
+
+À la même révision, les fichiers de test du suivi, de MLflow et du catalogue donnent 87~réussites et un test ignoré, faute de LibreDWG. Le test du navigateur réussit sur les deux états de l'écran. Une limite subsiste. Lorsque le service MLflow est injoignable, la fonction de suivi renvoie une valeur vide et l'étude porte l'état \texttt{desactive}, comme pour une désactivation volontaire. Distinguer ces deux cas demanderait un état propre au service injoignable.
+
+La rubrique \emph{Données et versions} présente ces éléments séparément. Pour une étude précise, la rubrique \emph{Analyse} rapproche les résultats enregistrés dans SQLite des mesures de l'exécution correspondante. Un score de classification de formes et un score de qualité d'implantation portent donc sur des objets différents.

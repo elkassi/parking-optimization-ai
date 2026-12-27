@@ -4,9 +4,47 @@ Deux types de questions motivent la conservation des résultats. La première po
 
 \diagramme[Suivi des études et des modèles]{maissae-mlops}{Rôle du versionnement, de l'historique local et du suivi expérimental.}{fig:mlops}
 
-La figure~\ref{fig:mlops} permet de distinguer les informations à rechercher. Une révision Git désigne le code employé. Les références DVC identifient les données versionnées. SQLite conserve les analyses consultables depuis l'application. MLflow rassemble des paramètres, des mesures et des artefacts pour les expériences enregistrées.
+La figure~\ref{fig:mlops} se lit de gauche à droite. Chaque objet produit par l'application est confié à l'outil qui répond à une question précise. Les flèches pleines désignent les enregistrements toujours effectués. Les flèches pointillées signalent un suivi facultatif, dont l'absence n'empêche ni le calcul ni la sauvegarde. Le tableau~\ref{tab:maissae-roles} précise cette répartition.
+
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Rôle des trois outils de traçabilité}
+\label{tab:maissae-roles}
+\begin{tabularx}{\linewidth}{@{}lXX@{}}
+\toprule
+\textbf{Outil} & \textbf{Question traitée} & \textbf{Contenu et emplacement}\\
+\midrule
+DVC & Quel jeu de plans a servi~? & Pointeur versionné vers \texttt{garage.json}, taille et empreinte attendues\\
+SQLite & Quelles études figurent sur ce poste~? & Tables \texttt{analyses}, \texttt{variantes} et \texttt{suivi\_analyses} de la base locale\\
+MLflow & Comment comparer des essais~? & Paramètres, métriques et étiquettes des expériences \texttt{p13-etudes} et \texttt{p13-modele-formes}\\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \subsection*{Rapprochement des mesures}
-Le même garage peut donner lieu à plusieurs calculs. Une comparaison fiable vérifie d'abord l'empreinte du dessin, puis la génération et l'identifiant de l'étude. Lorsque le suivi est actif, l'identifiant de l'exécution permet de consulter la série de mesures correspondante.
+Quatre identifiants relient ces outils. Le tableau~\ref{tab:maissae-identifiants} les présente sur un enregistrement du garage annoté. Seule l'empreinte du dessin est reproduite, tronquée. Il s'agit d'une valeur publique, déjà citée dans le répertoire de recette. Les trois autres identifiants sont tirés au hasard à chaque calcul et ne sont pas reproduits.
 
-Une étude importée sans version DVC reste identifiable par son empreinte. De même, l'indisponibilité du suivi expérimental doit être visible sans empêcher la consultation d'une étude conservée localement. Cette séparation rend possible une vérification des résultats même lorsque le service externe est arrêté.
+\begin{table}[!htbp]
+\centering
+\small
+\caption{Identifiants d'une étude du garage annoté}
+\label{tab:maissae-identifiants}
+\begin{tabularx}{\linewidth}{@{}llX@{}}
+\toprule
+\textbf{Identifiant} & \textbf{Valeur} & \textbf{Création et conservation}\\
+\midrule
+\texttt{plan\_sha256} & \texttt{dd8a320a\ldots} & SHA-256 des octets du fichier, identique pour toutes les études de ce dessin\\
+\texttt{generation\_id} & 32 car. hexa. & Créé à chaque calcul accepté, conservé lors des rafraîchissements\\
+\texttt{analyse\_id} & 32 car. hexa. & Tiré au hasard lors de l'enregistrement dans SQLite\\
+\texttt{run\_id} & 32 car. hexa. & Attribué par MLflow, puis enregistré dans \texttt{suivi\_analyses}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Une comparaison fiable vérifie d'abord l'empreinte du dessin. Elle confirme ensuite la génération, puis l'identifiant de l'étude. Les étiquettes du run portent les mêmes valeurs que SQLite. La lecture d'une étude peut donc détecter un run rattaché par erreur à une autre génération.
+
+\subsection*{Absence de l'identifiant d'exécution}
+La colonne \texttt{run\_id} de la table \texttt{suivi\_analyses} accepte une valeur vide. Le champ \texttt{suivi\_mlflow} précise alors la cause. Dans Parkform, un calcul non enregistré porte l'état \texttt{non\_enregistre}. L'état \texttt{desactive} correspond à la variable \texttt{P13\_MLFLOW\_DISABLED} ou à un service injoignable. L'état \texttt{indisponible} signale un module absent et l'état \texttt{erreur} une réponse invalide. Un run existant dont la liaison a échoué conserve son identifiant avec l'état \texttt{liaison\_incomplete}.
+
+Une étude enregistrée sans version DVC reste identifiable par son empreinte. L'indisponibilité du suivi est visible sans empêcher la consultation d'une étude conservée localement. Cette séparation permet de vérifier les résultats même lorsque le service de suivi est arrêté.
