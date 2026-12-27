@@ -4,11 +4,11 @@ Cette application aide à choisir une implantation de parking sur un niveau 2D. 
 
 ## Présenter le backend dans Parkform
 
-Dans cette copie, ouvrez **Ouvrir Parkform.bat** pour accéder à Parkform ou **Ouvrir les deux interfaces.bat** pour voir aussi Streamlit. **Verifier API.bat** illustre les réponses HTTP 200, 401 et 429 avec une base temporaire. Le [guide du backend](BACKEND.md) détaille le parcours SQLite et DVC, la clé API, les anciennes adresses et le lancement Docker.
+Sous Windows, installez Python 3.12 au minimum (3.13 recommandé). Consultez le [guide de démarrage](PARKFORM.md) si votre dossier `.venv` utilise un ancien Python. Ouvrez **Ouvrir Parkform.bat** pour accéder à Parkform ou **Ouvrir les deux interfaces.bat** pour voir aussi Streamlit. **Verifier API.bat** illustre les réponses HTTP 200, 401 et 429 avec une base temporaire. Le [guide du backend](BACKEND.md) détaille le parcours SQLite et DVC, la clé API, les anciennes adresses et le lancement Docker.
 
 ## Tester la V3 intégrée
 
-Dans une copie Git de `integration-v3`, double-cliquez sur **Lancer V3.bat**. Sous Windows, Git et Python 3.13 sont recommandés. Prévoyez une connexion Internet au premier démarrage et quelques minutes pour les calculs de référence. Gardez les trois fenêtres de service ouvertes pendant la démonstration. Fermez-les pour arrêter la session. L’installation de [LibreDWG](Installer%20DWG.ps1) est nécessaire pour le DWG uniquement.
+Dans une copie Git de `integration-final`, double-cliquez sur **Lancer V3.bat**. Sous Windows, Git et Python 3.13 sont recommandés. Prévoyez une connexion Internet au premier démarrage et quelques minutes pour les calculs de référence. Gardez les trois fenêtres de service ouvertes pendant la démonstration. Fermez-les pour arrêter la session. L’installation de [LibreDWG](Installer%20DWG.ps1) est nécessaire pour le DWG uniquement.
 
 1. Dans [l’application](http://127.0.0.1:8515), gardez **Garage annoté** et les paramètres initiaux. Vérifiez les quatre profils A à D. Ouvrez **Tableau de bord** pour comparer les essais OR-Tools à 45°, 60° et 90°, puis les combinaisons d’angles. Les mesures préenregistrées dépendent du contenu du plan et des réglages. Un changement du minimum PMR peut donc masquer ces références.
 2. Cliquez sur **Enregistrer l’étude** une fois. Retrouvez-la dans **Historique local**, puis dans **Données et versions**. Les trois fichiers du jeu DVC représentent le même garage en mètres, centimètres et millimètres. Les autres plans peuvent être étudiés sans figurer dans cette version du jeu.
@@ -20,7 +20,7 @@ Pour renouveler les mesures après une évolution du code, arrêtez les services
 
 ## Lancer la démonstration simple
 
-1. Ouvrez le dossier de l’application dans le dépôt ou extrayez tout le ZIP dans un nouveau dossier. Sous Windows, installez Python 3.11 ou plus récent si nécessaire.
+1. Ouvrez le dossier de l’application dans le dépôt ou extrayez tout le ZIP dans un nouveau dossier. Sous Windows, installez Python 3.12 ou plus récent si nécessaire.
 2. Double-cliquez sur **Demarrer.bat**. Le premier lancement télécharge les bibliothèques Python. Le navigateur ouvre [l’application locale](http://127.0.0.1:8515). Gardez la fenêtre du lanceur ouverte.
 3. Le garage annoté se calcule automatiquement. Le bouton **Assistant** se trouve à droite du titre. Dans une fenêtre étroite, ouvrez le panneau des réglages avec les chevrons en haut à gauche.
 4. Pour voir les résultats sans installation, ouvrez le [rapport de référence](../Projet%2013%20-%20Recette%20v2/Resultats%20V2/Resultat%20attendu%20-%20Projet%2013.pdf) du dépôt ou le PDF du dossier **resultats** dans le ZIP. Il contient la comparaison et un plan par variante.

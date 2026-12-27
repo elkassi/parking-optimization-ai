@@ -1,6 +1,8 @@
 // Suivi MLflow visible dans Parkform : détail d'une étude (Analyse → Traçabilité)
 // et résumé des expériences (Données et versions). Lecture seule, aucun run créé.
 
+import { apiFetch } from './access.js';
+
 const esc = (v) =>
   String(v ?? '').replace(
     /[&<>"']/g,
@@ -31,7 +33,7 @@ const LECTURE = {
 };
 
 async function getJson(url) {
-  const r = await fetch(url, { headers: { Accept: 'application/json' } });
+  const r = await apiFetch(url, { headers: { Accept: 'application/json' } });
   if (!r.ok) throw Object.assign(new Error('HTTP ' + r.status), { code: r.status });
   return r.json();
 }

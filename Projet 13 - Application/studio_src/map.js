@@ -656,7 +656,7 @@ function paintModel(ctx, env, yaw, pitch, scale, width, height, dx, dy) {
   }
   ctx.restore();
 }
-export function preview(canvas, data, l, features = false) {
+export function preview(canvas, data, l, features = false, overlay = null) {
   const { width, height } = canvas,
     box = bbox(ringOf(data));
   const ctx = canvas.getContext('2d');
@@ -695,6 +695,28 @@ export function preview(canvas, data, l, features = false) {
           1.6 / scale,
         );
     }
+  if (overlay?.selected) {
+    paint(ctx, overlay.selected, '#2563eb66', '#ffffff', 8 / scale);
+    paint(ctx, overlay.selected, null, '#1647bd', 4 / scale);
+  }
+  for (const mark of overlay?.markers || []) {
+    const [symbol, color] = {
+      correctes: ['✓', '#006350'],
+      erronees: ['×', '#aa2424'],
+      manquees: ['?', '#814406'],
+    }[mark.statut];
+    ctx.save();
+    ctx.translate(mark.x, mark.y);
+    ctx.scale(1 / scale, -1 / scale);
+    dot(ctx, [0, 0], 20, '#ffffff');
+    dot(ctx, [0, 0], 17, color);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 25px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(symbol, 0, 1);
+    ctx.restore();
+  }
   ctx.restore();
 }
 export class Viewer {

@@ -2,7 +2,7 @@ import './style.css';
 import { apiFetch } from './access.js';
 import { renderBenchmarks } from './benchmarks.js';
 import { catalogView } from './catalog.js';
-import { renderVisionDetails } from './vision-details.js';
+import { renderVisionDetails, renderVisionCompare } from './vision-details.js';
 import { Viewer, preview } from './map.js';
 import { fillStudyTracking, fillSummary } from './tracking-details.js';
 import { refreshVersionBadge, renderModelCardSection, showHelp, showModel } from './about.js';
@@ -569,9 +569,9 @@ function advanced() {
       (kind === 'history' ? 'disabled' : '') +
       '><h3>Lecture du dessin</h3>' +
       toggle('vision', 'Détecter les formes avec OpenCV') +
-      (settings.vision
-        ? toggle('vision_model', 'Utiliser le modèle ML (repli sur les règles)')
-        : '') +
+      '<div id="vision-model-setting"' + (settings.vision ? '' : ' hidden') + '>' +
+      toggle('vision_model', 'Classer les formes restantes avec le modèle ML') +
+      '</div>' +
       '<label class="row">Unité source<select data-setting="units">' +
       ['auto', 'm', 'cm', 'mm', 'po', 'pi']
         .map((u) => option(u, u === 'auto' ? 'Automatique' : u, settings.units))
@@ -599,6 +599,7 @@ function advanced() {
 }
 function setSetting(k, v) {
   settings[k] = v;
+  if (k === 'vision' && $('#vision-model-setting')) $('#vision-model-setting').hidden = !v;
   updateActions();
 }
 function checkNumber(el) {
@@ -841,13 +842,35 @@ function fileInput(file) {
   );
 }
 function run() {
-  const p = selected;
+  const p = selected, src = source, previous = study, requested = settings.min_pmr;
   document.body.classList.remove('show-settings');
   busy(
     'Calcul des variantes',
     async () => {
-      const d = await post('solve', source, settings);
-      apply(d, source, 'solve', p);
+      const d = await post('solve', src, settings);
+      if (source !== src || study !== previous) return;
+      if (!d.variantes.length && previous.token && previous.variantes.length) {
+        // Le jeton d’export et les éventuels identifiants de suivi restent ceux du calcul valide.
+        const pmrChanged = requested !== previous.parametres.min_pmr;
+        settings = withDefaults(structuredClone(previous.parametres));
+        panel();
+        updateActions();
+        const msg = pmrChanged
+          ? 'Aucune implantation trouvée avec ces paramètres (minimum demandé de ' +
+            requested + ' places PMR). Dernier résultat conservé et paramètres rétablis (' +
+            settings.min_pmr + ' places PMR minimum).'
+          : (d.observations?.[0] || 'Aucune implantation trouvée avec ces paramètres.') +
+            ' Dernier résultat conservé et paramètres rétablis.';
+        if (pmrChanged && assistantHistory.at(-1)?.action === 'pmr') {
+          assistantHistory[assistantHistory.length - 1] = {
+            ...assistantHistory.at(-1),
+            reply: msg,
+          };
+        }
+        toast(msg, true);
+        return;
+      }
+      apply(d, src, 'solve', p);
       if (d.variantes.length) toast('Calcul terminé en ' + fmt(d.temps_secondes) + ' s');
     },
     true,
@@ -868,11 +891,19 @@ function heading(t, subtitle) {
     '</button></div>'
   );
 }
-function ranked() {
+function orderedVariants() {
   const arr = [...study.variantes];
   return rankLimit
-    ? arr.sort((a, b) => b.indicateurs.score_sur_100 - a.indicateurs.score_sur_100).slice(0, rankLimit)
+    ? arr.sort(
+        (a, b) =>
+          b.indicateurs.score_sur_100 - a.indicateurs.score_sur_100 ||
+          b.indicateurs.total - a.indicateurs.total ||
+          a.profil.localeCompare(b.profil),
+      )
     : arr;
+}
+function ranked() {
+  return orderedVariants().slice(0, rankLimit || study.variantes.length);
 }
 function comparison() {
   const allVariants = study.variantes || [];
@@ -1168,43 +1199,19 @@ function comparison() {
   renderBenchmarks($('#ortools-benchmarks'), study, { apiBase: api, onIcons: icons });
 }
 function visionCompare() {
-  const params = { ...study.parametres, vision: !study.parametres.vision };
   busy(
     'Comparaison des lectures',
     async () => {
-      const other = await post('preview', source, params);
-      if (other.sha256 !== study.sha256) throw new Error('Le fichier a changé. Rouvrez le plan.');
-      const [before, after] = study.parametres.vision ? [other, study] : [study, other];
-      const results = after.evaluation,
-        total = results?.total;
-      const cards = [before, after]
-        .map(
-          (data, i) =>
-            '<section class="block"><h3>' +
-            (i ? 'Avec OpenCV' : 'Sans détection') +
-            '</h3><canvas class="technical" width="760" height="480"></canvas>' +
-            row('Éléments identifiés', data.features.length) +
-            row('Hypothèses OpenCV', data.plan.hypotheses_opencv.length) +
-            row('Surface disponible', fmt(data.surface_disponible_m2, 2) + ' m²') +
-            '</section>',
-        )
-        .join('');
-      modal(
-        'Comparaison OpenCV',
-        '<div class="two">' +
-          cards +
-          '</div><p>Les éléments issus de la détection sont en orange. Cette comparaison conserve les paramètres de votre étude.</p>' +
-          (total
-            ? '<h3>Contrôle sur le plan annoté · IoU ≥ ' +
-              fmt(100 * results.seuil_iou) +
-              ' %</h3>' +
-              row('Détections correctes', total.correctes) +
-              row('Détections erronées', total.erronees) +
-              row('Éléments manqués', total.manquees)
-            : '<p>Aucune annotation de référence pour mesurer la précision sur ce dessin.</p>'),
-        true,
-      );
-      all('dialog canvas').forEach((c, i) => preview(c, [before, after][i], null, true));
+      const modes = [];
+      for (const [vision, vision_model] of [[false, false], [true, false], [true, true]]) {
+        const data = await post('preview?evaluer_calques=true', source, {
+          ...study.parametres, vision, vision_model,
+        });
+        if (data.sha256 !== study.sha256) throw new Error('Le fichier a changé. Rouvrez le plan.');
+        modes.push(data);
+      }
+      modal('Comparaison OpenCV', '<div id="vision-comparison"></div>', true);
+      renderVisionCompare($('#vision-comparison'), modes, preview);
     },
     true,
   );
@@ -1274,7 +1281,7 @@ function analysis() {
     heading('Analyse du plan', p.fichier + ' · ' + info[kind]) +
     '<div class="two"><section class="block"><h3>' +
     ic('scan-line') +
-    'Lecture du dessin</h3><canvas class="technical" id="cad" width="880" height="430"></canvas>' +
+    'Lecture du dessin</h3><canvas class="technical" id="cad" width="880" height="430"></canvas><output id="vision-selection" aria-live="polite"></output>' +
     (hyp.length
       ? '<label class="row toggle">Afficher les ' +
         hyp.length +
@@ -1338,13 +1345,14 @@ function analysis() {
     ic('arrow-right') +
     '</button><button class="outline" data-action="model">Fiche du modèle</button></div></section></div>';
   const visionItems =
-    study.features ||
+    study.features?.length ? study.features :
     (study.plan?.objets || []).map((o) => ({
       id: o.id,
       kind: o.classe,
       layer: o.calque,
       source: o.source || 'non renseignée',
       confidence: o.confiance ?? null,
+      geometry: hyp.find((h) => h.id === o.id)?.geometrie,
     })) ||
     [];
   const fallbackItems =
@@ -1355,16 +1363,23 @@ function analysis() {
           layer: h.calque,
           source: h.source || 'non renseignée',
           confidence: h.confiance ?? null,
+          geometry: h.geometrie,
         }))
       : visionItems;
   renderVisionDetails($('#vision-origin-slot'), fallbackItems, {
     stats: study.plan?.vision_stats || null,
+    demo: study.plan_id === 'demo-3-sources' || p.fichier === 'Demo-3-sources.dxf',
+    onSelect: (feature) => {
+      if ($('#inferred')) $('#inferred').checked = true;
+      drawAnalysis(true, feature);
+      $('#cad').scrollIntoView({ block: 'center' });
+    },
   });
   drawAnalysis(true);
   renderModelCardSection($('#model-card-section'), study);
   fillStudyTracking($('#tracking-details'), api, tracked.analyse_id);
 }
-function drawAnalysis(show) {
+function drawAnalysis(show, selected = null) {
   const features =
     study.features ||
     study.plan.hypotheses_opencv?.map((h) => ({
@@ -1373,7 +1388,11 @@ function drawAnalysis(show) {
       geometry: h.geometrie,
     })) ||
     [];
-  preview($('#cad'), { ...study, features: features.filter((f) => show || !f.inferred) }, null, true);
+  $('#vision-selection').textContent = selected
+    ? 'En bleu · ' + [selected.id, selected.kind, selected.layer].join(' · ')
+    : '';
+  preview($('#cad'), { ...study, features: features.filter((f) => show || !f.inferred) },
+    null, true, { selected: selected?.geometry });
 }
 async function history(tab) {
   const [key, offset = '0'] = (tab || 'studies').split(':');
@@ -1420,7 +1439,7 @@ function exportsModal() {
   modal(
     'Exporter l’étude',
     '<h3>Variantes à inclure</h3>' +
-      study.variantes
+      orderedVariants()
         .map(
           ({ profil: p, indicateurs: m }) =>
             '<label class="check"><input class="included" type="checkbox" value="' +
@@ -1448,7 +1467,7 @@ function exportsModal() {
             '</button>',
         )
         .join('') +
-      '</div><p>Pour plusieurs plans DXF, choisissez le dossier ZIP. Il inclut aussi le rapport PDF (« Rapport - Projet 13.pdf ») et les indicateurs.</p><small>' +
+      '</div><p>Pour plusieurs plans DXF, choisissez le dossier ZIP. Il inclut aussi le rapport PDF (« Resultat attendu - Projet 13.pdf ») et les indicateurs.</p><small>' +
       html(study.validation) +
       '</small>',
   );
@@ -1791,7 +1810,6 @@ dialog.ondrop = (e) => {
 };
 async function init() {
   icons();
-  refreshVersionBadge('#app-version');
   viewer = new Viewer($('#drawing'), (yaw, scale) => {
     $('#compass').style.transform = 'rotate(' + yaw + 'rad)';
     const dist =
@@ -1801,6 +1819,7 @@ async function init() {
     $('#scale').style.width = dist * scale + 'px';
   });
   plans = await request(api + 'plans');
+  refreshVersionBadge('#app-version');
   loadPlan(plans.find((p) => p.id === 't01') || plans[0]);
 }
 init().catch(failure);

@@ -1,4 +1,5 @@
 // Aide d’accueil réouvrable, version de l’application et fiche structurée du modèle.
+import { apiFetch } from './access.js';
 const esc = (v) =>
   String(v ?? 'non renseigné').replace(
     /[&<>"']/g,
@@ -13,13 +14,13 @@ const fmtMetric = (v) =>
 const shortSha = (v) => (typeof v === 'string' && v.length > 12 ? v.slice(0, 12) : v || 'non renseignée');
 
 async function loadModelCard() {
-  try {
-    const r = await fetch('/studio-api/model-card');
-    if (r.ok) return r.json();
-  } catch {
-    // Repli sur /studio-api/about si model-card est indisponible
+  const card = await apiFetch('/studio-api/model-card');
+  if (card.ok) return card.json();
+  if (card.status !== 404) {
+    const err = await card.json().catch(() => ({}));
+    throw new Error(err.detail || 'Informations indisponibles.');
   }
-  const r = await fetch('/studio-api/about');
+  const r = await apiFetch('/studio-api/about');
   if (!r.ok) throw new Error('Informations indisponibles.');
   const base = await r.json();
   return {
@@ -64,7 +65,7 @@ export async function showHelp(modal) {
       '<li>Contrôler l’unité source, l’affectation des calques et les gabarits de stationnement / circulation.</li>' +
       '<li>Cliquer sur <b>Générer les variantes</b> ou piloter le quota PMR via l’<b>Assistant</b>.</li>' +
       '<li>Filtrer et comparer librement les profils A à D et les angles testés dans <b>Comparaison</b>, puis vérifier l’état de détection dans <b>Analyse</b>.</li>' +
-      '<li>Sauvegarder l’étude ou exporter la sélection retenue (PDF, DXF, JSON ou dossier ZIP contenant <code>Rapport - Projet 13.pdf</code>).</li>' +
+      '<li>Sauvegarder l’étude ou exporter la sélection retenue (PDF, DXF, JSON ou dossier ZIP contenant <code>Resultat attendu - Projet 13.pdf</code>).</li>' +
       '</ol>' +
       '<h3>Limites et validation professionnelle</h3>' +
       '<p>Étude géométrique préliminaire en 2D sur un seul niveau : les pentes, hauteurs libres, structures, règles incendie et trajectoires réelles de braquage ne sont pas simulées. La détection automatique et le solveur à temps borné peuvent comporter des erreurs ou omissions.</p>' +
@@ -73,54 +74,38 @@ export async function showHelp(modal) {
   );
 }
 
-function buildUsageState(study, classifier) {
-  const visionOn = Boolean(study?.parametres?.vision);
-  if (!visionOn) {
-    return {
-      badge: 'Modèle non sollicité',
-      cls: 'neutral',
-      detail: 'La détection OpenCV est désactivée pour cette étude ; seuls les calques CAO déclarés sont utilisés.',
-    };
+function buildUsageState(study) {
+  const stats = study?.plan?.vision_stats;
+  const neutral = (detail) => ({ badge: 'Modèle non sollicité', cls: 'neutral', detail });
+  if (!study?.parametres?.vision) {
+    return neutral('La détection OpenCV est désactivée pour cette étude.');
   }
-  if (!classifier?.disponible) {
-    return {
-      badge: 'Modèle non disponible',
-      cls: 'warn',
-      detail:
-        (classifier?.detail || 'Binaire du classifieur absent.') +
-        ' OpenCV fonctionne uniquement avec les règles géométriques.',
-    };
+  if (study.parametres.vision_model === false || stats?.mode_actif === 'regles') {
+    return neutral('Seuls les calques et les règles géométriques ont été utilisés.');
   }
-  const features = Array.isArray(study?.features) ? study.features : [];
-  const withSource = features.filter((f) => typeof f?.source === 'string');
-  if (withSource.length) {
-    const usedCount = withSource.filter((f) => f.source === 'modele').length;
-    if (usedCount > 0) {
+  // Une prédiction peut avoir été rejetée. Les objets retenus ne comptent pas tous les appels.
+  switch (stats?.modele_statut) {
+    case 'utilise':
       return {
-        badge: `Modèle sollicité (${usedCount} objet${usedCount > 1 ? 's' : ''})`,
+        badge: 'Modèle sollicité',
         cls: 'ok',
-        detail: 'Objets classés par le modèle Random Forest selon les données transmises par le moteur.',
+        detail: `Appels au modèle : ${stats.appels_modele}. Prédictions retenues : ${stats.predictions_retenues}.`,
       };
-    }
-    return {
-      badge: 'Modèle disponible mais non sollicité',
-      cls: 'neutral',
-      detail: 'Tous les objets du plan ont été résolus par les calques ou les règles géométriques.',
-    };
+    case 'absent':
+      return { badge: 'Modèle non disponible', cls: 'warn', detail: 'Le classifieur était indisponible lors de cette analyse.' };
+    case 'disponible_non_appele':
+    case 'non_sollicite':
+      return neutral('Aucune forme n’a été transmise au modèle pour cette analyse.');
+    default:
+      return { badge: 'Usage non renseigné', cls: 'neutral', detail: 'Cette étude ne contient pas de statistiques sur les appels au modèle.' };
   }
-  return {
-    badge: 'Usage par objet non détaillé sur cette branche',
-    cls: 'neutral',
-    detail:
-      'OpenCV est actif et le binaire est présent, mais la provenance par objet dépend de la branche opencv (aucun score de confiance n’est fabriqué).',
-  };
 }
 
 function buildModelHtml(info, study) {
   const appVer = info.version_application || info.version || 'non renseignée';
   const fiche = info.fiche;
   const classifier = info.classifieur || { disponible: false, detail: 'Non disponible.' };
-  const usage = buildUsageState(study, classifier);
+  const usage = buildUsageState(study);
 
   const line = (k, v) =>
     '<div class="row line"><span>' + esc(k) + '</span><b>' + v + '</b></div>';
@@ -180,7 +165,7 @@ function buildModelHtml(info, study) {
   const docLimits = Array.isArray(info.limites_documentees) ? info.limites_documentees : null;
   const limitsHtml = docLimits?.length
     ? '<ul class="model-limits">' + docLimits.map((item) => `<li>${esc(item)}</li>`).join('') + '</ul>'
-    : '<p><small>Limites détaillées issues de <code>docs/modele.md</code> non disponibles sur cette branche avant assemblage avec <code>opencv</code>.</small></p>';
+    : '<p><small>Limites détaillées issues de <code>docs/modele.md</code> non disponibles.</small></p>';
 
   return (
     stateHeader +

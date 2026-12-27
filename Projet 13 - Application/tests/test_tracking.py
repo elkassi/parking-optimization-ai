@@ -5,7 +5,6 @@ from hashlib import sha256
 from pathlib import Path
 import sqlite3
 import sys
-from types import SimpleNamespace
 
 import pytest
 from fastapi.testclient import TestClient
@@ -29,7 +28,7 @@ RAW = GARAGE.read_bytes()
 def db(tmp_path, monkeypatch):
     path = tmp_path / "etudes.sqlite3"
     monkeypatch.setenv("PARKING_DB_PATH", str(path))
-    monkeypatch.setitem(sys.modules, "parking.suivi_application", None)
+    monkeypatch.setenv("P13_MLFLOW_DISABLED", "1")
     return path
 
 
@@ -40,7 +39,8 @@ def result():
 
 
 def install(monkeypatch, function):
-    monkeypatch.setitem(sys.modules, "parking.suivi_application", SimpleNamespace(suivre_etude=function))
+    # Conserver les autres imports du module, dont lire_metriques dans Streamlit.
+    monkeypatch.setattr("parking.suivi_application.suivre_etude", function)
 
 
 def index(tmp_path):
@@ -132,7 +132,9 @@ def test_optional_tracking_preserves_local_study(db, monkeypatch, result, failur
     def offline(payload):
         raise ConnectionError("INDISPONIBLE")
 
-    if failure != "missing":
+    if failure == "missing":
+        monkeypatch.setitem(sys.modules, "parking.suivi_application", None)
+    else:
         install(monkeypatch, offline if failure == "offline" else lambda payload: None)
     saved = save_analysis(result, RAW)
     assert saved["suivi_mlflow"] == status and saved["run_id"] is None

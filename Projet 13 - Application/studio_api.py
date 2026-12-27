@@ -179,23 +179,16 @@ def upload_layers(fichier: UploadFile = File(...)):
     return inspect_layers(fichier.filename or "", raw)
 
 
-def _evaluate(analysis, raw):
-    """La vérité terrain fournie ne concerne que le dessin de démonstration en mètres."""
-    if not analysis.settings.vision or analysis.plan.source_units != "m":
+def _evaluate(analysis, raw, evaluer_calques=False):
+    """L'option de comparaison mesure aussi les omissions du mode calques seuls."""
+    if not analysis.settings.vision and not evaluer_calques:
         return None
-    from evaluer_vision import (
-        PLAN_PATH, SEUIL_IOU, charger_verite_terrain, evaluer_detections, predictions_opencv,
-    )
-    try:
-        if raw != PLAN_PATH.read_bytes():
-            return None
-        metrics = evaluer_detections(predictions_opencv(analysis.plan), charger_verite_terrain())
-        return dict(seuil_iou=SEUIL_IOU, total=metrics["total"])
-    except (OSError, ValueError, TypeError, KeyError):
-        return None
+    from parking.studio_vision import evaluer_apercu
+
+    return evaluer_apercu(analysis.plan, raw)
 
 
-def _payload(analysis, raw, plan_id):
+def _payload(analysis, raw, plan_id, *, evaluer_calques=False):
     plan = analysis.plan
     digest = sha256(raw).hexdigest()
     version = None
@@ -223,7 +216,7 @@ def _payload(analysis, raw, plan_id):
             for f in plan.features
         ],
         layers=inspect_layers(plan.name, raw),
-        evaluation=_evaluate(analysis, raw),
+        evaluation=_evaluate(analysis, raw, evaluer_calques),
         tracking=dict(generation_id=None, run_id=None, suivi_mlflow="non_enregistre", version_dvc=version),
     )
 
@@ -250,11 +243,12 @@ def snapshot(plan_id: str, response: Response):
 
 @studio_router.post("/preview")
 def preview(plan_id: str | None = Form(None), fichier: UploadFile | None = File(None),
-            parametres: str = Form("{}")):
+            parametres: str = Form("{}"), evaluer_calques: bool = False):
     plan, raw, settings = _read_input(plan_id, fichier, parametres)
     usable = plan.boundary.buffer(-settings.clearance).difference(
         physical_obstacles(plan).buffer(settings.clearance))
-    return _payload(Analysis(plan, settings, usable, (), 0.0, plan.warnings), raw, plan_id)
+    return _payload(Analysis(plan, settings, usable, (), 0.0, plan.warnings), raw, plan_id,
+                    evaluer_calques=evaluer_calques)
 
 
 @studio_router.post("/solve")

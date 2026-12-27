@@ -5,9 +5,9 @@ ENV PYTHONUNBUFFERED=1 \
     PARKING_DB_PATH=/data/parking.sqlite3
 WORKDIR /app
 
-# Cette image sert l'API et Parkform. L'interface Streamlit reste facultative.
+# Les graphiques OR-Tools utilisent Plotly dans l'API. Seul Streamlit est facultatif.
 COPY requirements.txt .
-RUN sed -E '/^(streamlit|plotly)==/d' requirements.txt > /tmp/requirements-api.txt \
+RUN sed -E '/^streamlit==/d' requirements.txt > /tmp/requirements-api.txt \
     && python -m pip install --disable-pip-version-check --no-cache-dir -r /tmp/requirements-api.txt \
     && python -m pip check
 

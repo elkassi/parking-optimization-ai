@@ -23,6 +23,12 @@
 !studio_samples/t03.json.gz
 !studio_samples/terrain.json.gz
 !studio_samples/vision.json.gz
+!models/shape_classifier.joblib
+!models/shape_classifier.json
+!docs/modele.md
+!studio_benchmarks/comparaison_v2_vs_ameliore_01_plan_test_m.json
+!studio_benchmarks/comparaison_v2_vs_ameliore_plan_vision.json
+!studio_benchmarks/performances_ortools.json
 
 # Plans publics fournis avec le projet. Les imports privés restent hors image.
 !exemples/01_plan_test_m.dxf
@@ -42,6 +48,7 @@
 !exemples/maroc/mghogha/Tanger_Mghogha_05_rampe_estimation.dxf
 !exemples/oviedo/Oviedo_HUCA_N2_approximation.dxf
 !exemples/oviedo/README.md
+!exemples/demo/Demo-3-sources.dxf
 !exemples/plan_vision.dxf
 !exemples/plan_vision_ground_truth.json
 !exemples/synthetiques/README.md

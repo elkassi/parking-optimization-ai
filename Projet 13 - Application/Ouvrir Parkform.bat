@@ -30,7 +30,9 @@ if errorlevel 1 (
 if errorlevel 1 goto failed
 
 :dependencies
-"%PARKFORM_PY%" -c "from importlib.util import find_spec; import sys; sys.exit(not all(find_spec(m) for m in 'ezdxf cv2 shapely ortools reportlab fastapi uvicorn python_multipart yaml pydantic'.split()))"
+"%PARKFORM_PY%" -c "import sys; sys.exit(sys.version_info < (3, 12))"
+if errorlevel 1 goto python_version
+"%PARKFORM_PY%" -c "from importlib.util import find_spec; from importlib.metadata import version; import sys; sys.exit(not all(find_spec(m) for m in 'ezdxf cv2 shapely ortools reportlab fastapi uvicorn python_multipart yaml pydantic plotly sklearn joblib'.split()) or version('scikit-learn') != '1.10.0')" >nul 2>nul
 if not errorlevel 1 goto run
 echo Installation des dependances dans .venv...
 "%PARKFORM_PY%" -m ensurepip --upgrade
@@ -49,6 +51,12 @@ exit /b 0
 
 :interface
 echo Interface incomplete. Verifiez le dossier studio et consultez PARKFORM.md.
+pause
+exit /b 1
+
+:python_version
+echo Python 3.12 minimum requis pour le modele. Installez Python 3.13,
+echo renommez le dossier .venv existant, puis relancez ce fichier.
 pause
 exit /b 1
 

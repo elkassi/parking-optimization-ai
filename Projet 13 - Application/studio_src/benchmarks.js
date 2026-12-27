@@ -1,3 +1,5 @@
+import { apiFetch } from './access.js';
+
 /**
  * Module Parkform « Performances et benchmarks » (branche ortools).
  *
@@ -774,7 +776,7 @@ export async function renderBenchmarks(container, study, options = {}) {
     : apiBase + 'benchmarks/archive/' + encodeURIComponent(study.analyse_id);
 
   try {
-    const resp = await fetch(endpoint, { headers: { Accept: 'application/json' } });
+    const resp = await apiFetch(endpoint, { headers: { Accept: 'application/json' } });
     if (!resp.ok) {
       const errInfo = await resp.json().catch(() => ({}));
       throw new Error(errInfo.detail || 'Lecture des benchmarks indisponible (' + resp.status + ').');

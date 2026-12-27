@@ -21,7 +21,7 @@ dossier.
 
 ## Installation
 
-Python 3.11 ou plus récent est recommandé. Un double-clic sur `Demarrer.bat`
+Python 3.12 est le minimum requis. Python 3.13 est recommandé. Un double-clic sur `Demarrer.bat`
 crée `.venv`, installe les dépendances principales puis ouvre l’application.
 Pour préparer aussi les outils de développement et MLflow, utilisez :
 

@@ -89,12 +89,28 @@ def test_studio_protects_every_operation(key, monkeypatch):
     with TestClient(studio_api.app) as client:
         assert client.get("/").status_code == 200
         assert client.get("/studio/studio.js").status_code == 200
+        protected_gets = (
+            "/plans",
+            "/catalog",
+            "/sample/garage",
+            "/data",
+            "/export/id/pdf",
+            "/about",
+            "/model-card",
+            "/benchmarks/id",
+            "/benchmarks/archive/id",
+            "/tracking",
+            "/tracking/id",
+        )
         for prefix in ("/studio-api", "/api/v1/studio"):
-            for path in ("/plans", "/catalog", "/sample/garage", "/data", "/export/id/pdf"):
+            for path in protected_gets:
                 assert client.get(prefix + path).status_code == 401
             for path in ("/preview", "/solve", "/layers", "/assistant", "/save/id"):
                 assert client.post(prefix + path).status_code == 401
             assert client.get(prefix + "/catalog", headers=key).json()["sqlite"]["analyses"] == 0
+            assert client.get(prefix + "/about", headers=key).status_code == 200
+            assert client.get(prefix + "/model-card", headers=key).status_code == 200
+            assert client.get(prefix + "/tracking", headers=key).status_code == 200
         assert not history.database_path().exists()
 
 

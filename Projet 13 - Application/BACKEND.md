@@ -62,7 +62,7 @@ Ouvrez [Parkform dans Docker](http://127.0.0.1:8527/) ou [Swagger](http://127.0.
 
 L’image démarre sous un utilisateur sans privilèges et exige une clé. Elle contient Parkform, FastAPI, les plans de démonstration et le pointeur DVC. Les données privées et les bases locales sont exclues. Le conteneur ne fournit ni Streamlit, ni la synchronisation DVC, ni le serveur MLflow, ni le convertisseur LibreDWG. Pour montrer le cache DVC vérifié et les trois plans indexés, utilisez la copie Windows synchronisée. Pour Docker, choisissez un DXF.
 
-Les fichiers `requirements*.txt` fixent les versions des dépendances directes. Python 3.13 est recommandé. Le choix de NumPy dépend de la version de Python. Pour contrôler les tests du backend depuis l’environnement de développement, lancez les commandes suivantes.
+Les fichiers `requirements*.txt` fixent les versions des dépendances directes. Python 3.12 est le minimum requis (Python 3.13 recommandé). NumPy 2.5.5 et scikit-learn 1.10.0 sont fixés pour l’ensemble de l’application. Pour contrôler les tests du backend depuis l’environnement de développement, lancez les commandes suivantes.
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt

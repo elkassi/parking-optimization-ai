@@ -1,0 +1,14 @@
+.vision-details .clickable-row { cursor: pointer; }
+.vision-details .clickable-row:hover { background: var(--tint); }
+.vision-details .vision-locate { color: #1647bd; padding: 5px 0; text-decoration: underline; }
+.vision-details .vision-table-wrap { max-height: 32rem; }
+#vision-selection { display: block; color: #1647bd; font-weight: 600; overflow-wrap: anywhere; }
+#vision-comparison details { margin: 12px 0; }
+#vision-comparison summary { cursor: pointer; font-weight: 600; padding: 8px 0; }
+#vision-comparison .vision-table { margin: 12px 0; }
+#vision-comparison .vision-table th { white-space: nowrap; }
+#vision-comparison .two .block { padding: 12px; }
+#vision-comparison p { overflow-wrap: anywhere; }
+@media (max-width: 870px) {
+  #vision-comparison .two { flex-direction: column; }
+}

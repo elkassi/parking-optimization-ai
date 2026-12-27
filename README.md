@@ -1,28 +1,28 @@
 # Projet 13 · Analyse de plans et optimisation de parkings
 
-**Cahier des charges V3.0 du 23 décembre 2026** — [Lire le PDF](Projet%2013%20-%20Recette%20v3/Cahier%20des%20charges%20-%20Projet%2013%20-%20v3.0.pdf) ou [ouvrir la version Word modifiable](Projet%2013%20-%20Recette%20v3/Cahier%20des%20charges%20-%20Projet%2013%20-%20v3.0.docx). Le périmètre figure page 2, les critères de recette pages 13 à 18 et la répartition des cinq branches page 20.
+**Cahier des charges V3.0 (édition intégrée du 27 décembre 2026)** — [Lire le PDF](Projet%2013%20-%20Recette%20v3/Cahier%20des%20charges%20-%20Projet%2013%20-%20v3.0.pdf) ou [ouvrir la version Word modifiable](Projet%2013%20-%20Recette%20v3/Cahier%20des%20charges%20-%20Projet%2013%20-%20v3.0.docx). Le périmètre figure page 2, les critères de recette pages 13 à 18 et la répartition des cinq branches page 20.
 
 ## Ouvrir Parkform
 
 [Catalogue des 23 dessins et résultats des essais](Projet%2013%20-%20Application/recette/README.md) · [Consigne pour Haitham](Projet%2013%20-%20Application/PROMPT-HAITHAM.txt)
 
-Dans cette copie du projet, double-cliquez sur [Ouvrir Parkform.bat](Projet%2013%20-%20Application/Ouvrir%20Parkform.bat) pour lancer l’espace de travail 2D et 3D. Le [guide de démonstration](Projet%2013%20-%20Application/PARKFORM.md) présente les calculs, les commandes et les limites de la maquette. Ce lanceur utilise le moteur Python du projet. Les instructions de la branche `integration-v3` ci-dessous concernent l’interface Streamlit.
+Dans cette copie du projet, double-cliquez sur [Ouvrir Parkform.bat](Projet%2013%20-%20Application/Ouvrir%20Parkform.bat) pour lancer l’espace de travail 2D et 3D sur [le port 8517](http://127.0.0.1:8517/). Le [guide de démonstration](Projet%2013%20-%20Application/PARKFORM.md) présente les calculs, les commandes et les limites de la maquette. Ce lanceur utilise le moteur Python commun du projet.
 
-Pour la soutenance, **Ouvrir les deux interfaces.bat** lance aussi Streamlit. **Verifier API.bat** montre les réponses HTTP 200, 401 et 429 sur une base temporaire. Consultez le [guide du backend](Projet%2013%20-%20Application/BACKEND.md) pour la démonstration SQLite et DVC, la clé API et Docker. Ces ajouts sont disponibles dans la branche `backend`.
+Pour la soutenance, **Ouvrir les deux interfaces.bat** lance simultanément Parkform (port 8517) et Streamlit (port 8515). **Verifier API.bat** montre les réponses HTTP 200, 401 et 429 sur une base temporaire. Consultez le [guide du backend](Projet%2013%20-%20Application/BACKEND.md) pour la démonstration SQLite et DVC, la clé API et Docker.
 
 ## Tester la version intégrée
 
-La branche `integration-v3` réunit les contributions de `backend`, `opencv`, `ortools`, `mlflow` et `frontend`. Elle sert aux essais de l'équipe avant la validation de `main`. Chaque auteur conserve ses commits.
+La branche principale `main` réunit désormais les contributions intégrées et vérifiées de `backend`, `opencv`, `ortools`, `mlflow` et `frontend` (384 tests automatisés réussis). Chaque auteur conserve l’historique de ses commits.
 
-Pour essayer la version complète sous Windows avec Git et Python 3.13, ouvrez PowerShell dans un dossier libre.
+Pour lancer la version complète sous Windows avec Git et Python 3.13 (3.12 minimum), ouvrez PowerShell dans un dossier libre :
 
 ```powershell
-git clone --branch integration-v3 https://github.com/elkassi/parking-optimization-ai.git parking-v3
-cd "parking-v3/Projet 13 - Application"
-& ".\Lancer V3.bat"
+git clone https://github.com/elkassi/parking-optimization-ai.git
+cd "parking-optimization-ai/Projet 13 - Application"
+& ".\Ouvrir Parkform.bat"
 ```
 
-Le premier lancement installe les dépendances, récupère les données DVC, indexe les trois fichiers de test et calcule les références. Ensuite, ouvrez [l’application](http://127.0.0.1:8515). [Parcours de vérification et dépannage](Projet%2013%20-%20Application/README.md#tester-la-v3-intégrée).
+Pour préparer également la synchronisation DVC, les comparaisons OR-Tools / OpenCV, le serveur MLflow local et l’interface Streamlit sur [le port 8515](http://127.0.0.1:8515), lancez `& ".\Lancer V3.bat"`. [Parcours de vérification et dépannage](Projet%2013%20-%20Application/README.md#tester-la-v3-intégrée).
 
 [Voir la démo en PDF](Projet%2013%20-%20Recette%20v2/Resultats%20V2/Resultat%20attendu%20-%20Projet%2013.pdf) · [Cahier des charges V2](Projet%2013%20-%20Recette%20v2/Cahier%20des%20charges%20-%20Projet%2013%20-%20v2.0.pdf) · [Tâches GitHub](https://github.com/elkassi/parking-optimization-ai/issues) · [Critères de recette](ROADMAP.md)
 
@@ -51,7 +51,7 @@ Sur GitHub, `main` contient la version commune, les tests, les plans et les docu
 
 ### 1. Récupérer le projet une seule fois
 
-Installez Git et Python 3.11 ou plus récent. Dans PowerShell, récupérez le dépôt. Si vous l’avez déjà cloné, ouvrez son dossier et passez à l’étape 2.
+Installez Git et Python 3.12 ou plus récent. Dans PowerShell, récupérez le dépôt. Si vous l’avez déjà cloné, ouvrez son dossier et passez à l’étape 2.
 
 ```powershell
 git clone https://github.com/elkassi/parking-optimization-ai.git
@@ -102,7 +102,8 @@ Dans [MLflow](http://127.0.0.1:5002), ouvrez **Experiments**. Les essais de réf
 | Expérience | Ce que l’on peut vérifier |
 | --- | --- |
 | `p13-etudes` | Un calcul par génération, puis son identifiant SQLite après l’enregistrement |
-| `p13-detection-opencv` | La détection par classe sur le dessin annoté |
+| `p13-modele-formes` | Versions, empreintes SHA-256, métriques et artefacts du classifieur Random Forest |
+| `p13-detection-opencv` | La détection par classe et par mode sur le dessin annoté |
 | `p13-reference-v2` | Les mesures V2 obtenues avec un pas de 0,50 m |
 | `p13-optimisation-ortools` | Les essais à 45°, 60° et 90° avec un pas de 0,25 m |
 

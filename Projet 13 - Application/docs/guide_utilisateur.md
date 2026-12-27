@@ -36,7 +36,7 @@ Depuis le dossier `Projet 13 - Application` :
   - Inspectez les éléments reconnus sur le dessin, les hypothèses OpenCV, les diagnostics d’accès véhicules et de manœuvres, la traçabilité SQLite / DVC / MLflow et la **Fiche du modèle** (`shape_classifier`).
   - La fiche distingue explicitement la **version de l’application**, la **version de la fiche du modèle**, l’état réel du binaire (**modèle non disponible** ou disponible) et son usage sur le plan courant (**modèle non sollicité** lorsque OpenCV est désactivé).
 - **Exporter et Enregistrer** :
-  - **Exporter** reprend automatiquement les variantes actuellement sélectionnées dans **Comparaison** (tout en vous laissant modifier ce choix avant téléchargement) et génère le **Rapport PDF**, le **Plan DXF** (pour une variante), les **Données JSON** ou le **Dossier ZIP** (contenant `Rapport - Projet 13.pdf`, `indicateurs.json` et les plans `.dxf` des profils cochés).
+  - **Exporter** reprend automatiquement les variantes actuellement sélectionnées dans **Comparaison** (tout en vous laissant modifier ce choix avant téléchargement) et génère le **Rapport PDF**, le **Plan DXF** (pour une variante), les **Données JSON** ou le **Dossier ZIP** (contenant `Resultat attendu - Projet 13.pdf`, `indicateurs.json` et les plans `.dxf` des profils cochés).
   - **Enregistrer** sauvegarde l’étude dans la base SQLite locale pour consultation ultérieure via l’icône d’historique.
 
 ---
@@ -51,7 +51,7 @@ Depuis le dossier `Projet 13 - Application` :
    - Dans **Angles testés à afficher**, gardez uniquement **45°** et **90°** : le graphique **Capacité par angle** affiche uniquement 45° (14 places) et 90° (24 places) sans relancer le solveur.
 4. **Contrôler la cohérence de l’export** :
    - Cliquez sur **Exporter** : les profils **A** et **C** sont déjà précochés (vous pouvez modifier la sélection si besoin).
-   - Choisissez **Dossier ZIP** : l’archive téléchargée contient exactement `variante-01.dxf` (A), `variante-03.dxf` (C), `Rapport - Projet 13.pdf` et `indicateurs.json` limités à ces deux variantes.
+   - Choisissez **Dossier ZIP** : l’archive téléchargée contient exactement `variante-01.dxf` (A), `variante-03.dxf` (C), `Resultat attendu - Projet 13.pdf` et `indicateurs.json` limités à ces deux variantes.
 5. **Piloter avec l’assistant et vérifier l’historique** :
    - Dans **Conception → Assistant**, envoyez *« Prévoir 3 places PMR »*, puis rouvrez **Assistant** pour constater que la demande et sa réponse figurent dans l’historique de la session.
 6. **Changer de plan** :

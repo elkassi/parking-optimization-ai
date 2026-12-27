@@ -2,10 +2,12 @@
 
 ## Ouvrir l’application sous Windows
 
-1. Installez Python 3.11 ou plus récent si nécessaire. Python 3.13 est recommandé. Conservez tous les fichiers du projet ensemble.
+1. Installez Python 3.12 au minimum. Python 3.13 est recommandé pour cette version. Conservez tous les fichiers du projet ensemble.
 2. Double-cliquez sur **Ouvrir Parkform.bat**. Au premier lancement, une connexion Internet est nécessaire si le lanceur doit installer les bibliothèques Python dans `.venv`.
 3. Le navigateur ouvre [Parkform sur ce poste](http://127.0.0.1:8517/). Gardez la console ouverte. Un deuxième double-clic rouvre la session en cours.
 4. Essayez **Garage annoté**, comparez les variantes et exportez votre sélection. Pour étudier votre propre dessin, importez un DXF. Le format DWG nécessite aussi [LibreDWG](Installer%20DWG.ps1).
+
+Si un ancien dossier `.venv` utilise Python 3.11 ou une version antérieure, fermez les services, installez Python 3.13 et renommez le dossier `.venv` avant de relancer. Le lanceur recrée l’environnement avec Plotly pour les graphiques et scikit-learn 1.10.0 pour le modèle de reconnaissance des formes.
 
 Pensez à enregistrer ou à exporter l’étude avant d’arrêter le serveur avec **Ctrl+C** dans la console. Les calculs en mémoire expirent à l’arrêt. Faites valider les dimensions et la conformité du plan par un professionnel.
 
