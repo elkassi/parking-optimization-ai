@@ -1,60 +1,79 @@
 % !TeX root = ../main.tex
 \section{Première interface sous Streamlit}
-Pour comparer les interfaces, nous avons ouvert le garage annoté avec les mêmes réglages. La recherche automatique des angles est active, le minimum est fixé à deux places PMR et la lecture des calques suffit pour ce dessin. La détection complémentaire par OpenCV est désactivée.
+Pour comparer les deux interfaces à réglages identiques sur la révision \texttt{\revision}, le garage annoté (\texttt{01\_plan\_test\_m.dxf}, $34\times22$~m, soit $748{,}0$~m$^2$ au sol et $693{,}5$~m$^2$ utiles) est ouvert avec l'unité automatique, la recherche automatique des angles ($90^\circ$, $60^\circ$, $45^\circ$), des places standard de $2{,}50\times5{,}00$~m, une voie de $6{,}00$~m, les allées multiples actives, deux places PMR au minimum et la détection OpenCV désactivée.
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{figures/interface/streamlit.png}
-\caption[Interface Streamlit]{Streamlit, onglet \emph{Implantations}. Le profil A occupe deux rangées séparées par une voie centrale.}
+\caption[Interface Streamlit]{Streamlit, onglet \emph{Implantations} sur le garage annoté. Le profil~A occupe deux rangées à $90^\circ$ séparées par une voie centrale de 6~m.}
 \label{fig:streamlit}
 \end{figure}
 
-La barre latérale de la figure~\ref{fig:streamlit} regroupe les réglages et les commandes de calcul. L'utilisateur choisit un profil au-dessus du plan. Les indicateurs donnent immédiatement la capacité, le nombre de places réservées, le trajet associé et le score global.
+Sur la figure~\ref{fig:streamlit}, la barre latérale réunit le choix du plan, la bascule OpenCV, l'angle, le quota PMR, les panneaux repliables \emph{Unités et calques} et \emph{Dimensions et circulation}, ainsi que les commandes \emph{Générer les variantes}, \emph{Enregistrer l'étude}, \emph{Historique local} et \emph{Données et versions}. La zone principale comporte six onglets (\emph{Accueil}, \emph{Implantations}, \emph{Comparaison}, \emph{Tableau de bord}, \emph{Lecture du plan} et \emph{Exports}) complétés en haut à droite par le menu \emph{Assistant}.
 
-Les places colorées en vert soutenu se situent dans la rangée supérieure. Leur nombre est déjà compris dans les 24 places affichées. La vue permet de vérifier le marquage, puis de télécharger le dessin DXF ou le rapport PDF. Le dossier complet réunit les documents destinés à l'examen de l'étude.
+Pour le profil~A, le bandeau affiche 24 places (dont 2 PMR déjà comprises dans ce total), un trajet PMR moyen de $8{,}04$~m et un score arrondi à $72{,}9/100$~; la ligne de synthèse précise la circulation ($58{,}3/100$), le nombre d'allées (1) et la surface libre ($163{,}0$~m$^2$). Le plan Plotly repère les places standard (\texttt{S01}--\texttt{S22}), les deux emplacements réservés en vert soutenu (\texttt{PMR~01} et \texttt{PMR~02}) avec leur bande de transfert, le cheminement piéton vers \texttt{P1}, les accès véhicules \texttt{V1} et \texttt{V2}, l'escalier et les poteaux. Sous le plan, trois boutons téléchargent le DXF courant, le PDF ou le dossier complet ZIP, tandis que l'export d'une sélection personnalisée s'effectue dans \emph{Exports} ou depuis \emph{Comparaison}.
 
 \section{Conception en 2D dans Parkform}
-Le passage à Parkform modifie l'ordre de lecture. Les paramètres restent à gauche, mais le plan occupe désormais l'espace principal. Les vignettes situées au bas de l'écran permettent de sélectionner une variante sans perdre le contexte du dessin. La vue en deux dimensions sert à contrôler le contour et les positions individuelles.
+Le passage à Parkform recentre l'écran sur le plan et ramène la navigation à trois vues~: \emph{Conception}, \emph{Comparaison} et \emph{Analyse}. Les paramètres essentiels restent à gauche, les options détaillées (calques CAO, OpenCV, gabarits PMR, accès adaptatif) passent dans \emph{Réglages avancés} et les vignettes au bas de l'écran permettent de basculer entre les quatre variantes sans quitter le dessin.
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{figures/interface/parkform2d.png}
-\caption[Garage en deux dimensions dans Parkform]{Parkform en 2D. Les deux places bleues donnent sur le cheminement piéton représenté en jaune.}
+\caption[Garage en deux dimensions dans Parkform]{Parkform en 2D sur le même garage. Les deux places bleues donnent sur le cheminement piéton jaune et bordent leur bande de transfert hachurée.}
 \label{fig:park2d}
 \end{figure}
 
-Sur la figure~\ref{fig:park2d}, la voie centrale sépare deux rangées. Dans la rangée inférieure, la numérotation passe de S05 à S06 de part et d'autre d'un poteau. L'espace laissé libre au milieu de la rangée découle de cet obstacle. Il ne suffit donc pas de mesurer la longueur de la façade pour déterminer le nombre de places.
+Sur la figure~\ref{fig:park2d}, la voie centrale sépare les rangées \texttt{S01}--\texttt{S12} et \texttt{S13}--\texttt{S22}. La numérotation passe de \texttt{S05} à \texttt{S06} de part et d'autre d'un poteau circulaire, tandis qu'un poteau carré sépare \texttt{S18} de la première place PMR. La longueur d'une façade ne suffit donc pas pour estimer sa capacité. Le bandeau flottant affiche les mesures du profil~A (24 places, 2 PMR, 1 allée, score arrondi à $72{,}9/100$), complétées par une règle d'échelle dynamique (\texttt{2~m}) et des commandes de navigation (Nord, zoom, recentrage, plein écran).
 
-Le panneau de gauche indique une surface libre de $162{,}97$~m$^2$ pour le profil A. Une partie de cette surface est trop étroite ou ne donne pas sur la voie. Le dessin aide à comprendre pourquoi elle ne peut pas être intégralement convertie en places supplémentaires.
-
-La lecture des dimensions apporte un second contrôle. Une place standard mesure ici 2,50~m de largeur pour 5~m de profondeur. La règle visible sous le plan aide à apprécier la dimension d'un intervalle. Avant de réduire une marge pour gagner une place, le concepteur peut localiser l'obstacle concerné et vérifier si une zone de transfert ou un passage doit rester libre.
+La colonne de gauche ventile en permanence les $162{,}97$~m$^2$ de surface libre du profil~A~: $12{,}76$~m$^2$ trop petits ou trop étroits, $51{,}09$~m$^2$ sans façade sur la voie et $99{,}12$~m$^2$ à étudier. Cette décomposition éclaire pourquoi cette surface ne se convertit pas en places supplémentaires. Au-dessus du canevas, le menu \emph{Calques} active ou masque sans recalcul cinq couches 2D (limite du terrain, places, voies, cheminements PMR et éléments du plan), distinctes des calques CAO du fichier source dont l'origine (calque, règle ou modèle) est inspectable dans \emph{Analyse}.
 
 \section{Lecture de l'implantation en perspective}
-La vue en trois dimensions reprend le profil sélectionné. Les véhicules donnent une échelle visuelle aux rangées et les repères de couleur signalent les emplacements accessibles. Les commandes de vue permettent d'observer la disposition depuis plusieurs directions.
+Le sélecteur \emph{2D / 3D} bascule immédiatement le profil sélectionné en perspective côté navigateur, sans relancer le solveur, afin d'observer la disposition sous plusieurs angles.
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{figures/interface/parkform.png}
-\caption[Vue en perspective dans Parkform]{Vue en perspective du même garage. La voie de 6~m et les deux emplacements PMR restent identifiables.}
+\caption[Vue en perspective dans Parkform]{Vue en perspective du garage annoté. La voie de 6~m, les poteaux et les deux emplacements PMR restent identifiables, avec un décor indiqué comme illustratif.}
 \label{fig:park3d}
 \end{figure}
 
-Le passage de la figure~\ref{fig:park2d} à la figure~\ref{fig:park3d} conserve les 24 places du profil A. Il conserve également la position du poteau central et des deux places réservées. Les véhicules visibles donnent une illustration de l'occupation du parking. Leur nombre à l'écran ne correspond pas à la capacité calculée.
+Le passage de la figure~\ref{fig:park2d} à la figure~\ref{fig:park3d} conserve les 24 places du profil~A, les $162{,}97$~m$^2$ de surface libre, les poteaux et les deux places réservées. En 3D, le menu \emph{Calques} ajoute deux couches purement illustratives~: \emph{Véhicules illustratifs} et \emph{Contexte urbain illustratif} (arbres et voiries voisines). La mention \emph{Décor indicatif} rappelle que ces éléments ne forment pas un relevé du site~: le nombre de voitures affichées ne reflète pas la capacité calculée et leur présence entre deux lignes ne démontre pas la faisabilité dynamique des manœuvres.
 
-Les arbres, les véhicules et les abords servent à la présentation. Ils ne constituent pas un relevé du site. En particulier, le fait qu'une voiture apparaisse correctement placée entre deux lignes ne démontre pas qu'elle puisse effectuer toutes les manœuvres d'entrée et de sortie avec un rayon de braquage donné.
+Alterner les deux vues répond à des besoins complémentaires~: la perspective facilite la présentation à un interlocuteur non familier de la CAO, tandis que le retour en 2D reste indispensable pour contrôler les bandes de transfert hachurées, les poteaux et les dégagements.
 
-La lecture du projet gagne à alterner les deux vues. Une fois l'accès repéré en perspective, le retour au plan permet de vérifier de quel côté du véhicule se situe la bande de transfert. Cette vérification est particulièrement utile avant de présenter une proposition à un interlocuteur qui ne travaille pas habituellement sur un logiciel de dessin.
-
-\section{Comparaison et export d'une sélection}
-Les filtres de profils et d'angles limitent les résultats affichés sans relancer le solveur. Chaque vignette associe une disposition à ses mesures.
+\section{Comparaison, filtres, assistant et export}
+La vue \emph{Comparaison} réunit les variantes et les essais d'angles sur un même écran. Les deux barres de filtres supérieures agissent uniquement sur l'affichage~: elles activent ou masquent les profils \texttt{A} à \texttt{D} et les angles évalués ($90^\circ$, $60^\circ$, $45^\circ$) sans relancer le solveur, puis se réinitialisent lors d'un changement de plan.
 
 \begin{figure}[!htbp]
 \centering
-\includegraphics[width=.90\linewidth]{figures/interface/comparaison.png}
-\caption[Comparaison des variantes du garage]{Comparaison du garage. La variante B libère de l'espace pour circuler, tandis que la variante C réduit le trajet PMR.}
+\includegraphics[width=.85\linewidth]{figures/interface/comparaison.png}
+\caption[Comparaison des variantes du garage]{Comparaison des quatre variantes du garage dans Parkform. Les filtres de profils et d'angles pilotent les cartes, le bandeau d'écart et les graphiques détaillés.}
 \label{fig:comparaison}
 \end{figure}
 
-La figure~\ref{fig:comparaison} permet de lire un compromis concret. Le passage de A à B coûte deux places et augmente l'indice de circulation de 16,67 points. Pour cet utilisateur, une capacité de 22 places peut donc être préférable si la circulation constitue la priorité.
+La figure~\ref{fig:comparaison} rend lisible le compromis entre objectifs. Les vignettes présentent les quatre variantes avec leur score arrondi à une décimale (\texttt{A}~: $72{,}9$ ; \texttt{B}~: $70{,}1$ ; \texttt{C}~: $75{,}2$ ; \texttt{D}~: $77$). Le bandeau vert chiffre l'écart de \texttt{B} par rapport à \texttt{A}~: deux places en moins pour $+16{,}67$ points de circulation et $+8{,}64$~m$^2$ libres. Les six graphiques détaillent les valeurs à deux décimales, complétés plus bas dans la page par le tableau d'indicateurs et le graphique \emph{Capacité par angle}.
 
-L'assistant permet de demander les trois meilleures implantations. Le classement par score place ici D devant C puis A. L'utilisateur peut contrôler cette sélection avant d'exporter les documents. Le dossier ZIP regroupe le rapport PDF, les indicateurs JSON et un dessin DXF par profil retenu.
+\subsection*{Contrôle des calques dans la vue Analyse}
+En complément des couches visuelles de la vue \emph{Conception}, la vue \emph{Analyse} (composant \texttt{studio\_src/vision-details.js}) relie chaque entité du dessin à son origine exacte~: \emph{Calque}, \emph{Règle}, \emph{Modèle} ou \emph{Non renseignée}. Un clic sur une ligne du tableau met en évidence l'objet correspondant sur le plan technique 2D. La confiance en pourcentage n'est affichée que pour une prédiction issue du modèle (seuil de 80~\%), et une fenêtre dédiée permet de comparer côte à côte les trois modes de lecture (calques seuls, calques et règles, puis calques, règles et modèle) tout en exportant le rapport \texttt{comparaison-vision.json}. La fiche du modèle rappelle par ailleurs la version de l'application (\texttt{3.0.0-dev}), la disponibilité réelle du classifieur binaire et son état d'usage sur l'étude affichée (ici non sollicité puisque OpenCV est désactivé).
+
+\subsection*{Assistant local et synthèse des deux interfaces}
+Streamlit et Parkform partagent le module \texttt{parking/assistant.py}, un interpréteur local en français sans appel distant qui reconnaît quatre actions~: afficher un profil (\texttt{A}--\texttt{D}), classer deux à quatre variantes par score, ajuster le minimum PMR (entre 0 et 20) ou afficher l'aide. Les phrases ambiguës, composées ou négatives sont rejetées sans modifier l'étude, et un historique de session mémorise les derniers échanges (8 dans Streamlit, 12 dans Parkform).
+
+\begin{table}[!htbp]
+\centering\small
+\caption[Comparaison de Streamlit et Parkform]{Comparaison de Streamlit et Parkform sur le garage annoté (révision \texttt{\revision}).}
+\label{tab:aya-interfaces}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Critère} & \textbf{Streamlit (\texttt{app.py})} & \textbf{Parkform (\texttt{studio.js})}\\
+\midrule
+Vues & 6 onglets, plan 2D Plotly & 3 vues, canevas 2D et 3D commutables\\
+Calques et surface libre & Calques CAO~; libre en panneau repliable & 5 calques 2D (+2 en 3D)~; détail permanent\\
+Filtres & Variantes et angles dans le Tableau de bord & Puces profils (\texttt{A}--\texttt{D}) et angles sans recalcul\\
+Commande PMR & Recalcul immédiat après validation & Quota mis en attente avant \emph{Générer}\\
+Export & Boutons dédiés et onglet \emph{Exports} & Modale précochée selon \emph{Comparaison}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Comme le synthétise le tableau~\ref{tab:aya-interfaces}, demander les trois meilleures implantations dans Parkform ouvre \emph{Comparaison} dans l'ordre du score (\texttt{D}, \texttt{C}, \texttt{A}) puis pré-coche cette sélection dans \emph{Exporter}. Le dossier ZIP regroupe alors le rapport PDF, \texttt{indicateurs.json} et un dessin DXF par profil inclus, tandis que le format DXF seul n'accepte qu'une variante.
