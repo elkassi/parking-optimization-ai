@@ -1,0 +1,62 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam defaultFontColor #24342F
+skinparam ArrowColor #42554E
+skinparam ArrowFontColor #33463F
+skinparam ArrowFontSize 13
+skinparam nodesep 28
+skinparam ranksep 40
+skinparam rectangle {
+  BackgroundColor #FAFBFA
+  BorderColor #52645C
+  RoundCorner 6
+}
+skinparam rectangle<<layer>> {
+  BackgroundColor white
+  BorderColor #82918A
+  RoundCorner 8
+}
+hide stereotype
+
+rectangle "Interface" <<layer>> as L1 {
+  rectangle "Parkform\nNavigateur 2D/3D" as PF
+  rectangle "Streamlit\nApplication Python" as ST
+}
+
+rectangle "Logique métier" <<layer>> as L2 {
+  rectangle "FastAPI\nstudio_api.py\nparking_api.py" as API
+  rectangle "Règles et validation\nNoyau Python, assistant, exports" as Rules #E7EFE9
+}
+
+rectangle "Intelligence" <<layer>> as L3 {
+  rectangle "OpenCV\nContours et règles" as CV #F4F8F5
+  rectangle "Forêt aléatoire\nClassification" as RF #F4F8F5
+  rectangle "OR-Tools\nCP-SAT et placement" as OR #F4F8F5
+}
+
+rectangle "Données" <<layer>> as L4 {
+  rectangle "SQLite\nÉtudes locales" as DB
+  rectangle "DVC\nJeu de plans" as DVC
+  rectangle "MLflow\nSuivi facultatif" as ML
+}
+
+PF -[hidden]right- ST
+API -[hidden]right- Rules
+CV -[hidden]right- RF
+RF -[hidden]right- OR
+DB -[hidden]right- DVC
+DVC -[hidden]right- ML
+
+PF -down-> API : HTTP
+API -right-> Rules
+ST -down-> Rules : Appel direct\n(noyau Python)
+Rules -down-> L3 : Reconnaissance\net optimisation
+CV -[hidden]down- DB
+RF -[hidden]down- DVC
+OR -[hidden]down- ML
+Rules -down-> L4 : Persistance,\nversions et suivi
+@enduml

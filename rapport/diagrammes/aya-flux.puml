@@ -1,0 +1,34 @@
+@startuml
+!pragma layout smetana
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 16
+skinparam defaultFontColor #24342F
+skinparam ArrowColor #42554E
+skinparam ArrowFontColor #33463F
+skinparam ArrowFontSize 14
+skinparam nodesep 28
+skinparam ranksep 30
+skinparam rectangle {
+  BackgroundColor #FAFBFA
+  BorderColor #52645C
+  RoundCorner 6
+}
+left to right direction
+
+rectangle "Plan\nDXF / DWG" as Plan
+rectangle "Lecture CAO\nUnités, calques\net contour" as Read
+rectangle "Reconnaissance\nOpenCV et modèle\n(facultatif)" as Vision
+rectangle "Optimisation\nShapely et\nOR-Tools" as Opt #E7EFE9
+rectangle "Variantes\nProfils A à D\net indicateurs" as Var #E7EFE9
+rectangle "Export\nPDF, DXF,\nJSON, ZIP" as Export #F4F8F5
+rectangle "Sauvegarde\nSQLite et\nsuivi MLflow" as Save #F4F8F5
+
+Plan --> Read
+Read --> Vision
+Vision --> Opt
+Opt --> Var
+Var --> Export : Sélection ou\ndossier complet
+Var --> Save : Enregistrement\nvolontaire
+@enduml
