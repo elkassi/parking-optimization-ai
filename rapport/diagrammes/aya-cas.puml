@@ -8,8 +8,8 @@ skinparam defaultFontColor #24342F
 skinparam ArrowColor #42554E
 skinparam ArrowFontColor #33463F
 skinparam ArrowFontSize 14
-skinparam nodesep 24
-skinparam ranksep 36
+skinparam nodesep 12
+skinparam ranksep 38
 skinparam usecase {
   BackgroundColor #F4F8F5
   BorderColor #52645C
@@ -23,21 +23,27 @@ left to right direction
 actor Concepteur as C
 rectangle "Application de conception de parkings" {
   usecase "Importer un plan" as Import
+  usecase "Régler les hypothèses" as Params
   usecase "Calculer les variantes" as Solve
+  usecase "Visualiser en 2D/3D" as View
   usecase "Comparer les variantes" as Compare
+  usecase "Utiliser l’assistant" as Assist
+  usecase "Enregistrer l’étude" as Save
+  usecase "Exporter une sélection" as Export
   usecase "Consulter l’historique" as History
   usecase "Lire la géométrie" as Read
   usecase "Optimiser les places" as Opt
-  usecase "Exporter une sélection" as Export
-  usecase "Enregistrer l’étude" as Save
 }
 
 C -- Import
+C -- Params
 C -- Solve
+C -- View
 C -- Compare
+C -- Assist
+C -- Save
+C -- Export
 C -- History
 Import ..> Read : <<include>>
 Solve ..> Opt : <<include>>
-Compare <.. Export : <<extend>>
-Compare <.. Save : <<extend>>
 @enduml
