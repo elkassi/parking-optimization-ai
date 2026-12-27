@@ -1,13 +1,39 @@
 % !TeX root = ../main.tex
 \section{Cas d'utilisation}
-Le concepteur intervient à trois moments. Il prépare le dessin et l'échelle, choisit les hypothèses de placement puis examine les résultats. Une erreur de lecture doit pouvoir être corrigée avant le calcul. Lorsqu'une solution paraît intéressante, l'utilisateur peut l'enregistrer pour la retrouver ou exporter une sélection pour la transmettre.
+Le concepteur constitue l'acteur principal de l'application. Il intervient tout au long d'une étude préliminaire sur un seul niveau en deux dimensions~: il prépare le dessin et son échelle, règle les hypothèses de placement, compare les variantes produites, puis décide d'enregistrer ou d'exporter les résultats. En aval, les documents générés sont destinés à un professionnel qualifié chargé de vérifier les cotes, les manœuvres et la conformité du site avant toute exécution.
 
 \diagramme[Cas d'utilisation du concepteur]{aya-cas}{Actions accessibles au concepteur pendant une étude de stationnement.}{fig:cas}
 
-La figure~\ref{fig:cas} distingue les objectifs de l'utilisateur. La comparaison intervient sur une étude déjà calculée. Un filtre de profils permet de rapprocher deux propositions sans changer les paramètres qui les ont produites. À l'inverse, demander trois places réservées supplémentaires modifie la contrainte de calcul. Les deux actions impliquent des traitements différents même si elles sont accessibles depuis le même assistant.
+La figure~\ref{fig:cas} relie cet acteur aux parcours majeurs et sépare les opérations de lecture, de calcul et de restitution. Dans l'architecture présentée à la figure~\ref{fig:architecture}, chaque parcours sollicite le même noyau de calcul, depuis Streamlit comme depuis le navigateur de Parkform.
+
+\subsection*{Parcours du concepteur}
+\textbf{Import et préparation.} Le concepteur ouvre l'un des 23 plans du catalogue ou importe un fichier DXF ou DWG de 100~Mo au maximum. L'inspection préalable des calques (\texttt{POST /layers}) et la prévisualisation (\texttt{POST /preview}) permettent de corriger l'unité source, d'activer ou non OpenCV et de réaffecter un calque ambigu avant tout calcul, sans écriture dans l'historique.
+
+\textbf{Génération et comparaison.} Après réglage de l'angle, des dimensions, du quota PMR et de la largeur de voie, le lancement du solveur (\texttt{POST /solve}) renvoie jusqu'à quatre profils (\texttt{A} à \texttt{D}) liés à un jeton en mémoire. Toute modification ultérieure place l'étude en attente de recalcul et désactive l'enregistrement ainsi que l'export afin d'éviter tout décalage entre réglages affichés et documents produits. Sur une étude calculée, les filtres de profils et d'angles évalués rapprochent les propositions sans relancer le solveur. L'assistant en français couvre deux traitements distincts~: sélectionner ou classer des profils existants n'entraîne aucun recalcul, tandis que modifier le minimum de places PMR change une contrainte et impose une nouvelle génération.
+
+\textbf{Sauvegarde et export.} L'enregistrement dans SQLite reste volontaire (\texttt{POST /save/\{token\}}) afin de ne pas encombrer l'historique avec des essais intermédiaires~; une étude rouverte depuis l'historique dans Parkform passe en lecture seule (recalcul bloqué, export limité au JSON archivé). Pour une étude à jour, le concepteur exporte soit une variante isolée en DXF, soit une sélection de profils en PDF, JSON ou ZIP, ce dernier regroupant le rapport, les indicateurs et un dessin DXF par variante retenue. Le tableau~\ref{tab:aya-parcours} synthétise ces parcours et leurs issues d'erreur.
+
+\begin{table}[!htbp]
+\centering\small
+\caption[Parcours du concepteur et issues d'échec]{Synthèse des parcours du concepteur et des issues d'échec (révision \texttt{\revision}).}
+\label{tab:aya-parcours}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Parcours} & \textbf{Action nominale} & \textbf{Issue en cas d'impossibilité}\\
+\midrule
+Import & Catalogue ou DXF/DWG ($\le 100$~Mo) & Erreur de lecture avec piste de correction\\
+Génération & Calcul de 1 à 4 profils (\texttt{A}--\texttt{D}) & Maintien du dernier résultat ou renvoi vers \emph{Analyse}\\
+Comparaison & Filtres ou assistant sans recalcul & Rejet (\texttt{invalid}) sans modifier les réglages\\
+Sauvegarde & Enregistrement SQLite, lecture seule & Recalcul bloqué~; suivi MLflow facultatif\\
+Export & DXF unique ou sélection PDF/JSON/ZIP & Refus HTTP~422~; bloqué si calcul obsolète\\
+\bottomrule
+\end{tabularx}
+\end{table}
 
 \subsection*{Scénario nominal}
-Un utilisateur ouvre le garage annoté, conserve le réglage automatique des angles et demande deux places PMR. Il consulte les variantes A et D, compare les distances de marche et choisit les dessins à joindre à son étude. L'enregistrement conserve les mesures de la génération. L'export peut se limiter aux profils retenus.
+Le concepteur ouvre le garage annoté (\texttt{01\_plan\_test\_m.dxf}), conserve l'unité et les angles automatiques ainsi que deux places PMR avec OpenCV désactivé. Il examine le profil~A en plan et en perspective, compare les quatre variantes, relève le gain de trajet piéton du profil~D, enregistre l'étude dans SQLite puis exporte uniquement les profils retenus.
 
-\subsection*{Scénario sans solution}
-Si la demande suivante ne permet aucune implantation, l'interface doit signaler l'échec. Une étude précédente conservée pour consultation doit rester identifiable avec ses propres paramètres. Il serait trompeur d'attribuer à la nouvelle demande le nombre de places obtenu avant le changement du quota.
+\subsection*{Issues en cas de demande impossible ou invalide}
+Trois cas d'échec protègent contre toute interprétation trompeuse. D'abord, l'assistant exige une consigne univoque ($\le 300$ caractères)~: négation, consigne double, quota PMR hors de $[0,\,20]$ ou comparaison hors de deux à quatre variantes sont rejetés sans modifier le plan.
+
+Ensuite, si une nouvelle contrainte (quota PMR excessif ou entrée trop étroite) ne produit aucune implantation, deux issues s'appliquent~: lorsqu'une étude valide existait déjà, l'interface signale l'échec, conserve le résultat antérieur et rétablit ses paramètres (quota PMR et jeton inchangés)~; sans résultat préalable ou si le délai expire, l'écran renvoie vers \emph{Analyse} et interdit tout export. Enfin, un fichier $>100$~Mo, un contour ouvert, une unité erronée, un DXF sur plusieurs profils ou une modification de quota sur une archive en lecture seule sont explicitement refusés avec une piste de correction.
